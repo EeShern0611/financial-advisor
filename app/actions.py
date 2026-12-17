@@ -24,21 +24,29 @@ class Action(BaseModel):
     effort: int
 
 
+def _try(p: Profile, changes: dict) -> Profile | None:
+    """apply_changes, or None when the change is invalid for this profile (e.g. pushes a field past its cap)."""
+    try:
+        return apply_changes(p, changes)
+    except ValueError:
+        return None
+
+
 def _candidates(p: Profile):
-    """Yield (code, effort, params, changed profile)."""
+    """Yield (code, effort, params, changed profile or None)."""
     for cat, v in p.expenses.model_dump().items():
         if v > 0:
             to = round(v * (1 - TRIM_FRACTION), 2)
             yield (f"trim_{cat}", 2, {"category": cat, "from": v, "to": to, "amount": round(v - to, 2)},
-                   apply_changes(p, {f"expenses.{cat}": to}))
+                   _try(p, {f"expenses.{cat}": to}))
     s = p.savings.monthly_saving
     yield ("raise_saving", 2, {"from": s, "to": s + SAVING_STEP, "amount": SAVING_STEP},
-           apply_changes(p, {"savings.monthly_saving": s + SAVING_STEP}))
+           _try(p, {"savings.monthly_saving": s + SAVING_STEP}))
     side = p.income.side_monthly
     yield ("boost_income", 3, {"from": side, "to": side + INCOME_STEP, "amount": INCOME_STEP},
-           apply_changes(p, {"income.side_monthly": side + INCOME_STEP}))
+           _try(p, {"income.side_monthly": side + INCOME_STEP}))
     for code, (path, effort) in BOOL_ACTIONS.items():
-        yield code, effort, {}, apply_changes(p, {path: True})
+        yield code, effort, {}, _try(p, {path: True})
     # list append is not a dotted-path change, so copy the two models by hand
     t = p.tax_epf
     yield ("claim_reliefs", 1, {"relief": "individual"},
@@ -49,6 +57,8 @@ def rank_actions(p: Profile, rules: Rules, limit: int = 5) -> list[Action]:
     before = score(p, rules).total
     actions = []
     for code, effort, params, changed in _candidates(p):
+        if changed is None:
+            continue
         after = score(changed, rules).total
         delta = round(before - after, 1)  # totals are 1 dp; round away float dust
         if delta > 0:

@@ -1,12 +1,13 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
 Money = Field(ge=0, le=10_000_000)
+ShortStr = Annotated[str, Field(max_length=100)]
 
 
 class About(BaseModel):
-    city: str
+    city: ShortStr
     months_since_graduation: int = Field(ge=0)
     living: Literal["family", "rent", "own"]
     dependants: int = Field(ge=0)
@@ -43,7 +44,7 @@ class Savings(BaseModel):
 class TaxEpf(BaseModel):
     epf_contributing: bool
     tax_filed: bool
-    reliefs_claimed: list[str]
+    reliefs_claimed: list[ShortStr] = Field(max_length=20)
 
 
 class Protection(BaseModel):
@@ -55,8 +56,8 @@ class Profile(BaseModel):
     about: About
     income: Income
     expenses: Expenses
-    debts: list[Debt]
+    debts: list[Debt] = Field(max_length=20)
     savings: Savings
     tax_epf: TaxEpf
     protection: Protection
-    goals: list[str] = []
+    goals: list[ShortStr] = Field(default=[], max_length=20)
