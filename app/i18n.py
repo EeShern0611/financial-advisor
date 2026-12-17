@@ -28,7 +28,7 @@ TEXT = {
         "emergency": "Your {liquid} in cash covers only about {months_covered} months of your {spending} monthly "
                      "spending. Aim for around 6 months.",
         "savings_rate": "You save {monthly_saving} a month, which is only {rate} of your {income} income. "
-                        "A healthy target is around 20%.",
+                        "A common rule of thumb is to save around 20%.",
         "protection": "Your medical or accident cover has gaps, so one bad event could badly hurt your savings.",
         "protection_neither": "You have no medical or accident cover, so one bad event (illness or an accident) "
                               "could wipe out your savings.",
@@ -36,6 +36,11 @@ TEXT = {
                               "hit your savings hard.",
         "protection_accident": "You have accident cover but no medical cover, so a hospital bill from an illness "
                                "could wipe out your savings.",
+        "cashflow_noincome": "You spend {spending} a month but have no income, so you are {shortfall} short "
+                             "every month.",
+        "debt_noincome": "Debt repayments take {payments} a month and you have no income to pay them from.",
+        "savings_rate_noincome": "You have no income, so there is no savings rate to speak of yet. Once money "
+                                 "comes in, saving a share of it every month is the habit to build.",
         "tax_epf": "Still to sort out: {todo}.",
         # actions
         "trim_rent": "Cut your rent or housing cost from {from} to {to} a month, saving {amount}.",
@@ -81,7 +86,7 @@ TEXT = {
         "emergency": "Wang tunai {liquid} anda hanya cukup untuk kira-kira {months_covered} bulan daripada "
                      "perbelanjaan bulanan {spending}. Sasarkan sekitar 6 bulan.",
         "savings_rate": "Anda menyimpan {monthly_saving} sebulan, iaitu hanya {rate} daripada pendapatan {income} "
-                        "anda. Sasaran yang sihat ialah sekitar 20%.",
+                        "anda. Peraturan asas yang lazim ialah menyimpan sekitar 20%.",
         "protection": "Perlindungan perubatan atau kemalangan anda masih ada kekurangan, jadi satu kejadian buruk "
                       "boleh menjejaskan simpanan anda dengan teruk.",
         "protection_neither": "Anda tiada perlindungan perubatan atau kemalangan, jadi satu kejadian buruk (sakit "
@@ -90,6 +95,12 @@ TEXT = {
                               "kemalangan serius masih boleh menjejaskan simpanan anda dengan teruk.",
         "protection_accident": "Anda ada perlindungan kemalangan tetapi tiada perlindungan perubatan, jadi bil "
                                "hospital akibat penyakit boleh menghabiskan simpanan anda.",
+        "cashflow_noincome": "Anda berbelanja {spending} sebulan tetapi tiada pendapatan, jadi anda kekurangan "
+                             "{shortfall} setiap bulan.",
+        "debt_noincome": "Bayaran hutang mengambil {payments} sebulan dan anda tiada pendapatan untuk membayarnya.",
+        "savings_rate_noincome": "Anda tiada pendapatan, jadi belum ada kadar simpanan untuk dibincangkan. Apabila "
+                                 "wang mula masuk, menyimpan sebahagiannya setiap bulan ialah tabiat yang perlu "
+                                 "dibina.",
         "tax_epf": "Perkara yang masih perlu diselesaikan: {todo}.",
         "trim_rent": "Kurangkan kos sewa atau perumahan daripada {from} kepada {to} sebulan, jimat {amount}.",
         "trim_food": "Kurangkan perbelanjaan makanan daripada {from} kepada {to} sebulan, jimat {amount}.",
@@ -133,11 +144,14 @@ TEXT = {
         "debt_rate": "你的最高年利率是 {max_rate}，建议优先还清这笔债。",
         "emergency": "你的现金 {liquid}，只够支付约 {months_covered} 个月的开销（每月 {spending}）。"
                      "目标是大约 6 个月。",
-        "savings_rate": "你每月存 {monthly_saving}，只占 {income} 收入的 {rate}。比较健康的目标是约 20%。",
+        "savings_rate": "你每月存 {monthly_saving}，只占 {income} 收入的 {rate}。一般的经验法则是存下约 20%。",
         "protection": "你的医疗或意外保障还有缺口，一次突发状况就可能重创你的积蓄。",
         "protection_neither": "你没有医疗或意外保障，一旦生病或出意外，积蓄可能一下子就花光。",
         "protection_medical": "你有医疗保障，但没有意外保障，一次严重的意外仍可能重创你的积蓄。",
         "protection_accident": "你有意外保障，但没有医疗保障，生病住院的账单可能会耗尽你的积蓄。",
+        "cashflow_noincome": "你每月开销 {spending}，但目前没有收入，每个月都缺 {shortfall}。",
+        "debt_noincome": "每月还债 {payments}，而你目前没有收入来支付。",
+        "savings_rate_noincome": "你目前没有收入，所以还谈不上储蓄率。等有收入后，每月存下其中一部分是要养成的习惯。",
         "tax_epf": "还有待处理的事项：{todo}。",
         "trim_rent": "把房租或住房开销从每月 {from} 降到 {to}，每月省 {amount}。",
         "trim_food": "把饮食开销从每月 {from} 降到 {to}，每月省 {amount}。",

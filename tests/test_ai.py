@@ -296,3 +296,58 @@ def test_new_action_templates(lang):
                Action(code="start_accident_cover", params={"cover": "accident"}, delta=1.0, score_after=29.0, effort=1)]
     out = template_explanation(result, actions, lang)
     assert "3" in out.plan[0].text and "RM" not in out.plan[0].text and out.plan[1].text
+
+
+# ---- zero income and savings-rate citation -----------------------------------
+def zero_income_engine():
+    prof = copy.deepcopy(PROFILES["crisis"])
+    prof["income"] = {"net_monthly": 0, "side_monthly": 0}
+    p = Profile.model_validate(prof)
+    return p, score(p, RULES), rank_actions(p, RULES)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_zero_income_text_has_no_meaningless_percentages(lang):
+    _, result, actions = zero_income_engine()
+    by = {x.code: x.text for x in template_explanation(result, actions, lang).problems}
+    assert {"cashflow", "debt", "savings_rate"} <= set(by)
+    t = TEXT[lang]
+    assert by["cashflow"] == t["cashflow_noincome"].format(spending="RM3,680", shortfall="RM3,680")
+    assert by["savings_rate"] == t["savings_rate_noincome"]
+    assert by["debt"].startswith(t["debt_noincome"].format(payments="RM800"))
+    for code in ("cashflow", "savings_rate"):
+        assert "%" not in by[code]
+    assert not re.search(r"(?<!\d)0%", by["debt"])  # the interest-rate sentence may still say 18%
+
+
+def test_zero_income_en_says_no_income_and_numbers_validate():
+    p, result, actions = zero_income_engine()
+    out = template_explanation(result, actions, "en")
+    assert "no income" in next(x.text for x in out.problems if x.code == "cashflow")
+    allowed = allowed_numbers(p, result, actions, RULES)
+    for s in [out.summary, *(x.text for x in out.problems), *(x.text for x in out.plan)]:
+        assert validate_numbers(s, allowed), s
+
+
+def test_ai_json_omits_undefined_ratios_when_income_is_zero():
+    def sent(p, result, actions):
+        fake = FakeClient(text_reply(good_json(result, actions)))
+        explain(p, result, actions, "en", client=fake)
+        return json.loads(fake.calls[0]["messages"][0]["content"]), fake.calls[0]["system"]
+
+    data, system = sent(*zero_income_engine())
+    metrics = {x["code"]: x["metrics"] for x in data["problems"]}
+    assert data["income_is_zero"] is True and "income_is_zero" in system
+    assert "ratio" not in metrics["cashflow"] and "ratio" not in metrics["debt"]
+    assert "rate" not in metrics["savings_rate"] and "max_rate" in metrics["debt"]
+
+    data, _ = sent(*engine())
+    assert data["income_is_zero"] is False
+    assert "ratio" in {x["code"]: x["metrics"] for x in data["problems"]}["cashflow"]
+
+
+def test_savings_rate_has_no_citation_and_20_percent_is_a_rule_of_thumb():
+    _, result, actions = engine()
+    out = template_explanation(result, actions, "en")
+    sr = next(x for x in out.problems if x.code == "savings_rate")
+    assert sr.citations == [] and "rule of thumb" in sr.text and "PIDM" not in sr.text
