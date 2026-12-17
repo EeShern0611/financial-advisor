@@ -110,13 +110,17 @@ def test_whatif_bad_path_is_422(path):
     assert whatif({path: 1}).status_code == 422
 
 
-def test_whatif_extremes_stay_in_range():
-    for changes in ({"income.net_monthly": 0}, {"expenses.rent": 10_000_000}, {"income.net_monthly": 10_000_000}):
-        r = whatif(changes, "crisis")
-        if r.status_code == 200:
-            assert 0 <= r.json()["score"]["total"] <= 100
-        else:
-            assert r.status_code == 422
+@pytest.mark.parametrize("changes", [{"income.net_monthly": 0}, {"expenses.rent": 10_000_000}, {"income.net_monthly": 10_000_000}])
+def test_whatif_extremes_stay_in_range(changes):
+    r = whatif(changes, "crisis")
+    assert r.status_code == 200
+    assert 0 <= r.json()["score"]["total"] <= 100
+
+
+@pytest.mark.parametrize("path", ["income.net_monthly", "income.side_monthly", "expenses.rent"])
+@pytest.mark.parametrize("big", [10**310, 10**400, -(10**400)], ids=["e310", "e400", "neg_e400"])
+def test_whatif_huge_integer_is_422(path, big):
+    assert whatif({path: big}).status_code == 422
 
 
 @pytest.mark.parametrize("value", ["500", None, [1], {"a": 1}])

@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt
 
@@ -22,15 +24,25 @@ PERSONAS = [{"name": p["name"], "profile": p["profile"]}
 app = FastAPI(title="Grad Money Check")
 
 
+@app.exception_handler(RequestValidationError)
+def invalid_request(_: Request, exc: RequestValidationError):
+    # drop the echoed `input`/`ctx`: it can hold private values or NaN, which cannot be serialised as JSON
+    return JSONResponse({"detail": [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]}, 422)
+
+
 class Evaluation(BaseModel):
     score: ScoreResult
     actions: list[Action]
 
 
+BOUND = 10**12  # far above any valid field (max 10_000_000), so big ints/floats are rejected at the edge
+Num = StrictBool | Annotated[StrictInt, Field(ge=-BOUND, le=BOUND)] | Annotated[StrictFloat, Field(ge=-BOUND, le=BOUND)]
+
+
 class WhatIf(BaseModel):
     profile: Profile
     # strict: a JSON string/null is rejected, JSON ints and floats and bools are fine
-    changes: Annotated[dict[str, StrictBool | StrictInt | StrictFloat], Field(max_length=20)]
+    changes: Annotated[dict[str, Num], Field(max_length=20)]
 
 
 def evaluate(p: Profile) -> Evaluation:

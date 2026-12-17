@@ -30,5 +30,5 @@ def apply_changes(profile: Profile, changes: dict[str, float | bool]) -> Profile
         return Profile.model_validate(data)
     except ValidationError as e:
         raise ValueError(f"invalid profile: {e.errors()[0]['loc']} {e.errors()[0]['msg']}") from e
-    except TypeError as e:  # a non-numeric value in an income field
+    except (TypeError, OverflowError) as e:  # a non-numeric or astronomically large value in an income field
         raise ValueError("invalid value in changes") from e

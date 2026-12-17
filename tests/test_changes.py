@@ -64,3 +64,9 @@ def test_zero_old_income_no_crash():
 def test_non_numeric_value_is_value_error():
     with pytest.raises(ValueError):
         apply_changes(make(), {"income.net_monthly": "lots"})
+
+
+@pytest.mark.parametrize("path", ["income.net_monthly", "income.side_monthly"])
+def test_huge_int_in_income_is_value_error(path):
+    with pytest.raises(ValueError):
+        apply_changes(make(spend=1000), {path: 10**400})
