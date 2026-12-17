@@ -2,13 +2,14 @@
 # Privacy: this module never logs request bodies or field values, and adds no request-logging middleware.
 import json
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt
 
 from app.actions import Action, rank_actions
+from app.ai import Explanation, explain
 from app.changes import apply_changes
 from app.models import Profile
 from app.rules import load_rules
@@ -31,6 +32,11 @@ class WhatIf(BaseModel):
     profile: Profile
     # strict: a JSON string/null is rejected, JSON ints and floats and bools are fine
     changes: Annotated[dict[str, StrictBool | StrictInt | StrictFloat], Field(max_length=20)]
+
+
+class ExplainRequest(BaseModel):
+    profile: Profile
+    lang: Literal["en", "ms", "zh"]
 
 
 def evaluate(p: Profile) -> Evaluation:
@@ -58,6 +64,12 @@ def whatif(body: WhatIf) -> Evaluation:
         return evaluate(apply_changes(body.profile, body.changes))
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
+
+
+@app.post("/api/explain")
+def explain_profile(body: ExplainRequest) -> Explanation:
+    ev = evaluate(body.profile)  # sync def: FastAPI runs it in a worker thread, so the model call can block
+    return explain(body.profile, ev.score, ev.actions, body.lang)
 
 
 # last, so it never shadows the API routes
