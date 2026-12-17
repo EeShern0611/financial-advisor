@@ -44,3 +44,10 @@ def test_rank_actions_skips_candidates_that_fail_validation():
     p = Profile.model_validate(with_(income__side_monthly=10_000_000))
     codes = [a.code for a in rank_actions(p, load_rules())]
     assert "boost_income" not in codes
+
+
+@pytest.mark.parametrize("key,limit", [("about__months_since_graduation", 600), ("about__dependants", 20)])
+def test_about_upper_bounds(key, limit):
+    Profile.model_validate(with_(**{key: limit}))
+    with pytest.raises(ValidationError):
+        Profile.model_validate(with_(**{key: limit + 1}))

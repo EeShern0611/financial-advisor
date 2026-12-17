@@ -8,9 +8,9 @@ ShortStr = Annotated[str, Field(max_length=100)]
 
 class About(BaseModel):
     city: ShortStr
-    months_since_graduation: int = Field(ge=0)
+    months_since_graduation: int = Field(ge=0, le=600)
     living: Literal["family", "rent", "own"]
-    dependants: int = Field(ge=0)
+    dependants: int = Field(ge=0, le=20)
 
 
 class Income(BaseModel):
