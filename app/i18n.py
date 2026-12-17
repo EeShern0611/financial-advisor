@@ -24,6 +24,11 @@ TEXT = {
                             "every month (spending is {ratio} of your income).",
         "debt": "Debt repayments take {payments} a month, which is {ratio} of your {income} income. "
                 "PIDM advises keeping debt repayments within 30% to 40% of income.",
+        "debt_drivers": "Your debt repayments are a manageable share of your income ({ratio}), but {drivers}, "
+                        "which raises your risk.",
+        "debt_driver_missed": "you have missed payments ({missed_payments} so far)",
+        "debt_driver_rate": "one of your debts charges {max_rate} interest",
+        "drv_join": " and ",
         "debt_missed": " You have missed payments ({missed_payments} so far), so catch up on those first.",
         "debt_rate": " Your highest interest rate is {max_rate}, so clear that debt first.",
         "emergency": "Your {liquid} in cash covers only about {months_covered} months of your {spending} monthly "
@@ -83,6 +88,11 @@ TEXT = {
                             "kekurangan {shortfall} setiap bulan (perbelanjaan ialah {ratio} daripada pendapatan).",
         "debt": "Bayaran hutang mengambil {payments} sebulan, iaitu {ratio} daripada pendapatan {income} anda. "
                 "PIDM menasihatkan agar bayaran hutang dikekalkan dalam lingkungan 30% hingga 40% pendapatan.",
+        "debt_drivers": "Bayaran hutang anda ialah bahagian yang munasabah daripada pendapatan ({ratio}), tetapi "
+                        "{drivers}, yang meningkatkan risiko anda.",
+        "debt_driver_missed": "anda ada bayaran tertunggak ({missed_payments} setakat ini)",
+        "debt_driver_rate": "salah satu hutang anda dikenakan faedah {max_rate}",
+        "drv_join": " dan ",
         "debt_missed": " Anda ada bayaran tertunggak ({missed_payments} setakat ini), jadi selesaikan dahulu.",
         "debt_rate": " Kadar faedah tertinggi anda ialah {max_rate}, jadi langsaikan hutang itu dahulu.",
         "emergency": "Wang tunai {liquid} anda hanya cukup untuk kira-kira {months_covered} bulan daripada "
@@ -143,6 +153,10 @@ TEXT = {
         "cashflow_deficit": "你每月开销 {spending}，但收入只有 {income}，每个月都缺 {shortfall}"
                             "（开销占收入的 {ratio}）。",
         "debt": "每月还债 {payments}，占你 {income} 收入的 {ratio}。PIDM 建议还债支出控制在收入的 30% 至 40% 以内。",
+        "debt_drivers": "你的还债支出占收入的比例还算合理（{ratio}），但{drivers}，这会提高你的风险。",
+        "debt_driver_missed": "你有逾期未还的款项（目前共 {missed_payments} 次）",
+        "debt_driver_rate": "有一笔债务的年利率高达 {max_rate}",
+        "drv_join": "，并且",
         "debt_missed": "你有逾期未还的款项（目前共 {missed_payments} 次），请先补上。",
         "debt_rate": "你的最高年利率是 {max_rate}，建议优先还清这笔债。",
         "emergency": "你的现金 {liquid}，只够支付约 {months_covered} 个月的开销（每月 {spending}）。"

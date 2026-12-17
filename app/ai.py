@@ -20,7 +20,7 @@ from app.i18n import TEXT
 from app.models import Profile
 from app.retrieval import search_sources
 from app.rules import Rules, load_rules
-from app.scoring import ScoreResult, monthly_spending, net_income
+from app.scoring import HIGH_INTEREST_RATE, ScoreResult, monthly_spending, net_income
 
 Lang = Literal["en", "ms", "zh"]
 DEFAULT_MODEL = "claude-sonnet-5-5"
@@ -44,7 +44,7 @@ FLAG_KEYS = {"has_medical", "has_accident", "epf_contributing", "tax_filed", "re
 EXTRA_BENCHMARKS = {40.0}  # PIDM: advisable DSR "30 to 40%"; the other benchmarks come from rules.json
 ALL_FIELDS = (PCT_KEYS | {"spending", "income", "shortfall", "payments", "balance", "max_rate", "missed_payments",
                           "liquid", "months_covered", "monthly_saving", "category", "relief", "from", "to",
-                          "amount", "count", "total", "label", "advice", "todo"})
+                          "amount", "count", "total", "label", "advice", "todo", "drivers"})
 
 
 class ExplainedProblem(BaseModel):
@@ -155,9 +155,15 @@ def _problem_text(lang: str, code: str, m: dict[str, float]) -> str:
     if code == "savings_rate" and no_income:
         return t["savings_rate_noincome"].format_map(f)
     if code == "debt":
+        missed, high_rate = bool(m["missed_payments"]), m["max_rate"] >= HIGH_INTEREST_RATE
+        if not no_income and m["ratio"] <= _rules().thresholds["debt_to_income"].safe and (missed or high_rate):
+            # the ratio is fine: the problem comes from missed payments and/or a high interest rate
+            drivers = [t[k].format_map(f) for k, on in (("debt_driver_missed", missed),
+                                                       ("debt_driver_rate", high_rate)) if on]
+            return t["debt_drivers"].format_map(f | {"drivers": t["drv_join"].join(drivers)})
         return (t["debt_noincome" if no_income else "debt"].format_map(f)
-                + (t["debt_missed"].format_map(f) if m["missed_payments"] else "")
-                + (t["debt_rate"].format_map(f) if m["max_rate"] >= 0.15 else ""))
+                + (t["debt_missed"].format_map(f) if missed else "")
+                + (t["debt_rate"].format_map(f) if high_rate else ""))
     if code == "protection":  # which cover is missing; generic wording if the metrics are absent or both present
         med, acc = m.get("has_medical"), m.get("has_accident")
         key = ("protection_neither" if med == 0 and acc == 0 else "protection_medical" if med == 1 and acc == 0

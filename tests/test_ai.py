@@ -358,3 +358,56 @@ def test_savings_rate_has_no_citation_and_20_percent_is_a_rule_of_thumb():
     out = template_explanation(result, actions, "en")
     sr = next(x for x in out.problems if x.code == "savings_rate")
     assert sr.citations == [] and "rule of thumb" in sr.text and "PIDM" not in sr.text
+
+
+# ---- debt wording follows the real drivers ------------------------------------
+def debt_text(lang, **over):
+    m = {"payments": 800.0, "income": 2800.0, "ratio": 800 / 2800, "balance": 33800.0, "max_rate": 0.01,
+         "missed_payments": 0.0} | over
+    pr = Problem(code="debt", section="debts", severity=10.0, metrics=m)
+    result = ScoreResult(total=40.0, band="Moderate", subscores={"debt": 50.0}, problems=[pr])
+    return template_explanation(result, [], lang).problems[0].text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_crisis_debt_text_names_drivers_not_the_ratio(lang):
+    _, result, actions = engine("crisis")  # ratio 29% (under the 30% safe level), 3 missed payments, 18% card
+    text = next(x.text for x in template_explanation(result, actions, lang).problems if x.code == "debt")
+    assert "29%" in text and "18%" in text and "3" in text
+    assert "30%" not in text and "40%" not in text  # no advice-range sentence next to a healthy ratio
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_debt_ratio_over_safe_level_keeps_the_ratio_text(lang):
+    text = debt_text(lang, payments=1400.0, ratio=0.5)
+    assert "50%" in text and "30%" in text and "40%" in text
+    assert TEXT[lang]["debt_driver_missed"].split("{")[0] not in text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_debt_missed_payments_only(lang):
+    text = debt_text(lang, ratio=0.1, payments=280.0, missed_payments=2.0)
+    assert "10%" in text and "2" in text and "30%" not in text
+    assert TEXT[lang]["debt_driver_rate"].split("{")[0] not in text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_debt_high_interest_only(lang):
+    text = debt_text(lang, ratio=0.1, payments=280.0, max_rate=0.24)
+    assert "10%" in text and "24%" in text and "30%" not in text
+    assert TEXT[lang]["debt_driver_missed"].split("{")[0] not in text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_debt_zero_income_still_uses_noincome_text(lang):
+    text = debt_text(lang, income=0.0, ratio=0.0, missed_payments=2.0)
+    assert text.startswith(TEXT[lang]["debt_noincome"].format(payments="RM800"))
+    assert not re.search(r"(?<!\d)0%", text)
+
+
+def test_debt_driver_texts_pass_validator():
+    for name in ("crisis", "stretched"):
+        p, result, actions = engine(name)
+        allowed = allowed_numbers(p, result, actions, RULES)
+        for x in template_explanation(result, actions, "en").problems:
+            assert validate_numbers(x.text, allowed), x.text
