@@ -266,6 +266,7 @@ let wiTimer = 0;
 let wiSeq = 0;
 let askErrKey = null; // translation key of the visible ask error, so a language switch re-translates it
 let askBusy = false;
+let askSeq = 0; // bumped on every new ask and every new result, so a late reply for an old one is dropped
 
 const $ = (id) => document.getElementById(id);
 const t = (k, vars) => {
@@ -612,6 +613,9 @@ function setAskError(key) {
 }
 
 function resetAsk() {
+  askSeq++; askBusy = false;  // abandon any in-flight ask
+  $('ask-btn').disabled = false; $('ask-btn').textContent = t('askBtn');
+  $('ask-answer').removeAttribute('aria-busy');
   $('ask-q').value = '';
   $('ask-count').textContent = '0/500';
   $('ask-text').textContent = '';
@@ -629,6 +633,7 @@ $('ask-form').addEventListener('submit', async (e) => {
   if (!question) { setAskError('askEmpty'); $('ask-q').focus(); return; }
   if (question.length > 500) { setAskError('askLong'); $('ask-q').focus(); return; }
   askBusy = true;
+  const seq = ++askSeq;
   const btn = $('ask-btn');
   btn.disabled = true; btn.textContent = t('askBusy');
   $('ask-text').textContent = ''; $('ask-cites').replaceChildren();
@@ -636,16 +641,20 @@ $('ask-form').addEventListener('submit', async (e) => {
   try {
     // the real profile, never the what-if state
     const d = await api('/api/ask', { profile, question, lang });
+    if (seq !== askSeq) return;
     $('ask-text').textContent = d.text || '';
     const urls = [...new Set(d.citations || [])].filter((u) => /^https?:\/\//i.test(u));
     $('ask-cites').replaceChildren(...urls.map((u) => h('li', null,
       h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: u.replace(/^https?:\/\/(www\.)?/, '') }))));
   } catch (err) {
+    if (seq !== askSeq) return;
     if (err.status === 404 || err.status === 405) $('ask-card').hidden = true;  // older server without /api/ask
     else setAskError(err.status === 429 ? 'askLimit' : 'askErr');
   } finally {
-    askBusy = false;
-    btn.disabled = false; btn.textContent = t('askBtn');
-    $('ask-answer').removeAttribute('aria-busy');
+    if (seq === askSeq) {  // a stale request must not touch the state of a newer one
+      askBusy = false;
+      btn.disabled = false; btn.textContent = t('askBtn');
+      $('ask-answer').removeAttribute('aria-busy');
+    }
   }
 });
