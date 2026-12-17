@@ -234,6 +234,16 @@ def test_deterministic():
 
 # --- monotonicity --------------------------------------------------------
 
+def _with_income(p: Profile, new_net: float) -> Profile:
+    """Change net income and scale monthly_saving so the savings rate stays the same."""
+    d = copy.deepcopy(p.model_dump())
+    old = net_income(p)
+    d["income"]["net_monthly"] = new_net
+    if old > 0:
+        d["savings"]["monthly_saving"] *= net_income(Profile.model_validate(d)) / old
+    return Profile.model_validate(d)
+
+
 def _variants(p: Profile):
     """Each variant should be at least as good as p."""
     out = []
@@ -241,13 +251,10 @@ def _variants(p: Profile):
         d = copy.deepcopy(p.model_dump())
         d[path[0]][path[1]] += 500
         out.append((field, Profile.model_validate(d)))
-    # More income at the same savings *rate*: holding monthly_saving fixed would legitimately lower the rate.
-    d = copy.deepcopy(p.model_dump())
-    old_income = net_income(p)
-    d["income"]["net_monthly"] += 500
-    if old_income > 0:
-        d["savings"]["monthly_saving"] *= net_income(Profile.model_validate(d)) / old_income
-    out.append(("income", Profile.model_validate(d)))
+    # Income variant holds the savings RATE constant (monthly_saving scaled with income); see
+    # test_income_up_with_fixed_saving_can_raise_total for why a fixed amount is not a fair comparison.
+    if net_income(p) > 0:
+        out.append(("income_const_rate", _with_income(p, p.income.net_monthly + 500)))
     d = copy.deepcopy(p.model_dump())
     for k in d["expenses"]:
         d["expenses"][k] = d["expenses"][k] * 0.8
@@ -268,6 +275,36 @@ def test_monotonic(base):
     t0 = score(base, RULES).total
     for name, better in _variants(base):
         assert score(better, RULES).total <= t0, name
+
+
+# --- income vs savings rate ---------------------------------------------
+
+def _persona(name):
+    return Profile.model_validate(next(x for x in PERSONAS if x["name"] == name)["profile"])
+
+
+@pytest.mark.parametrize("name", ["stable", "stretched", "crisis"])
+def test_income_up_with_constant_savings_rate_never_raises_total(name):
+    base = _persona(name)
+    prev = score(base, RULES).total
+    for step in range(1, 121):
+        cur = score(_with_income(base, base.income.net_monthly + 100 * step), RULES).total
+        assert cur <= prev, (name, step, prev, cur)
+        prev = cur
+
+
+def test_income_up_with_fixed_saving_can_raise_total():
+    # Known behaviour: saving is an absolute amount, so with it fixed a higher income lowers the
+    # savings rate (1000/4500 = 22% is safe, 1000/6000 = 17% is not) and the total can rise.
+    # What-if / action code must scale monthly_saving with income (see _with_income).
+    base = _persona("stable").model_copy(deep=True)
+    base.income.side_monthly = 0
+    base.income.net_monthly = 4500
+    raised = base.model_copy(deep=True)
+    raised.income.net_monthly = 6000
+    low, high = score(base, RULES), score(raised, RULES)
+    assert (low.total, high.total) == (4.0, 5.7)
+    assert low.subscores["savings_rate"] == 0 < high.subscores["savings_rate"]
 
 
 # --- personas ------------------------------------------------------------

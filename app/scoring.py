@@ -84,6 +84,9 @@ def score(p: Profile, rules: Rules) -> ScoreResult:
         "debt": debt,
         "emergency": linear_danger(months, th["emergency_months"].safe, th["emergency_months"].critical)
         if spending > 0 else 0.0,
+        # saving is an absolute amount: with it fixed, higher income LOWERS the rate and can raise this
+        # sub-score. Callers modelling income changes (what-if, actions) must scale
+        # savings.monthly_saving with income to hold the rate constant.
         # with no income there is no savings rate to speak of
         "savings_rate": 100.0 if income <= 0 else linear_danger(
             saving / income, th["savings_rate"].safe, th["savings_rate"].critical),
