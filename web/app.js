@@ -439,8 +439,8 @@ function renderResult() {
 
   $('problems').replaceChildren(...sc.problems.map((p) => {
     const ai = explain?.problems?.find((x) => x.code === p.code)?.text;
-    return h('li', null, h('span', { class: 'tag', text: t('sub.' + p.section) === 'sub.' + p.section ? p.section : t('sub.' + p.section) }),
-      ' ', ai || (STRINGS[lang]['p.' + p.section] ?? STRINGS.en['p.' + p.section] ?? p.code));
+    return h('li', null, h('span', { class: 'tag', text: t('sub.' + p.code) }),
+      ' ', ai || (STRINGS[lang]['p.' + p.code] ?? STRINGS.en['p.' + p.code] ?? p.code));
   }));
 
   $('actions').replaceChildren(...current.actions.map((a) => {
