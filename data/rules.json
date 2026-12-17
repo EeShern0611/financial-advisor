@@ -1,0 +1,32 @@
+{
+  "weights": {
+    "cashflow": 25,
+    "debt": 25,
+    "emergency": 20,
+    "savings_rate": 10,
+    "protection": 10,
+    "tax_epf": 10
+  },
+  "thresholds": {
+    "cashflow_ratio": {
+      "safe": 0.7, "critical": 1.0,
+      "source_url": "n/a (internal rule of thumb; no official source found)",
+      "as_of": "2026-12-17", "verified": false
+    },
+    "debt_to_income": {
+      "safe": 0.3, "critical": 0.6,
+      "source_url": "https://www.pidm.gov.my/finlit/income-creation/what-is-debt-service-ratio",
+      "as_of": "2026-12-17", "verified": true
+    },
+    "emergency_months": {
+      "safe": 6, "critical": 0,
+      "source_url": "https://www.pidm.gov.my/finlit/protect-your-finances/how-to-start-an-emergency-fund",
+      "as_of": "2026-12-17", "verified": true
+    },
+    "savings_rate": {
+      "safe": 0.2, "critical": 0.0,
+      "source_url": "https://www.pidm.gov.my/finlit/protect-your-finances/how-to-start-an-emergency-fund",
+      "as_of": "2026-12-17", "verified": false
+    }
+  }
+}
