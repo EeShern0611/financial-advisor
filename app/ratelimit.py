@@ -3,6 +3,7 @@ Privacy: keys are only used as dict keys; nothing is logged.
 shortcut: per-process memory (not shared between workers) and keyed on request.client.host, which behind a
 reverse proxy is the proxy's IP, so everyone shares one budget. Upgrade to a shared store and X-Forwarded-For
 (from a trusted proxy only) when deploying behind one."""
+import threading
 import time
 from collections import deque
 
@@ -17,21 +18,24 @@ class SlidingWindow:
     def __init__(self, limit: int = LIMIT, window: float = WINDOW_S, clock=time.monotonic, sweep_at: int = SWEEP_AT):
         self.limit, self.window, self.clock, self.sweep_at = limit, window, clock, sweep_at
         self.hits: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()  # the dependency is sync, so FastAPI calls it from several threads
 
     def allow(self, key: str) -> bool:
-        now = self.clock()
-        if len(self.hits) >= self.sweep_at:
-            self.hits = {k: q for k, q in self.hits.items() if q and now - q[-1] < self.window}
-        q = self.hits.setdefault(key, deque())
-        while q and now - q[0] >= self.window:
-            q.popleft()
-        if len(q) >= self.limit:
-            return False
-        q.append(now)
-        return True
+        with self._lock:
+            now = self.clock()
+            if len(self.hits) >= self.sweep_at:
+                self.hits = {k: q for k, q in self.hits.items() if q and now - q[-1] < self.window}
+            q = self.hits.setdefault(key, deque())
+            while q and now - q[0] >= self.window:
+                q.popleft()
+            if len(q) >= self.limit:
+                return False
+            q.append(now)
+            return True
 
     def reset(self) -> None:
-        self.hits.clear()
+        with self._lock:
+            self.hits.clear()
 
 
 LIMITER = SlidingWindow()

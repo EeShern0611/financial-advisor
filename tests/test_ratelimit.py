@@ -63,3 +63,66 @@ def test_other_endpoints_unaffected():
 
 def test_state_resets_between_tests():
     assert ratelimit.LIMITER.hits == {}
+
+
+def test_allow_is_thread_safe():
+    import sys
+    import threading
+
+    clock = Clock()  # fixed: nothing expires, so exactly `limit` calls may be admitted
+    w = SlidingWindow(limit=20, window=60, clock=clock)
+    errors, allowed, start = [], [], threading.Barrier(8)
+
+    def hammer():
+        start.wait()
+        try:
+            allowed.extend(w.allow("same-ip") for _ in range(50))
+        except Exception as e:  # noqa: BLE001 - the test is about any exception escaping allow()
+            errors.append(e)
+
+    old = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)  # force frequent thread switches inside allow()
+    try:
+        threads = [threading.Thread(target=hammer) for _ in range(8)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+    finally:
+        sys.setswitchinterval(old)
+    assert errors == []
+    assert sum(allowed) == 20 and len(allowed) == 400
+    assert w.allow("other-ip")  # other keys unaffected
+
+
+def test_allow_is_thread_safe_while_entries_expire():
+    import sys
+    import threading
+
+    class Ticking:  # every read advances time, so popleft/sweep paths run under contention
+        def __init__(self):
+            self.t, self.lock = 0.0, threading.Lock()
+
+        def __call__(self):
+            with self.lock:
+                self.t += 0.05
+                return self.t
+
+    w = SlidingWindow(limit=5, window=1, clock=Ticking(), sweep_at=3)
+    errors, start = [], threading.Barrier(8)
+
+    def hammer(i):
+        start.wait()
+        try:
+            for n in range(120):
+                w.allow(f"k{(i + n) % 6}")
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    old = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+    try:
+        threads = [threading.Thread(target=hammer, args=(i,)) for i in range(8)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+    finally:
+        sys.setswitchinterval(old)
+    assert errors == []
