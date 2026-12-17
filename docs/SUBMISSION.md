@@ -12,7 +12,7 @@ Open Innovation
 
 ## Short description (2 to 3 sentences)
 
-Grad Money Check tells a Malaysian fresh graduate how close their money is to trouble. They fill in a short form and get a 0 to 100 danger score, the problems behind it, and a ranked plan showing how many points each fix would save, in English, Bahasa Malaysia or 中文. The score is plain, tested code; AI only explains the numbers and answers follow-up questions, and any figure it writes must match one the engine produced.
+Grad Money Check tells a Malaysian fresh graduate how close their money is to trouble. They fill in a short form and get a 0 to 100 danger score, the problems behind it, and a ranked plan showing how many points each fix would save, in English, Bahasa Malaysia or 中文. The score is plain, tested code; AI only explains the numbers and answers follow-up questions, and any figure it writes must match one from the engine, the user's own answers or the rules (and, in Ask, the tool results), or the app falls back to template text.
 
 ## Written description
 
@@ -50,7 +50,7 @@ Use the "Grad in crisis" demo persona for the main run. The 3 minutes total 180 
 |---|---|---|
 | 0:00 to 0:20 | Title card, then a plain screen or the empty form | "You just graduated. PTPTN, a credit card, rent. Are you actually OK? Most of us don't know." Name the app and who it is for. |
 | 0:20 to 0:40 | The form, step 1 of 8; click the **Grad in crisis** persona chip | "Eight short sections, or try a demo persona. No accounts, nothing stored." Show the privacy line. |
-| 0:40 to 1:00 | Result screen loads: the dial counts up to 85, band "Critical danger", the six sub-score bars | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score." |
+| 0:40 to 1:00 | Result screen loads: the dial fills to 85, band "Critical danger", the six sub-score bars | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score." |
 | 1:00 to 1:25 | Scroll to **What is hurting your score**: cash flow, emergency fund, debt (missed payments) | "It says what is wrong in plain words, worst first, with the source for the numbers (PIDM)." |
 | 1:25 to 1:55 | The **plan** list with the "-6 points", "-5 points", "-7.5 points" badges | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
 | 1:55 to 2:15 | **What if...?** card; drag take-home pay up, cut subscriptions and the other spending, raise saving; show the what-if score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
@@ -66,7 +66,7 @@ Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a
 - [ ] **Docker was not built here** (no Docker on the dev machine). Run `docker build` once before relying on it.
 - [ ] Set `ANTHROPIC_API_KEY` as a **secret** on the host, then run **one live check**: open a persona, confirm the explanation says it was AI-written (not the template line), and ask a question. The live Claude path has never run against the real API. If it falls back to the template, the validator may be rejecting the output; that is safe but worth knowing before you record.
 - [ ] Remember the rate limit: 20 AI requests per minute per IP, and behind a host proxy all visitors share that budget. Avoid several judges and your own recording hitting it at once.
-- [ ] Update the README with the live URL.
+- [ ] Replace the `Live demo: _add URL after deploy_` line near the top of the README with the live URL.
 - [ ] **Repository:** push to a **public** GitHub repo, or share it privately with `team@forgehacks.dev`. These are your decisions; nothing has been pushed.
 - [ ] Decide on a **LICENSE** and add the file (none is included).
 - [ ] **Record** the 3-minute video from the shot list and upload it to YouTube or Vimeo; check the link works while logged out.

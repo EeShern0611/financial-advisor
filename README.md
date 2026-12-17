@@ -6,13 +6,17 @@
 
 Built for the ForgeHacks hackathon, Open Innovation track.
 
-| Form and demo personas | Result (English) |
-|---|---|
-| ![8-step form with demo personas](docs/screenshots/1-form.png) | ![Danger score dial, sub-scores, problems and plan](docs/screenshots/2-result-en.png) |
+Live demo: _add URL after deploy_
 
-| What-if sliders | Result in Chinese | Ask about your result |
-|---|---|---|
-| ![What-if card with sliders moved, score drops from 85 to 64](docs/screenshots/3-whatif.png) | ![Same result in Chinese](docs/screenshots/4-result-zh.png) | ![Ask card showing the fixed message when no AI key is set](docs/screenshots/5-ask.png) |
+[![8-step form with demo personas](docs/screenshots/1-form.png)](docs/screenshots/1-form.png)
+[![Danger score dial, sub-scores, problems and plan](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
+
+[![What-if card with sliders moved, score drops from 85 to 64](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
+[![Same result in Chinese](docs/screenshots/4-result-zh.png)](docs/screenshots/4-result-zh.png)
+
+[![Ask card showing the fixed message when no AI key is set](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
+
+Left to right, top to bottom: the form with demo personas, the result in English, the what-if sliders, the result in Chinese, the Ask card. Click an image for the full file.
 
 The screenshots come from the real app running locally with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template, and the "Ask" card shows its fixed fallback message.
 
@@ -78,8 +82,8 @@ The other source notes (LHDN tax reliefs YA 2025, PTPTN repayment) are in [`sour
 AI is **optional**. Without a key the app is fully usable. With `ANTHROPIC_API_KEY` set, Claude (default model `claude-sonnet-5-5`, change with `CLAUDE_MODEL`) is used for:
 
 1. **Reasoning over the numeric profile** to write the plain-language summary, the problem explanations and the plan wording, in English, Bahasa Malaysia or Simplified Chinese.
-2. **Tool calling.** For the explanation, Claude can call a `search_sources` tool over the official-source excerpts (a small keyword index over `sources/*.md`). For the **Ask** card it has three read-only tools: `get_score` (the engine's result), `what_if` (re-scores the profile with changes) and `search_sources`. Sources it used are returned as citations.
-3. **A number validator.** Every number in the model's text must match, within 0.5, a value the engine produced or a value from the user's own answers, the rules, or this request's tool results. Unknown problem or action codes are rejected too. A failed answer gets **one retry** with the reason; after that the app uses the **template** text.
+2. **Tool calling.** For the explanation, Claude can call a `search_sources` tool over the official-source excerpts (a small keyword index over `sources/*.md`). For the **Ask** card it has three read-only tools: `get_score` (the engine's result), `what_if` (re-scores the profile with changes) and `search_sources`. In Ask, the sources it actually searched are returned as citations. In the explanation, citations are fixed per problem type in the code (`CITE_QUERIES` in `app/ai.py`), not chosen by the model.
+3. **A number validator.** Every number in the model's text must match, within 0.5, a value the engine produced, a value from the user's own answers, or a value from the rules. In Ask only, numbers from this request's tool results are also allowed. Unknown problem or action codes are rejected too. A failed answer gets **one retry** with the reason; after that the app uses the **template** text.
 4. **Template fallback.** No key, an API error or timeout (20 seconds per call, 60 seconds overall), or invalid output twice: the app returns the built-in template text in the chosen language (the Ask card shows a fixed "I can't answer that right now" message instead). The result screen shows whether the text came from AI or from the template.
 
 **AI never computes the score, the sub-scores, the problems or the point changes.** Those always come from the engine. AI only words them.
@@ -150,10 +154,10 @@ Python 3.13.
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --no-access-log
 ```
 
-Open <http://127.0.0.1:8000>. Health check: `GET /api/health` returns `{"status":"ok"}`.
+`--no-access-log` keeps client IPs out of the server log. Open <http://127.0.0.1:8000>. Health check: `GET /api/health` returns `{"status":"ok"}`.
 
 Environment variables (both optional):
 
@@ -172,7 +176,7 @@ pytest -q
 
 The suite covers the score engine (golden profiles, determinism), the action engine, what-if changes, retrieval, the AI layer and Ask (with fake clients), the rate limiter and the API.
 
-`STRICT_RULES=1 pytest -q` additionally requires **every** threshold in `data/rules.json` to be `verified: true`. It **fails today** by design, until the two unverified thresholds have an official source.
+`STRICT_RULES=1 pytest -q` (PowerShell: `$env:STRICT_RULES=1; pytest -q`) additionally requires **every** threshold in `data/rules.json` to be `verified: true`. It **fails today** by design, until the two unverified thresholds have an official source.
 
 ## Deploy
 
@@ -183,7 +187,7 @@ docker build -t grad-money-check .
 docker run -p 8000:8000 -e ANTHROPIC_API_KEY=... grad-money-check
 ```
 
-On a host such as Render, create a Docker web service from this repo, set `ANTHROPIC_API_KEY` as a **secret** environment variable (optional), and let the host provide `PORT`.
+On a host such as Render, create a Docker web service from this repo, set `ANTHROPIC_API_KEY` as a **secret** environment variable (optional), and let the host provide `PORT`. The container starts uvicorn with `--no-access-log`, so client IPs are not written to the log.
 
 ## What was built during the hackathon
 
