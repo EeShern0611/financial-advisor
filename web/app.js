@@ -67,6 +67,12 @@ const STRINGS = {
     'ai': 'Written by AI from your numbers and official sources.', 'tpl': 'Generated from your numbers and official sources.',
     errServer: 'Could not get your score. Check your connection and try again.',
     errInvalid: 'Some answers look invalid. Please go back and check them.',
+    askTitle: 'Ask about your result', askLabel: 'Your question',
+    askHint: 'Ask about your score, your plan or a "what if". Answers use only your numbers and official sources. Please do not type personal details.',
+    askPh: 'e.g. What if I cut my food spending?', askBtn: 'Ask', askBusy: 'Thinking...',
+    askEmpty: 'Type a question first.', askLong: 'Please keep your question under 500 characters.',
+    askErr: 'Could not get an answer. Check your connection and try again.',
+    askLimit: 'Too many questions, wait a minute and try again.',
     disclaimer: 'Estimate only, not financial or tax advice.'
   },
   ms: {
@@ -134,6 +140,12 @@ const STRINGS = {
     'ai': 'Ditulis oleh AI berdasarkan nombor anda dan sumber rasmi.', 'tpl': 'Dijana daripada nombor anda dan sumber rasmi.',
     errServer: 'Tidak dapat mengira skor. Semak sambungan anda dan cuba lagi.',
     errInvalid: 'Sesetengah jawapan kelihatan tidak sah. Sila kembali dan semak.',
+    askTitle: 'Tanya tentang keputusan anda', askLabel: 'Soalan anda',
+    askHint: 'Tanya tentang skor, pelan atau senario "bagaimana jika". Jawapan hanya menggunakan nombor anda dan sumber rasmi. Jangan taip butiran peribadi.',
+    askPh: 'cth. Bagaimana jika saya kurangkan perbelanjaan makanan?', askBtn: 'Tanya', askBusy: 'Sedang berfikir...',
+    askEmpty: 'Sila taip soalan dahulu.', askLong: 'Sila pastikan soalan kurang daripada 500 aksara.',
+    askErr: 'Tidak dapat mendapatkan jawapan. Semak sambungan anda dan cuba lagi.',
+    askLimit: 'Terlalu banyak soalan, tunggu seminit dan cuba lagi.',
     disclaimer: 'Anggaran sahaja, bukan nasihat kewangan atau cukai.'
   },
   zh: {
@@ -201,6 +213,12 @@ const STRINGS = {
     'ai': '由 AI 根据你的数字和官方来源撰写。', 'tpl': '根据你的数字和官方来源生成。',
     errServer: '无法取得分数。请检查网络后重试。',
     errInvalid: '部分答案似乎无效。请返回检查。',
+    askTitle: '就你的结果提问', askLabel: '你的问题',
+    askHint: '可以问你的分数、行动计划或“如果……会怎样”。回答只会用到你的数字和官方来源。请不要输入个人资料。',
+    askPh: '例如：如果我减少饮食开销会怎样？', askBtn: '提问', askBusy: '思考中...',
+    askEmpty: '请先输入问题。', askLong: '问题请控制在 500 字以内。',
+    askErr: '暂时无法得到回答。请检查网络后重试。',
+    askLimit: '提问太频繁，请等一分钟再试。',
     disclaimer: '仅为估算，不构成财务或税务建议。'
   }
 };
@@ -246,6 +264,8 @@ let explain = null;   // last /api/explain payload or null
 let wi = {};          // what-if slider values by dotted path
 let wiTimer = 0;
 let wiSeq = 0;
+let askErrKey = null; // translation key of the visible ask error, so a language switch re-translates it
+let askBusy = false;
 
 const $ = (id) => document.getElementById(id);
 const t = (k, vars) => {
@@ -286,6 +306,8 @@ function applyStatic() {
   $('disclaimer').textContent = t('disclaimer');
   $('lang-group').setAttribute('aria-label', t('langLabel'));
   setWiError(wiErrKey);
+  setAskError(askErrKey);
+  $('ask-q').placeholder = t('askPh');
   renderPersonas();
   renderStep();
   if (current) { renderResult(); renderWhatIf(); renderExplain(); }
@@ -426,6 +448,7 @@ async function submitProfile() {
   }
   btn.disabled = false; btn.textContent = t('calc');
   wi = {}; current = base; explain = null;
+  resetAsk();
   $('form-view').hidden = true; $('result-view').hidden = false;
   setWiError(null);
   renderResult(); renderWhatIf(); renderExplain();
@@ -580,3 +603,49 @@ $('wi-reset').addEventListener('click', () => {
 });
 
 applyStatic();
+
+// ---------- ask about your result ----------
+function setAskError(key) {
+  askErrKey = key;
+  $('ask-error').hidden = !key;
+  $('ask-error').textContent = key ? t(key) : '';
+}
+
+function resetAsk() {
+  $('ask-q').value = '';
+  $('ask-count').textContent = '0/500';
+  $('ask-text').textContent = '';
+  $('ask-cites').replaceChildren();
+  setAskError(null);
+}
+
+$('ask-q').addEventListener('input', () => { $('ask-count').textContent = $('ask-q').value.length + '/500'; });
+
+$('ask-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (askBusy) return;
+  const question = $('ask-q').value.trim();
+  setAskError(null);
+  if (!question) { setAskError('askEmpty'); $('ask-q').focus(); return; }
+  if (question.length > 500) { setAskError('askLong'); $('ask-q').focus(); return; }
+  askBusy = true;
+  const btn = $('ask-btn');
+  btn.disabled = true; btn.textContent = t('askBusy');
+  $('ask-text').textContent = ''; $('ask-cites').replaceChildren();
+  $('ask-answer').setAttribute('aria-busy', 'true');
+  try {
+    // the real profile, never the what-if state
+    const d = await api('/api/ask', { profile, question, lang });
+    $('ask-text').textContent = d.text || '';
+    const urls = [...new Set(d.citations || [])].filter((u) => /^https?:\/\//i.test(u));
+    $('ask-cites').replaceChildren(...urls.map((u) => h('li', null,
+      h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: u.replace(/^https?:\/\/(www\.)?/, '') }))));
+  } catch (err) {
+    if (err.status === 404 || err.status === 405) $('ask-card').hidden = true;  // older server without /api/ask
+    else setAskError(err.status === 429 ? 'askLimit' : 'askErr');
+  } finally {
+    askBusy = false;
+    btn.disabled = false; btn.textContent = t('askBtn');
+    $('ask-answer').removeAttribute('aria-busy');
+  }
+});

@@ -108,6 +108,24 @@
         <div id="wi-list" class="wi-list"></div>
       </article>
 
+      <article class="card" id="ask-card">
+        <h3 data-i18n="askTitle">Ask about your result</h3>
+        <p class="muted small" data-i18n="askHint">Ask about your score, your plan or a "what if". Answers use only your numbers and official sources. Please do not type personal details.</p>
+        <form id="ask-form" novalidate>
+          <label for="ask-q" class="ask-label" data-i18n="askLabel">Your question</label>
+          <textarea id="ask-q" rows="3" maxlength="500"></textarea>
+          <div class="ask-bar">
+            <span class="muted small" id="ask-count" aria-hidden="true">0/500</span>
+            <button type="submit" id="ask-btn" class="btn primary" data-i18n="askBtn">Ask</button>
+          </div>
+        </form>
+        <p id="ask-error" class="error" role="alert" hidden></p>
+        <div id="ask-answer" class="ask-answer" aria-live="polite">
+          <p id="ask-text"></p>
+          <ul class="cites" id="ask-cites"></ul>
+        </div>
+      </article>
+
       <p class="disclaimer" id="disclaimer"></p>
       <div class="sources">
         <span data-i18n="sources">Official sources:</span>
