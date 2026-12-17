@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grad Money Check</title>
+<meta name="description" content="A quick money danger-score check for Malaysian fresh graduates.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="top">
+  <div class="brand">
+    <h1 data-i18n="title">Grad Money Check</h1>
+    <p data-i18n="subtitle">How safe is your money in your first years of work?</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ms" aria-pressed="false">BM</button>
+    <button type="button" data-lang="zh" aria-pressed="false" lang="zh">中文</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <p class="privacy" data-i18n="privacy">Nothing is stored. Your answers are only used to work out your score.</p>
+
+  <section id="form-view" aria-labelledby="step-title">
+    <div class="demo">
+      <span data-i18n="demo">Just looking? Try an example:</span>
+      <span id="personas" class="chips"></span>
+    </div>
+
+    <div class="progress">
+      <div class="bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="1" aria-labelledby="step-label"><i></i></div>
+      <p id="step-label" class="muted"></p>
+    </div>
+
+    <form id="form" class="card" novalidate>
+      <h2 id="step-title" tabindex="-1"></h2>
+      <div id="step"></div>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="nav">
+        <button type="button" id="back" class="btn secondary" data-i18n="back">Back</button>
+        <button type="submit" id="next" class="btn primary"></button>
+      </div>
+    </form>
+  </section>
+
+  <section id="result-view" hidden aria-labelledby="result-title">
+    <div class="result-head">
+      <h2 id="result-title" tabindex="-1" data-i18n="resultTitle">Your result</h2>
+      <button type="button" id="edit" class="btn secondary" data-i18n="edit">Edit my answers</button>
+    </div>
+    <p id="result-error" class="error" role="alert" hidden></p>
+
+    <div id="result-body">
+      <div class="grid">
+        <article class="card dial-card" id="dial-card">
+          <div class="dial">
+            <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle class="track" cx="100" cy="100" r="84"/>
+              <circle class="arc" id="arc" cx="100" cy="100" r="84"/>
+            </svg>
+            <div class="dial-text">
+              <span class="score" id="score">0</span>
+              <span class="of">/ 100</span>
+            </div>
+          </div>
+          <p class="band" id="band"></p>
+          <p class="muted small" id="delta" hidden></p>
+          <p class="muted small" data-i18n="scoreHint">Higher means more danger.</p>
+          <span class="sr" id="score-live" aria-live="polite"></span>
+        </article>
+
+        <article class="card">
+          <h3 data-i18n="subscores">Where the score comes from</h3>
+          <ul class="subs" id="subs"></ul>
+        </article>
+      </div>
+
+      <article class="card" id="explain" hidden>
+        <h3 data-i18n="summary">In plain words</h3>
+        <p id="explain-summary"></p>
+        <p class="muted small" id="explain-source"></p>
+        <ul class="cites" id="explain-cites"></ul>
+      </article>
+
+      <div class="grid">
+        <article class="card">
+          <h3 data-i18n="problems">What is hurting your score</h3>
+          <ul class="list" id="problems"></ul>
+        </article>
+        <article class="card">
+          <h3 data-i18n="actions">Your plan, biggest wins first</h3>
+          <ol class="list" id="actions"></ol>
+        </article>
+      </div>
+
+      <article class="card" id="whatif-card">
+        <div class="result-head">
+          <h3 data-i18n="whatif">What if...?</h3>
+          <button type="button" id="wi-reset" class="btn secondary small" data-i18n="reset">Reset</button>
+        </div>
+        <p class="muted" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
+        <div id="wi-list" class="wi-list"></div>
+      </article>
+
+      <p class="disclaimer" id="disclaimer"></p>
+      <div class="sources">
+        <span data-i18n="sources">Official sources:</span>
+        <a href="https://www.bnm.gov.my" target="_blank" rel="noopener">BNM</a>
+        <a href="https://www.akpk.org.my" target="_blank" rel="noopener">AKPK</a>
+        <a href="https://www.hasil.gov.my" target="_blank" rel="noopener">LHDN</a>
+        <a href="https://www.kwsp.gov.my" target="_blank" rel="noopener">KWSP</a>
+        <a href="https://www.perkeso.gov.my" target="_blank" rel="noopener">PERKESO</a>
+        <a href="https://www.ptptn.gov.my" target="_blank" rel="noopener">PTPTN</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><p id="foot-disclaimer"></p></footer>
+
+<datalist id="cities">
+  <option value="Kuala Lumpur"></option><option value="Petaling Jaya"></option><option value="Shah Alam"></option>
+  <option value="Johor Bahru"></option><option value="George Town"></option><option value="Ipoh"></option>
+  <option value="Kuching"></option><option value="Kota Kinabalu"></option><option value="Melaka"></option>
+</datalist>
+
+<script src="app.js"></script>
+</body>
+</html>
