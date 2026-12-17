@@ -1,0 +1,53 @@
+[
+  {
+    "name": "stable",
+    "expected_bands": ["Low", "Moderate"],
+    "profile": {
+      "about": {"city": "Penang", "months_since_graduation": 14, "living": "family", "dependants": 0},
+      "income": {"net_monthly": 4200, "side_monthly": 300},
+      "expenses": {"rent": 0, "food": 600, "transport": 300, "phone_internet": 120, "subscriptions": 60, "family_support": 300, "other": 350},
+      "debts": [
+        {"kind": "ptptn", "balance": 18000, "monthly_payment": 150, "annual_rate": 0.01, "missed_payments": 0}
+      ],
+      "savings": {"liquid": 14000, "monthly_saving": 1000},
+      "tax_epf": {"epf_contributing": true, "tax_filed": true, "reliefs_claimed": ["lifestyle", "medical"]},
+      "protection": {"has_medical": true, "has_accident": false},
+      "goals": ["Build a house deposit", "Start investing"]
+    }
+  },
+  {
+    "name": "stretched",
+    "expected_bands": ["High"],
+    "profile": {
+      "about": {"city": "Kuala Lumpur", "months_since_graduation": 9, "living": "rent", "dependants": 0},
+      "income": {"net_monthly": 3200, "side_monthly": 300},
+      "expenses": {"rent": 900, "food": 700, "transport": 450, "phone_internet": 120, "subscriptions": 100, "family_support": 300, "other": 300},
+      "debts": [
+        {"kind": "credit_card", "balance": 5500, "monthly_payment": 250, "annual_rate": 0.18, "missed_payments": 0},
+        {"kind": "ptptn", "balance": 22000, "monthly_payment": 200, "annual_rate": 0.01, "missed_payments": 0}
+      ],
+      "savings": {"liquid": 1500, "monthly_saving": 100},
+      "tax_epf": {"epf_contributing": true, "tax_filed": false, "reliefs_claimed": []},
+      "protection": {"has_medical": true, "has_accident": false},
+      "goals": ["Pay off the credit card"]
+    }
+  },
+  {
+    "name": "crisis",
+    "expected_bands": ["Critical"],
+    "profile": {
+      "about": {"city": "Johor Bahru", "months_since_graduation": 18, "living": "rent", "dependants": 1},
+      "income": {"net_monthly": 2800, "side_monthly": 0},
+      "expenses": {"rent": 800, "food": 650, "transport": 500, "phone_internet": 100, "subscriptions": 80, "family_support": 400, "other": 350},
+      "debts": [
+        {"kind": "credit_card", "balance": 7000, "monthly_payment": 400, "annual_rate": 0.18, "missed_payments": 2},
+        {"kind": "bnpl", "balance": 1800, "monthly_payment": 250, "annual_rate": 0.0, "missed_payments": 1},
+        {"kind": "ptptn", "balance": 25000, "monthly_payment": 150, "annual_rate": 0.01, "missed_payments": 0}
+      ],
+      "savings": {"liquid": 100, "monthly_saving": 0},
+      "tax_epf": {"epf_contributing": false, "tax_filed": false, "reliefs_claimed": []},
+      "protection": {"has_medical": false, "has_accident": false},
+      "goals": ["Stop missing payments"]
+    }
+  }
+]
