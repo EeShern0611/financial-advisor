@@ -14,7 +14,6 @@ TEXT = {
         "advice_High": "Your finances are under real pressure. Fix the main problems below first.",
         "advice_Critical": "Your finances are in danger. Start on the first steps of your plan right away.",
         "join_sep": ", ", "join_last": " and ",
-        "w_medical": "medical", "w_accident": "accident", "w_both": "medical or accident",
         "w_epf": "start contributing to EPF", "w_tax": "file your income tax",
         "w_relief": "claim your tax reliefs",
         # problems
@@ -30,8 +29,13 @@ TEXT = {
                      "spending. Aim for around 6 months.",
         "savings_rate": "You save {monthly_saving} a month, which is only {rate} of your {income} income. "
                         "A healthy target is around 20%.",
-        "protection": "You have no {missing} cover, so one bad event (illness or an accident) could wipe out "
-                      "your savings.",
+        "protection": "Your medical or accident cover has gaps, so one bad event could badly hurt your savings.",
+        "protection_neither": "You have no medical or accident cover, so one bad event (illness or an accident) "
+                              "could wipe out your savings.",
+        "protection_medical": "You have medical cover but no accident cover, so a serious accident could still "
+                              "hit your savings hard.",
+        "protection_accident": "You have accident cover but no medical cover, so a hospital bill from an illness "
+                               "could wipe out your savings.",
         "tax_epf": "Still to sort out: {todo}.",
         # actions
         "trim_rent": "Cut your rent or housing cost from {from} to {to} a month, saving {amount}.",
@@ -46,6 +50,9 @@ TEXT = {
         "boost_income": "Raise your side income by {amount} a month (from {from} to {to}) through side work, "
                         "a raise or a better job.",
         "start_medical_cover": "Get basic medical cover so one hospital bill cannot wipe out your savings.",
+        "start_accident_cover": "Get basic accident cover so a serious accident cannot wipe out your savings.",
+        "catch_up_missed_payments": "Catch up on your missed payments first ({count} so far) to avoid further "
+                                    "penalties and damage to your credit record.",
         "join_epf": "Start contributing to EPF so you are building up retirement savings.",
         "file_tax": "File your income tax return.",
         "claim_reliefs": "Claim the tax reliefs you qualify for, such as lifestyle or medical, to lower your tax.",
@@ -61,7 +68,6 @@ TEXT = {
         "advice_High": "Kewangan anda sedang tertekan. Selesaikan masalah utama di bawah dahulu.",
         "advice_Critical": "Kewangan anda dalam bahaya. Mulakan langkah pertama dalam pelan anda sekarang.",
         "join_sep": ", ", "join_last": " dan ",
-        "w_medical": "perubatan", "w_accident": "kemalangan", "w_both": "perubatan atau kemalangan",
         "w_epf": "mula mencarum KWSP", "w_tax": "failkan cukai pendapatan",
         "w_relief": "tuntut pelepasan cukai",
         "cashflow": "Anda berbelanja {spending} sebulan dan pendapatan anda {income}, jadi perbelanjaan ialah "
@@ -76,8 +82,14 @@ TEXT = {
                      "perbelanjaan bulanan {spending}. Sasarkan sekitar 6 bulan.",
         "savings_rate": "Anda menyimpan {monthly_saving} sebulan, iaitu hanya {rate} daripada pendapatan {income} "
                         "anda. Sasaran yang sihat ialah sekitar 20%.",
-        "protection": "Anda tiada perlindungan {missing}, jadi satu kejadian buruk (sakit atau kemalangan) boleh "
-                      "menghabiskan simpanan anda.",
+        "protection": "Perlindungan perubatan atau kemalangan anda masih ada kekurangan, jadi satu kejadian buruk "
+                      "boleh menjejaskan simpanan anda dengan teruk.",
+        "protection_neither": "Anda tiada perlindungan perubatan atau kemalangan, jadi satu kejadian buruk (sakit "
+                              "atau kemalangan) boleh menghabiskan simpanan anda.",
+        "protection_medical": "Anda ada perlindungan perubatan tetapi tiada perlindungan kemalangan, jadi satu "
+                              "kemalangan serius masih boleh menjejaskan simpanan anda dengan teruk.",
+        "protection_accident": "Anda ada perlindungan kemalangan tetapi tiada perlindungan perubatan, jadi bil "
+                               "hospital akibat penyakit boleh menghabiskan simpanan anda.",
         "tax_epf": "Perkara yang masih perlu diselesaikan: {todo}.",
         "trim_rent": "Kurangkan kos sewa atau perumahan daripada {from} kepada {to} sebulan, jimat {amount}.",
         "trim_food": "Kurangkan perbelanjaan makanan daripada {from} kepada {to} sebulan, jimat {amount}.",
@@ -94,6 +106,10 @@ TEXT = {
                         "melalui kerja sampingan, kenaikan gaji atau kerja yang lebih baik.",
         "start_medical_cover": "Dapatkan perlindungan perubatan asas supaya satu bil hospital tidak menghabiskan "
                                "simpanan anda.",
+        "start_accident_cover": "Dapatkan perlindungan kemalangan asas supaya satu kemalangan serius tidak "
+                                "menghabiskan simpanan anda.",
+        "catch_up_missed_payments": "Selesaikan dahulu bayaran tertunggak anda ({count} setakat ini) untuk "
+                                    "mengelakkan caj lewat dan kesan buruk pada rekod kredit anda.",
         "join_epf": "Mula mencarum KWSP supaya anda membina simpanan persaraan.",
         "file_tax": "Failkan borang cukai pendapatan anda.",
         "claim_reliefs": "Tuntut pelepasan cukai yang anda layak, contohnya gaya hidup atau perubatan, untuk "
@@ -108,7 +124,6 @@ TEXT = {
         "advice_High": "你的财务压力不小。请先解决下面的主要问题。",
         "advice_Critical": "你的财务正处于危险中。请马上从行动计划的第一步开始。",
         "join_sep": "、", "join_last": "和",
-        "w_medical": "医疗", "w_accident": "意外", "w_both": "医疗或意外",
         "w_epf": "开始缴纳公积金", "w_tax": "申报所得税", "w_relief": "申请税务减免",
         "cashflow": "你每月开销 {spending}，收入 {income}，开销占收入的 {ratio}。最好控制在 70% 以下。",
         "cashflow_deficit": "你每月开销 {spending}，但收入只有 {income}，每个月都缺 {shortfall}"
@@ -119,7 +134,10 @@ TEXT = {
         "emergency": "你的现金 {liquid}，只够支付约 {months_covered} 个月的开销（每月 {spending}）。"
                      "目标是大约 6 个月。",
         "savings_rate": "你每月存 {monthly_saving}，只占 {income} 收入的 {rate}。比较健康的目标是约 20%。",
-        "protection": "你没有{missing}保障，一旦生病或出意外，积蓄可能一下子就花光。",
+        "protection": "你的医疗或意外保障还有缺口，一次突发状况就可能重创你的积蓄。",
+        "protection_neither": "你没有医疗或意外保障，一旦生病或出意外，积蓄可能一下子就花光。",
+        "protection_medical": "你有医疗保障，但没有意外保障，一次严重的意外仍可能重创你的积蓄。",
+        "protection_accident": "你有意外保障，但没有医疗保障，生病住院的账单可能会耗尽你的积蓄。",
         "tax_epf": "还有待处理的事项：{todo}。",
         "trim_rent": "把房租或住房开销从每月 {from} 降到 {to}，每月省 {amount}。",
         "trim_food": "把饮食开销从每月 {from} 降到 {to}，每月省 {amount}。",
@@ -131,6 +149,8 @@ TEXT = {
         "raise_saving": "每月多存 {amount}（从 {from} 提高到 {to}）。",
         "boost_income": "每月多赚 {amount} 的副业收入（从 {from} 增加到 {to}），可以靠副业、加薪或换更好的工作。",
         "start_medical_cover": "购买基本医疗保障，这样一张医院账单就不会耗尽你的积蓄。",
+        "start_accident_cover": "购买基本意外保障，这样一次严重意外就不会耗尽你的积蓄。",
+        "catch_up_missed_payments": "先补上逾期未还的款项（目前共 {count} 次），避免更多罚款和对信用记录的不良影响。",
         "join_epf": "开始缴纳公积金（EPF），为退休慢慢存下一笔钱。",
         "file_tax": "申报你的所得税。",
         "claim_reliefs": "申请你符合资格的税务减免，例如生活方式或医疗减免，以减少税款。",

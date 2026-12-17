@@ -44,7 +44,7 @@ FLAG_KEYS = {"has_medical", "has_accident", "epf_contributing", "tax_filed", "re
 EXTRA_BENCHMARKS = {40.0}  # PIDM: advisable DSR "30 to 40%"; the other benchmarks come from rules.json
 ALL_FIELDS = (PCT_KEYS | {"spending", "income", "shortfall", "payments", "balance", "max_rate", "missed_payments",
                           "liquid", "months_covered", "monthly_saving", "category", "relief", "from", "to",
-                          "amount", "total", "label", "advice", "missing", "todo"})
+                          "amount", "count", "total", "label", "advice", "todo"})
 
 
 class ExplainedProblem(BaseModel):
@@ -126,7 +126,7 @@ def _fields(values: dict) -> dict[str, str]:
             out[k] = f"{v * 100:.0f}%"
         elif k == "months_covered":
             out[k] = f"{round(v, 1):g}"
-        elif k == "missed_payments":
+        elif k in ("missed_payments", "count"):
             out[k] = f"{v:.0f}"
         else:
             out[k] = _money(v)
@@ -145,10 +145,11 @@ def _problem_text(lang: str, code: str, m: dict[str, float]) -> str:
         return (t["debt"].format_map(f)
                 + (t["debt_missed"].format_map(f) if m["missed_payments"] else "")
                 + (t["debt_rate"].format_map(f) if m["max_rate"] >= 0.15 else ""))
-    if code == "protection":
-        key = "w_both" if not m["has_medical"] and not m["has_accident"] else \
-            "w_medical" if not m["has_medical"] else "w_accident"
-        return t[code].format_map(f | {"missing": t[key]})
+    if code == "protection":  # which cover is missing; generic wording if the metrics are absent or both present
+        med, acc = m.get("has_medical"), m.get("has_accident")
+        key = ("protection_neither" if med == 0 and acc == 0 else "protection_medical" if med == 1 and acc == 0
+               else "protection_accident" if med == 0 and acc == 1 else "protection")
+        return t[key].format_map(f)
     if code == "tax_epf":
         todo = [t[k] for k, missing in (("w_epf", not m["epf_contributing"]), ("w_tax", not m["tax_filed"]),
                                          ("w_relief", not m["reliefs_claimed"])) if missing]

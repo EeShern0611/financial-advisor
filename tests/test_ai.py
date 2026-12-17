@@ -13,7 +13,7 @@ from app.ai import Explanation, allowed_numbers, explain, template_explanation, 
 from app.i18n import TEXT
 from app.main import PERSONAS, RULES, app
 from app.models import Profile
-from app.scoring import score
+from app.scoring import Problem, ScoreResult, score
 
 LANGS = ["en", "ms", "zh"]
 DISCLAIMER = {"en": "Estimate only, not financial or tax advice.",
@@ -222,12 +222,15 @@ def test_templates_cover_every_code():
     result = score(p, RULES)
     assert {x.code for x in result.problems} == problem_codes
     cands = [Action(code=c, params=params, delta=1.0, score_after=1.0, effort=e) for c, e, params, _ in _candidates(p)]
-    assert len(cands) == 13
+    # codes the engine on `build` adds later: built by hand so these tests do not depend on that merge
+    cands += [Action(code="start_accident_cover", params={}, delta=1.0, score_after=1.0, effort=1),
+              Action(code="catch_up_missed_payments", params={"count": 3.0}, delta=1.0, score_after=1.0, effort=1)]
+    assert len(cands) == 15
 
     for lang in LANGS:
         assert set(TEXT[lang]) == set(TEXT["en"])
         out = template_explanation(result, cands, lang)
-        assert len(out.problems) == 6 and len(out.plan) == 13
+        assert len(out.problems) == 6 and len(out.plan) == 15
         for x in [*out.problems, *out.plan]:
             assert x.text.strip() and "{" not in x.text and "}" not in x.text
         for key, tpl in TEXT[lang].items():  # no template may ask for a field the engine never supplies
@@ -254,3 +257,42 @@ def test_api_explain_each_persona_each_language(name, lang):
 def test_api_explain_invalid_lang_422():
     assert client.post("/api/explain", json={"profile": PROFILES["stable"], "lang": "fr"}).status_code == 422
     assert client.post("/api/explain", json={"profile": PROFILES["stable"]}).status_code == 422
+
+
+# ---- protection variants and new action codes --------------------------------
+def protection_result(**metrics):
+    pr = Problem(code="protection", section="protection", severity=7.0, metrics=metrics)
+    return ScoreResult(total=40.0, band="Moderate", subscores={"protection": 70.0}, problems=[pr])
+
+
+PROTECTION_KEY = {(0.0, 0.0): "protection_neither", (1.0, 0.0): "protection_medical",
+                  (0.0, 1.0): "protection_accident"}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_protection_text_branches_on_cover(lang):
+    texts = {}
+    for (med, acc), key in PROTECTION_KEY.items():
+        out = template_explanation(protection_result(has_medical=med, has_accident=acc), [], lang)
+        texts[key] = out.problems[0].text
+        assert texts[key] == TEXT[lang][key]
+    generic = template_explanation(protection_result(), [], lang).problems[0].text  # metrics absent
+    assert generic == TEXT[lang]["protection"]
+    assert len({*texts.values(), generic}) == 4  # four distinct sentences
+
+
+def test_protection_en_names_the_missing_cover():
+    def text(med, acc):
+        return template_explanation(protection_result(has_medical=med, has_accident=acc), [], "en").problems[0].text
+    assert "no medical or accident cover" in text(0.0, 0.0)
+    assert "medical cover but no accident cover" in text(1.0, 0.0)
+    assert "accident cover but no medical cover" in text(0.0, 1.0)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_new_action_templates(lang):
+    result = protection_result(has_medical=0.0, has_accident=1.0)
+    actions = [Action(code="catch_up_missed_payments", params={"count": 3.0}, delta=2.0, score_after=30.0, effort=1),
+               Action(code="start_accident_cover", params={"cover": "accident"}, delta=1.0, score_after=29.0, effort=1)]
+    out = template_explanation(result, actions, lang)
+    assert "3" in out.plan[0].text and "RM" not in out.plan[0].text and out.plan[1].text
