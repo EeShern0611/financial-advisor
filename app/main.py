@@ -1,0 +1,65 @@
+# Run:  uvicorn app.main:app --reload   (from the project root; then open http://127.0.0.1:8000)
+# Privacy: this module never logs request bodies or field values, and adds no request-logging middleware.
+import json
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt
+
+from app.actions import Action, rank_actions
+from app.changes import apply_changes
+from app.models import Profile
+from app.rules import load_rules
+from app.scoring import ScoreResult, score
+
+ROOT = Path(__file__).resolve().parent.parent
+RULES = load_rules()  # loaded once at startup
+PERSONAS = [{"name": p["name"], "profile": p["profile"]}
+            for p in json.loads((ROOT / "data" / "personas.json").read_text(encoding="utf-8"))]
+
+app = FastAPI(title="Grad Money Check")
+
+
+class Evaluation(BaseModel):
+    score: ScoreResult
+    actions: list[Action]
+
+
+class WhatIf(BaseModel):
+    profile: Profile
+    # strict: a JSON string/null is rejected, JSON ints and floats and bools are fine
+    changes: Annotated[dict[str, StrictBool | StrictInt | StrictFloat], Field(max_length=20)]
+
+
+def evaluate(p: Profile) -> Evaluation:
+    return Evaluation(score=score(p, RULES), actions=rank_actions(p, RULES))
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/personas")
+def personas() -> list[dict]:
+    return PERSONAS
+
+
+@app.post("/api/evaluate")
+def evaluate_profile(p: Profile) -> Evaluation:
+    return evaluate(p)
+
+
+@app.post("/api/whatif")
+def whatif(body: WhatIf) -> Evaluation:
+    try:
+        return evaluate(apply_changes(body.profile, body.changes))
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+
+
+# last, so it never shadows the API routes
+if (ROOT / "web").is_dir():
+    app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")
