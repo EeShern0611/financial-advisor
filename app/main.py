@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -14,6 +14,7 @@ from app.actions import Action, rank_actions
 from app.ai import Explanation, explain
 from app.changes import apply_changes
 from app.models import Profile
+from app.ratelimit import rate_limit
 from app.rules import load_rules
 from app.scoring import ScoreResult, score
 
@@ -78,7 +79,7 @@ def whatif(body: WhatIf) -> Evaluation:
         raise HTTPException(422, str(e)) from None
 
 
-@app.post("/api/explain")
+@app.post("/api/explain", dependencies=[Depends(rate_limit)])
 def explain_profile(body: ExplainRequest) -> Explanation:
     ev = evaluate(body.profile)  # sync def: FastAPI runs it in a worker thread, so the model call can block
     return explain(body.profile, ev.score, ev.actions, body.lang)
