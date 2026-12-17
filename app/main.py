@@ -8,10 +8,11 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt
+from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt, StringConstraints
 
 from app.actions import Action, rank_actions
 from app.ai import Explanation, explain
+from app.ask import Answer, ask
 from app.changes import apply_changes
 from app.models import Profile
 from app.ratelimit import rate_limit
@@ -52,6 +53,12 @@ class ExplainRequest(BaseModel):
     lang: Literal["en", "ms", "zh"]
 
 
+class AskRequest(BaseModel):
+    profile: Profile
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    lang: Literal["en", "ms", "zh"]
+
+
 def evaluate(p: Profile) -> Evaluation:
     return Evaluation(score=score(p, RULES), actions=rank_actions(p, RULES))
 
@@ -83,6 +90,11 @@ def whatif(body: WhatIf) -> Evaluation:
 def explain_profile(body: ExplainRequest) -> Explanation:
     ev = evaluate(body.profile)  # sync def: FastAPI runs it in a worker thread, so the model call can block
     return explain(body.profile, ev.score, ev.actions, body.lang)
+
+
+@app.post("/api/ask", dependencies=[Depends(rate_limit)])
+def ask_question(body: AskRequest) -> Answer:
+    return ask(body.profile, body.question, body.lang)
 
 
 # last, so it never shadows the API routes

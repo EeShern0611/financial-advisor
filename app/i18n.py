@@ -6,6 +6,7 @@ data/rules.json and the PIDM pages in sources/."""
 TEXT = {
     "en": {
         "disclaimer": "Estimate only, not financial or tax advice.",
+        "ask_unavailable": "I can't answer that right now. Your score and plan above are still correct.",
         "summary": "Your danger score is {total} out of 100 ({label}). {advice}",
         "label_Low": "low danger", "label_Moderate": "moderate danger",
         "label_High": "high danger", "label_Critical": "critical danger",
@@ -64,6 +65,7 @@ TEXT = {
     },
     "ms": {
         "disclaimer": "Anggaran sahaja, bukan nasihat kewangan atau cukai.",
+        "ask_unavailable": "Saya tidak dapat menjawab soalan itu sekarang. Skor dan pelan anda di atas masih betul.",
         "summary": "Skor bahaya anda ialah {total} daripada 100 ({label}). {advice}",
         "label_Low": "bahaya rendah", "label_Moderate": "bahaya sederhana",
         "label_High": "bahaya tinggi", "label_Critical": "bahaya kritikal",
@@ -128,6 +130,7 @@ TEXT = {
     },
     "zh": {
         "disclaimer": "仅为估算，不构成财务或税务建议。",
+        "ask_unavailable": "我现在没办法回答这个问题。上面的分数和行动计划仍然有效。",
         "summary": "你的风险分数是 {total}（满分 100），属于{label}。{advice}",
         "label_Low": "低风险", "label_Moderate": "中等风险", "label_High": "高风险", "label_Critical": "危急",
         "advice_Low": "你目前的财务状况相当安全。继续保持，再处理下面几个小问题就更好了。",
