@@ -75,6 +75,11 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outl
 
 .result-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0 16px; flex-wrap: wrap; }
 .result-head h3 { margin: 0; }
+.wi-bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: #fff; margin: 12px -24px 8px; padding: 8px 24px; border-bottom: 1px solid #ececf0; box-shadow: 0 4px 8px -6px rgba(0,0,0,.2); }
+.wi-mini { margin: 0; font-size: .95rem; }
+.wi-mini span { color: var(--muted); font-size: .85rem; margin-left: 6px; white-space: nowrap; }
+.list li.empty { color: var(--muted); }
 .dial-card { text-align: center; --band: #888; --band-text: #333; transition: opacity .2s; }
 .dial-card.loading .dial { opacity: .55; }
 .dial { position: relative; width: 220px; max-width: 70%; margin: 0 auto 8px; transition: opacity .2s; }
@@ -116,6 +121,9 @@ input[type=range] { width: 100%; accent-color: var(--blue-btn); height: 28px; }
   body { font-size: 16px; }
   .top, main { padding-left: 14px; padding-right: 14px; }
   .card { padding: 18px; }
+  .wi-bar { margin: 12px -18px 8px; padding: 6px 18px; }
+  .wi-mini { font-size: .85rem; line-height: 1.25; }
+  .wi-mini span { display: block; margin: 0; font-size: .75rem; }
   .grid, .fields, .wi-list { grid-template-columns: 1fr; }
   .act-head { flex-direction: column; gap: 4px; }
 }

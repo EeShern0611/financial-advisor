@@ -34,7 +34,16 @@ const STRINGS = {
     'o.further_study': 'Study further', 'o.travel': 'Travel', 'o.support_family': 'Support my family',
     resultTitle: 'Your result', edit: 'Edit my answers', scoreHint: 'Higher means more danger.',
     subscores: 'Where the score comes from', summary: 'In plain words',
-    problems: 'What is hurting your score', actions: 'Your plan, biggest wins first',
+    problems: 'What is hurting your score', actions: 'Your plan, best value first',
+    noActionsLow: 'Nothing urgent to fix right now. Keep your habits going.',
+    noActionsHigh: 'No single quick change lowers your score right now. Start with the problems listed above.',
+    'a.catch_up_missed_payments': 'Catch up on your missed payments', 'a.catch_up_missed_payments_n': 'Catch up on your {count} missed payment(s)',
+    'a.start_accident_cover': 'Get basic accident cover',
+    'p.protection.medical_only': 'You have medical cover but no accident cover, so an accident could still wipe out your savings.',
+    'p.protection.accident_only': 'You have accident cover but no medical cover, so a hospital bill could still wipe out your savings.',
+    whatifNote: 'Changing income also changes how much you save, in the same share, so your savings rate stays the same.',
+    miniWi: 'What-if score {n} ({b})', miniReal: 'Your real score {n}', langLabel: 'Language',
+    'bandShort.Low': 'Low', 'bandShort.Moderate': 'Moderate', 'bandShort.High': 'High', 'bandShort.Critical': 'Critical',
     whatif: 'What if...?', whatifHint: 'Move a slider to see how the score would change. Nothing is saved.', reset: 'Reset',
     sources: 'Official sources:', cites: 'Sources',
     'band.Low': 'Low danger', 'band.Moderate': 'Moderate danger', 'band.High': 'High danger', 'band.Critical': 'Critical danger',
@@ -92,7 +101,16 @@ const STRINGS = {
     'o.further_study': 'Sambung belajar', 'o.travel': 'Melancong', 'o.support_family': 'Menyara keluarga',
     resultTitle: 'Keputusan anda', edit: 'Ubah jawapan saya', scoreHint: 'Lebih tinggi bermaksud lebih bahaya.',
     subscores: 'Dari mana skor ini datang', summary: 'Dalam bahasa mudah',
-    problems: 'Apa yang menjejaskan skor anda', actions: 'Pelan anda, kesan terbesar dahulu',
+    problems: 'Apa yang menjejaskan skor anda', actions: 'Pelan anda, paling berbaloi dahulu',
+    noActionsLow: 'Tiada yang mendesak untuk dibaiki sekarang. Teruskan tabiat baik anda.',
+    noActionsHigh: 'Tiada satu perubahan cepat yang boleh menurunkan skor anda sekarang. Mulakan dengan masalah yang disenaraikan di atas.',
+    'a.catch_up_missed_payments': 'Langsaikan bayaran anda yang tertunggak', 'a.catch_up_missed_payments_n': 'Langsaikan {count} bayaran anda yang tertunggak',
+    'a.start_accident_cover': 'Dapatkan perlindungan kemalangan asas',
+    'p.protection.medical_only': 'Anda ada perlindungan perubatan tetapi tiada perlindungan kemalangan, jadi satu kemalangan masih boleh menghabiskan simpanan anda.',
+    'p.protection.accident_only': 'Anda ada perlindungan kemalangan tetapi tiada perlindungan perubatan, jadi satu bil hospital masih boleh menghabiskan simpanan anda.',
+    whatifNote: 'Mengubah pendapatan juga mengubah jumlah simpanan anda dalam kadar yang sama, jadi kadar simpanan kekal sama.',
+    miniWi: 'Skor andaian {n} ({b})', miniReal: 'Skor sebenar anda {n}', langLabel: 'Bahasa',
+    'bandShort.Low': 'Rendah', 'bandShort.Moderate': 'Sederhana', 'bandShort.High': 'Tinggi', 'bandShort.Critical': 'Kritikal',
     whatif: 'Bagaimana jika...?', whatifHint: 'Gerakkan peluncur untuk lihat perubahan skor. Tiada apa disimpan.', reset: 'Set semula',
     sources: 'Sumber rasmi:', cites: 'Sumber',
     'band.Low': 'Bahaya rendah', 'band.Moderate': 'Bahaya sederhana', 'band.High': 'Bahaya tinggi', 'band.Critical': 'Bahaya kritikal',
@@ -150,7 +168,16 @@ const STRINGS = {
     'o.further_study': '继续深造', 'o.travel': '旅行', 'o.support_family': '供养家人',
     resultTitle: '你的结果', edit: '修改我的答案', scoreHint: '分数越高，风险越大。',
     subscores: '分数的构成', summary: '简单来说',
-    problems: '拉低你分数的问题', actions: '你的行动计划（效果最大的在前）',
+    problems: '拉低你分数的问题', actions: '你的行动计划（性价比最高的在前）',
+    noActionsLow: '目前没有需要紧急处理的事项。继续保持你的好习惯。',
+    noActionsHigh: '目前没有哪一项快速改动能降低你的分数。请先从上面列出的问题着手。',
+    'a.catch_up_missed_payments': '补缴你逾期未还的款项', 'a.catch_up_missed_payments_n': '补缴你 {count} 笔逾期未还的款项',
+    'a.start_accident_cover': '购买基本意外保障',
+    'p.protection.medical_only': '你有医疗保障，但没有意外保障，一次意外仍可能耗尽积蓄。',
+    'p.protection.accident_only': '你有意外保障，但没有医疗保障，一笔医药费仍可能耗尽积蓄。',
+    whatifNote: '调整收入时，你的储蓄也会按相同比例变化，所以储蓄率保持不变。',
+    miniWi: '假设分数 {n}（{b}）', miniReal: '你的实际分数 {n}', langLabel: '语言',
+    'bandShort.Low': '低', 'bandShort.Moderate': '中等', 'bandShort.High': '高', 'bandShort.Critical': '危急',
     whatif: '如果……会怎样？', whatifHint: '拖动滑块查看分数如何变化。不会保存任何内容。', reset: '重置',
     sources: '官方来源：', cites: '来源',
     'band.Low': '低风险', 'band.Moderate': '中等风险', 'band.High': '高风险', 'band.Critical': '危急',
@@ -240,7 +267,7 @@ const h = (tag, attrs, ...kids) => {
 const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
 const set = (o, p, v) => { const ks = p.split('.'); const l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; };
 const fmt = (n) => 'RM ' + Math.round(n).toLocaleString('en-MY');
-const bandOf = (n) => (n < 25 ? 'Low' : n < 50 ? 'Moderate' : n < 75 ? 'High' : 'Critical');
+const bandOf = (n) => (n <= 25 ? 'Low' : n <= 50 ? 'Moderate' : n <= 75 ? 'High' : 'Critical');
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? undefined
@@ -257,6 +284,8 @@ function applyStatic() {
   document.title = t('title');
   $('foot-disclaimer').textContent = t('disclaimer');
   $('disclaimer').textContent = t('disclaimer');
+  $('lang-group').setAttribute('aria-label', t('langLabel'));
+  setWiError(wiErrKey);
   renderPersonas();
   renderStep();
   if (current) { renderResult(); renderWhatIf(); renderExplain(); }
@@ -274,6 +303,7 @@ document.querySelector('.lang').addEventListener('click', (e) => {
 let personas = [];
 function renderPersonas() {
   const box = $('personas');
+  $('demo').hidden = !personas.length;
   box.replaceChildren(...personas.map((p) =>
     h('button', { type: 'button', class: 'chip', 'data-name': p.name, text: t('persona.' + p.name) })));
 }
@@ -287,7 +317,7 @@ $('personas').addEventListener('click', (e) => {
   renderStep();
   submitProfile();
 });
-api('/api/personas').then((d) => { personas = d; renderPersonas(); }).catch(() => { /* demo buttons simply stay hidden */ });
+api('/api/personas').then((d) => { personas = Array.isArray(d) ? d : []; renderPersonas(); }).catch(() => { /* demo buttons simply stay hidden */ });
 
 // ---------- form ----------
 function fieldEl(f, path, idPrefix) {
@@ -397,7 +427,7 @@ async function submitProfile() {
   btn.disabled = false; btn.textContent = t('calc');
   wi = {}; current = base; explain = null;
   $('form-view').hidden = true; $('result-view').hidden = false;
-  $('result-error').hidden = true;
+  setWiError(null);
   renderResult(); renderWhatIf(); renderExplain();
   $('result-title').focus();
   window.scrollTo(0, 0);
@@ -439,17 +469,39 @@ function renderResult() {
 
   $('problems').replaceChildren(...sc.problems.map((p) => {
     const ai = explain?.problems?.find((x) => x.code === p.code)?.text;
-    return h('li', null, h('span', { class: 'tag', text: t('sub.' + p.code) }),
-      ' ', ai || (STRINGS[lang]['p.' + p.code] ?? STRINGS.en['p.' + p.code] ?? p.code));
+    return h('li', null, h('span', { class: 'tag', text: t('sub.' + p.code) }), ' ', ai || problemText(p));
   }));
 
-  $('actions').replaceChildren(...current.actions.map((a) => {
+  const acts = current.actions.map((a) => {
     const ai = explain?.plan?.find((x) => x.code === a.code)?.text;
+    const key = 'a.' + a.code + (a.params?.count != null && STRINGS.en['a.' + a.code + '_n'] ? '_n' : '');
     return h('li', null,
-      h('div', { class: 'act-head' }, h('span', { class: 'act-text', text: ai || t('a.' + a.code) }),
+      h('div', { class: 'act-head' }, h('span', { class: 'act-text', text: ai || t(key, a.params) }),
         h('span', { class: 'pts', text: t('points', { n: Math.round(a.delta * 10) / 10 }) })),
       h('div', { class: 'muted small', text: t('after', { n: Math.round(a.score_after) }) + ' · ' + t('effort', { e: t('effort.' + a.effort) }) }));
-  }));
+  });
+  // Empty plan: either nothing to fix, or the score is floored (e.g. missed payments) so no single change helps.
+  $('actions').replaceChildren(...(acts.length ? acts : [h('li', { class: 'empty', text: t(sc.total <= 25 ? 'noActionsLow' : 'noActionsHigh') })]));
+
+  $('wi-mini').replaceChildren(
+    h('strong', { style: `color:${text}`, text: t('miniWi', { n: Math.round(sc.total), b: t('bandShort.' + sc.band) }) }),
+    h('span', { text: t('miniReal', { n: Math.round(base.score.total) }) }));
+}
+
+function problemText(p) {
+  let k = 'p.' + p.code;
+  const m = p.metrics || {};
+  if (p.code === 'protection' && 'has_medical' in m && 'has_accident' in m && (m.has_medical || m.has_accident)) {
+    k += m.has_medical ? '.medical_only' : '.accident_only'; // both covered: not a problem; neither: generic text
+  }
+  return STRINGS[lang][k] ?? STRINGS.en[k] ?? p.code;
+}
+
+let wiErrKey = null;
+function setWiError(key) {
+  wiErrKey = key;
+  $('wi-error').hidden = !key;
+  $('wi-error').textContent = key ? t(key) : '';
 }
 
 function renderExplain() {
@@ -508,24 +560,23 @@ $('wi-list').addEventListener('input', (e) => {
 
 async function runWhatIf() {
   const seq = ++wiSeq;
-  if (!Object.keys(wi).length) { current = base; renderResult(); return; }
+  if (!Object.keys(wi).length) { current = base; setWiError(null); renderResult(); return; }
   try {
     const r = await api('/api/whatif', { profile, changes: wi });
     if (seq !== wiSeq) return; // a newer slider move superseded this one
     current = r;
-    $('result-error').hidden = true;
+    setWiError(null);
     renderResult();
   } catch (err) {
     if (seq !== wiSeq) return;
     $('dial-card').classList.remove('loading');
-    $('result-error').textContent = err.status === 422 ? t('errInvalid') : t('errServer');
-    $('result-error').hidden = false;
+    setWiError(err.status === 422 ? 'errInvalid' : 'errServer');
   }
 }
 
 $('wi-reset').addEventListener('click', () => {
   wi = {}; wiSeq++; clearTimeout(wiTimer);
-  current = base; renderResult(); renderWhatIf();
+  current = base; setWiError(null); renderResult(); renderWhatIf();
 });
 
 applyStatic();

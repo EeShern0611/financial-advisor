@@ -15,7 +15,7 @@
     <h1 data-i18n="title">Grad Money Check</h1>
     <p data-i18n="subtitle">How safe is your money in your first years of work?</p>
   </div>
-  <div class="lang" role="group" aria-label="Language">
+  <div class="lang" role="group" aria-label="Language" id="lang-group">
     <button type="button" data-lang="en" aria-pressed="true">EN</button>
     <button type="button" data-lang="ms" aria-pressed="false">BM</button>
     <button type="button" data-lang="zh" aria-pressed="false" lang="zh">中文</button>
@@ -26,7 +26,7 @@
   <p class="privacy" data-i18n="privacy">Nothing is stored. Your answers are only used to work out your score.</p>
 
   <section id="form-view" aria-labelledby="step-title">
-    <div class="demo">
+    <div class="demo" id="demo" hidden>
       <span data-i18n="demo">Just looking? Try an example:</span>
       <span id="personas" class="chips"></span>
     </div>
@@ -52,7 +52,6 @@
       <h2 id="result-title" tabindex="-1" data-i18n="resultTitle">Your result</h2>
       <button type="button" id="edit" class="btn secondary" data-i18n="edit">Edit my answers</button>
     </div>
-    <p id="result-error" class="error" role="alert" hidden></p>
 
     <div id="result-body">
       <div class="grid">
@@ -98,11 +97,14 @@
       </div>
 
       <article class="card" id="whatif-card">
-        <div class="result-head">
-          <h3 data-i18n="whatif">What if...?</h3>
+        <h3 data-i18n="whatif">What if...?</h3>
+        <p class="muted" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
+        <p class="muted small" data-i18n="whatifNote">Changing income also changes how much you save, in the same share, so your savings rate stays the same.</p>
+        <div class="wi-bar">
+          <p class="wi-mini" id="wi-mini"></p>
           <button type="button" id="wi-reset" class="btn secondary small" data-i18n="reset">Reset</button>
         </div>
-        <p class="muted" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
+        <p id="wi-error" class="error" role="alert" hidden></p>
         <div id="wi-list" class="wi-list"></div>
       </article>
 
