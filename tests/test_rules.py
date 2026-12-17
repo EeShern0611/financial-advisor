@@ -48,3 +48,8 @@ def test_profile_accepts_valid_and_rejects_negative_income():
 @pytest.mark.skipif(os.environ.get("STRICT_RULES") != "1", reason="set STRICT_RULES=1 to enforce")
 def test_all_rules_verified():
     assert all(t.verified for t in load_rules().thresholds.values())
+
+
+def test_load_rules_works_from_other_cwd(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert load_rules().weights

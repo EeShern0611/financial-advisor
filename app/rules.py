@@ -17,5 +17,8 @@ class Rules(BaseModel):
     thresholds: dict[str, Threshold]
 
 
-def load_rules(path: str | Path = "data/rules.json") -> Rules:
-    return Rules.model_validate(json.loads(Path(path).read_text(encoding="utf-8")))
+DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "rules.json"
+
+
+def load_rules(path: str | Path | None = None) -> Rules:
+    return Rules.model_validate(json.loads(Path(path or DEFAULT_PATH).read_text(encoding="utf-8")))
