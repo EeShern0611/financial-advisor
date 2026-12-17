@@ -11,6 +11,7 @@ SAVING_STEP = 100.0
 INCOME_STEP = 300.0
 BOOL_ACTIONS = {  # code: (dotted path, effort)
     "start_medical_cover": ("protection.has_medical", 1),
+    "start_accident_cover": ("protection.has_accident", 1),
     "join_epf": ("tax_epf.epf_contributing", 1),
     "file_tax": ("tax_epf.tax_filed", 1),
 }
@@ -47,6 +48,9 @@ def _candidates(p: Profile):
            _try(p, {"income.side_monthly": side + INCOME_STEP}))
     for code, (path, effort) in BOOL_ACTIONS.items():
         yield code, effort, {}, _try(p, {path: True})
+    missed = {f"debts.{i}.missed_payments": 0 for i, d in enumerate(p.debts) if d.missed_payments}
+    yield ("catch_up_missed_payments", 2, {"count": float(sum(d.missed_payments for d in p.debts))},
+           _try(p, missed) if missed else None)  # no missed payments: nothing to do
     # list append is not a dotted-path change, so copy the two models by hand
     t = p.tax_epf
     yield ("claim_reliefs", 1, {"relief": "individual"},
