@@ -221,11 +221,18 @@ def test_templates_cover_every_code():
     p = Profile.model_validate(prof)
     result = score(p, RULES)
     assert {x.code for x in result.problems} == problem_codes
-    cands = [Action(code=c, params=params, delta=1.0, score_after=1.0, effort=e) for c, e, params, _ in _candidates(p)]
-    # codes the engine on `build` adds later: built by hand so these tests do not depend on that merge
-    cands += [Action(code="start_accident_cover", params={}, delta=1.0, score_after=1.0, effort=1),
-              Action(code="catch_up_missed_payments", params={"count": 3.0}, delta=1.0, score_after=1.0, effort=1)]
-    assert len(cands) == 15
+    real = [Action(code=c, params=params, delta=1.0, score_after=1.0, effort=e) for c, e, params, _ in _candidates(p)]
+    by_code = {a.code: a for a in real}
+    # hand-built, so the test also works on a backend that does not emit these two yet
+    by_code.setdefault("start_accident_cover", Action(code="start_accident_cover", params={}, delta=1.0,
+                                                      score_after=1.0, effort=1))
+    by_code.setdefault("catch_up_missed_payments", Action(code="catch_up_missed_payments", params={"count": 3.0},
+                                                           delta=1.0, score_after=1.0, effort=1))
+    expected = {f"trim_{c}" for c in prof["expenses"]} | {
+        "raise_saving", "boost_income", "start_medical_cover", "start_accident_cover", "join_epf", "file_tax",
+        "claim_reliefs", "catch_up_missed_payments"}
+    assert set(by_code) == expected and len(expected) == 15
+    cands = list(by_code.values())
 
     for lang in LANGS:
         assert set(TEXT[lang]) == set(TEXT["en"])
