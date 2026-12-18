@@ -238,7 +238,11 @@ const STRINGS = {
   }
 };
 
-const BANDS = { Low: ['#248a3d', '#0f5c24', '✓'], Moderate: ['#f5a300', '#7a4b00', '!'], High: ['#e8590c', '#a53c06', '▲'], Critical: ['#e5192e', '#a80f20', '✖'] };
+// colours are CSS tokens (see styles.css) so the bands follow light, dark and increased contrast
+const BANDS = {
+  Low: ['var(--band-low)', 'var(--band-low-text)', '✓'], Moderate: ['var(--band-mod)', 'var(--band-mod-text)', '!'],
+  High: ['var(--band-high)', 'var(--band-high-text)', '▲'], Critical: ['var(--band-crit)', 'var(--band-crit-text)', '✖']
+};
 const EXPENSES = ['rent', 'food', 'transport', 'phone_internet', 'subscriptions', 'family_support', 'other'];
 const DEBT_KINDS = ['ptptn', 'credit_card', 'bnpl', 'personal_loan', 'car_loan', 'other'];
 const RELIEFS = ['lifestyle', 'medical', 'education', 'parents', 'epf_insurance'];
