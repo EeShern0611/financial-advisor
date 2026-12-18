@@ -96,3 +96,9 @@ def test_payroll_endpoint():
     assert c.post("/api/payroll", json={"gross_monthly": -1}).status_code == 422
     assert c.post("/api/payroll", json={"gross_monthly": 10**12}).status_code == 422
     assert c.post("/api/payroll", json={"gross_monthly": "abc"}).status_code == 422
+
+
+def test_thresholds_endpoint_matches_the_rules():
+    th = TestClient(app).get("/api/thresholds").json()
+    assert th["cashflow_ratio"] == {"safe": 0.7, "critical": 1.0}
+    assert set(th) == {"cashflow_ratio", "debt_to_income", "emergency_months", "savings_rate"}

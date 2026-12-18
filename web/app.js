@@ -98,6 +98,37 @@ const STRINGS = {
   'x.meals_out_week': 'Meals you eat out or order in, per week', 'x.meal_cost': 'Average cost of one meal', 'x.groceries_week': 'Groceries for cooking at home, per week',
   'x.phone_plan': 'Mobile plan per month', 'x.home_internet': 'Home internet per month (your share)',
   'x.streaming': 'Video streaming', 'x.music': 'Music and apps', 'x.gym': 'Gym or sports', 'x.other_subs': 'Other subscriptions',
+  'm.hello': "Hi, I'm Mochi! Tell me a bit about you and I'll keep an eye on your money.",
+  'm.incomeAsk': "Pop in your salary and I'll do the EPF and tax maths.",
+  'm.incomeNet': '{net} lands in your account each month.',
+  'm.incomeNetEpf': '{net} lands in your account each month, and {epf} goes to your EPF for later.',
+  'm.expAsk': "Tell me what you spend. Not sure? Just answer my little questions.",
+  'm.expNoIncome': 'Add your income first so I can compare.',
+  'm.expBad': "That is bad! You spend more than you earn. Let's save it!",
+  'm.expTight': "You spend {n}% of your pay. Let's find a little to save.",
+  'm.expGood': 'You keep about {n}% of your pay. Nice!',
+  'm.debtNone': 'No debts? Nice and light!',
+  'm.debtMissed': 'Missed payments hurt your score. Pay those first!',
+  'm.debtBad': "That is bad! Debt payments eat {n}% of your pay. Let's tackle it.",
+  'm.debtTight': "Debt payments take {n}% of your pay. Let's keep an eye on it.",
+  'm.debtGood': 'Debt payments are {n}% of your pay. Manageable!',
+  'm.saveAsk': 'Even RM50 a month helps. Start small!',
+  'm.saveCushion': 'That covers {n} months of spending. A great cushion!',
+  'm.saveGood': 'You save {n}% of your pay. Nice!',
+  'm.saveLow': "You save {n}% of your pay. Let's aim for {t}%.",
+  'm.taxNoEpf': "No EPF yet? That is your retirement savings. Let's fix it!",
+  'm.taxNoFile': 'Filing your tax on time keeps you out of trouble.',
+  'm.taxGood': 'EPF and tax sorted. Well done!',
+  'm.protNone': "One hospital bill can wipe out savings. Let's cover the basics.",
+  'm.protOne': 'One cover is a good start. Maybe add the other.',
+  'm.protBoth': 'Covered! Sleep easy.',
+  'm.goals': "Last step! Let's see your score.",
+  'm.resLow': 'Looking steady! Keep it up.',
+  'm.resMod': 'Some areas need care. Check your plan below.',
+  'm.resHigh': "That is bad! Let's save it. Start with the first step in your plan.",
+  'm.resCrit': 'This is serious, but we can fix it. Start with step 1 below.',
+  'm.wiBetter': 'Nice! That change drops your danger by {n} points.',
+  'm.wiWorse': 'Careful! That change adds {n} points of danger.',
   disclaimer: 'Estimate only, not financial or tax advice.'
 };
 
@@ -231,7 +262,7 @@ function fieldEl(f, path, idPrefix) {
   const label = t('f.' + (f.key || path));
   const val = get(profile, path);
   if (f.type === 'bool') {
-    return h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-p': path, 'data-t': 'bool', checked: !!val }), h('span', { text: label }));
+    return h('label', { class: 'check' }, h('input', { type: 'checkbox', role: 'switch', 'data-p': path, 'data-t': 'bool', checked: !!val }), h('span', { text: label }));
   }
   if (f.type === 'multi') {
     return h('fieldset', { class: 'group' }, h('legend', { text: label }),
@@ -365,9 +396,14 @@ function incFromProfile() { // a demo persona brings a known take-home figure
 function payrollRows(res) {
   const sen = (n) => 'RM ' + n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // payslip amounts keep their sen
   const row = (key, amount, cls) => h('tr', { class: cls }, h('th', { scope: 'row', text: t('inc.row.' + key) }), h('td', { text: (amount < 0 ? '- ' : '') + sen(Math.abs(amount)) }));
-  return h('table', { class: 'payroll' }, h('tbody', null,
+  const table = h('table', { class: 'payroll' }, h('tbody', null,
     row('gross', res.gross), row('epf', -res.epf_employee), row('socso', -res.socso), row('eis', -res.eis),
     row('pcb', -res.pcb), row('net', res.take_home, 'net')));
+  const net = table.querySelector('tr.net td');
+  net._v = inc.lastNet ?? 0; // the take-home figure counts from the last one shown to the new one
+  inc.lastNet = res.take_home;
+  Mochi.count(net, res.take_home, (n) => sen(n));
+  return table;
 }
 function renderPayroll() {
   const box = $('payroll');
@@ -390,12 +426,14 @@ function renderPayroll() {
 }
 async function runPayroll() {
   const mine = ++inc.seq;
-  if (!(inc.gross > 0)) { inc.res = null; inc.failed = false; profile.income.net_monthly = 0; renderPayroll(); return; }
+  if (!(inc.gross > 0)) { inc.res = null; inc.failed = false; inc.lastNet = 0; profile.income.net_monthly = 0; renderPayroll(); return; }
   try {
     const res = await api('/api/payroll', { gross_monthly: inc.gross, deducts_epf: inc.deducts });
     if (mine !== inc.seq) return; // a newer answer is already on its way
     inc.res = res; inc.failed = false;
     profile.income.net_monthly = res.take_home;
+    set(profile, 'tax_epf.epf_contributing', inc.deducts); // a salary worked out with EPF means they contribute
+    Mochi.later(mochiReact, 600);
   } catch { if (mine !== inc.seq) return; inc.failed = true; inc.res = null; }
   renderPayroll();
 }
@@ -417,7 +455,7 @@ function renderIncome() {
   return h('div', null, kids);
 }
 
-function renderStep() {
+function renderStep(dir = 1) {
   const s = STEPS[step];
   $('step-title').textContent = t('step.' + s.id);
   $('step-label').textContent = t('stepOf', { n: step + 1, m: STEPS.length });
@@ -429,9 +467,75 @@ function renderStep() {
   $('back').hidden = step === 0;
   $('next').textContent = step === STEPS.length - 1 ? t('calc') : t('next');
   $('form-error').hidden = true;
+  Mochi.enter($('step'), dir);
+  mochiReact();
 }
 
+// ---------- Mochi reacts to the person's own numbers ----------
+// Words come from the app's own thresholds (data/rules.json, via /api/thresholds). No rankings, no claims about other people.
+let TH = null;
+api('/api/thresholds').then((j) => { TH = j; mochiReact(); }, () => {});
+const sumOf = (o) => Object.values(o).reduce((a, b) => a + (Number(b) || 0), 0);
+function mochiMood() {
+  const id = STEPS[step].id, pay = profile.income.net_monthly + profile.income.side_monthly;
+  const spend = sumOf(profile.expenses), debtPay = profile.debts.reduce((a, d) => a + (Number(d.monthly_payment) || 0), 0);
+  const pct = (x) => Math.round(x * 100);
+  switch (id) {
+    case 'about': return ['happy', t('m.hello')];
+    case 'income': {
+      if (!(profile.income.net_monthly > 0)) return ['idle', t('m.incomeAsk')];
+      const epf = inc.mode === 'gross' && inc.res && inc.deducts ? inc.res.epf_employee : 0;
+      return ['coin', epf > 0 ? t('m.incomeNetEpf', { net: fmt(profile.income.net_monthly), epf: fmt(epf) }) : t('m.incomeNet', { net: fmt(profile.income.net_monthly) })];
+    }
+    case 'expenses': {
+      if (!(spend > 0)) return ['idle', t('m.expAsk')];
+      if (!(pay > 0) || !TH) return ['idle', t('m.expNoIncome')];
+      const r = spend / pay;
+      if (r >= TH.cashflow_ratio.critical) return ['worry', t('m.expBad')];
+      if (r >= TH.cashflow_ratio.safe) return ['worry', t('m.expTight', { n: pct(r) })];
+      return ['happy', t('m.expGood', { n: pct(1 - r) })];
+    }
+    case 'debts': {
+      if (!profile.debts.length) return ['happy', t('m.debtNone')];
+      if (profile.debts.some((d) => Number(d.missed_payments) > 0)) return ['worry', t('m.debtMissed')];
+      if (!(pay > 0) || !TH) return ['idle', t('m.expNoIncome')];
+      const r = debtPay / pay;
+      if (r >= TH.debt_to_income.critical) return ['worry', t('m.debtBad', { n: pct(r) })];
+      if (r >= TH.debt_to_income.safe) return ['worry', t('m.debtTight', { n: pct(r) })];
+      return ['happy', t('m.debtGood', { n: pct(r) })];
+    }
+    case 'savings': {
+      const { liquid, monthly_saving: save } = profile.savings;
+      if (!(liquid > 0) && !(save > 0)) return ['idle', t('m.saveAsk')];
+      if (!TH) return ['idle', t('m.saveAsk')];
+      const months = spend > 0 ? liquid / spend : 0;
+      if (months >= TH.emergency_months.safe) return ['happy', t('m.saveCushion', { n: Math.floor(months) })];
+      if (!(pay > 0)) return ['idle', t('m.expNoIncome')];
+      const r = save / pay;
+      return r >= TH.savings_rate.safe ? ['happy', t('m.saveGood', { n: pct(r) })] : ['idle', t('m.saveLow', { n: pct(r), t: pct(TH.savings_rate.safe) })];
+    }
+    case 'tax':
+      if (!profile.tax_epf.epf_contributing) return ['worry', t('m.taxNoEpf')];
+      return profile.tax_epf.tax_filed ? ['happy', t('m.taxGood')] : ['idle', t('m.taxNoFile')];
+    case 'protection': {
+      const n = Number(profile.protection.has_medical) + Number(profile.protection.has_accident);
+      return n === 0 ? ['worry', t('m.protNone')] : n === 1 ? ['idle', t('m.protOne')] : ['happy', t('m.protBoth')];
+    }
+    default: return ['happy', t('m.goals')];
+  }
+}
+const mochiReact = () => { if ($('form-view').hidden) return; const [m, text] = mochiMood(); Mochi.say(m, text); };
+
 const form = $('form');
+
+// typing a money amount turns Mochi's eyes into coins; when the typing stops she says something about it
+form.addEventListener('input', (e) => {
+  const el = e.target;
+  if (STEPS[step].id === 'about' || !el.matches('input, select')) return;
+  if (el.type === 'number' || el.type === 'text') Mochi.typing(el, mochiReact);
+  else Mochi.later(mochiReact, 250);
+});
+
 form.addEventListener('input', (e) => {
   const el = e.target, p = el.dataset.p;
   if (el.dataset.g) { // guided expense answer
@@ -491,7 +595,7 @@ form.addEventListener('click', (e) => {
     $('step').querySelector('[data-add]').focus();
   }
 });
-$('back').addEventListener('click', () => { step = Math.max(0, step - 1); renderStep(); $('step-title').focus(); });
+$('back').addEventListener('click', () => { step = Math.max(0, step - 1); renderStep(-1); $('step-title').focus(); });
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   if (step < STEPS.length - 1) { step++; renderStep(); $('step-title').focus(); }
@@ -531,7 +635,7 @@ async function submitProfile() {
   resetAsk();
   $('form-view').hidden = true; $('result-view').hidden = false;
   setWiError(null);
-  renderResult(); renderWhatIf(); renderExplain();
+  renderResult(true); renderWhatIf(); renderExplain();
   $('result-title').focus();
   window.scrollTo(0, 0);
   loadExplain();
@@ -543,7 +647,7 @@ $('edit').addEventListener('click', () => {
 });
 
 // ---------- result ----------
-function renderResult() {
+function renderResult(fresh = false) {
   $('dial-card').classList.remove('loading');
   $('ask-card').hidden = !askAvailable;
   const sc = current.score;
@@ -554,8 +658,12 @@ function renderResult() {
   const C = 2 * Math.PI * 84;
   const arc = $('arc');
   arc.style.strokeDasharray = C;
+  if (fresh) { // a new result: the ring starts empty and fills, the number counts up
+    arc.style.transition = 'none'; arc.style.strokeDashoffset = C; void arc.getBoundingClientRect(); arc.style.transition = '';
+    $('score')._v = 0;
+  }
   arc.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(100, sc.total)) / 100);
-  $('score').textContent = Math.round(sc.total);
+  Mochi.count($('score'), Math.round(sc.total));
   const bandLabel = t('band.' + sc.band);
   $('band').replaceChildren(h('span', { class: 'glyph', 'aria-hidden': 'true', text: glyph }), bandLabel);
   $('score-live').textContent = t('scoreOf', { n: Math.round(sc.total), b: bandLabel });
@@ -568,8 +676,18 @@ function renderResult() {
     const [c] = BANDS[bandOf(v)];
     return h('li', null,
       h('div', { class: 'sub-row' }, h('span', { text: t('sub.' + k) }), h('strong', { text: String(v) })),
-      h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${v}%;background:${c}` })));
+      h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${fresh ? 0 : v}%;background:${c}`, 'data-w': v })));
   }));
+  if (fresh) setTimeout(() => $('subs').querySelectorAll('.meter i').forEach((i) => { i.style.width = i.dataset.w + '%'; }), 60);
+
+  // Mochi sums up the result, or the what-if change
+  if (current !== base) {
+    const d = Math.round((base.score.total - sc.total) * 10) / 10;
+    if (d > 0) Mochi.say('happy', t('m.wiBetter', { n: d }));
+    else if (d < 0) Mochi.say('worry', t('m.wiWorse', { n: -d }));
+  } else {
+    Mochi.say({ Low: 'happy', Moderate: 'idle', High: 'worry', Critical: 'worry' }[sc.band] || 'idle', t({ Low: 'm.resLow', Moderate: 'm.resMod', High: 'm.resHigh', Critical: 'm.resCrit' }[sc.band] || 'm.resMod'));
+  }
 
   const ex = current === base ? explain : null; // the explain text describes the real answers, not a what-if
   $('problems').replaceChildren(...sc.problems.map((p) => {
@@ -692,6 +810,7 @@ $('wi-reset').addEventListener('click', () => {
   current = base; setWiError(null); renderResult(); renderWhatIf();
 });
 
+Mochi.init();
 applyStatic();
 
 // ---------- ask about your result ----------

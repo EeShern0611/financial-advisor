@@ -81,6 +81,12 @@ def personas() -> list[dict]:
     return PERSONAS
 
 
+@app.get("/api/thresholds")
+def thresholds() -> dict:
+    # the app's own safe / critical lines, so the cat's words use the same numbers as the score
+    return {k: {"safe": v.safe, "critical": v.critical} for k, v in RULES.thresholds.items()}
+
+
 @app.post("/api/payroll")
 def payroll(body: PayrollRequest) -> Payroll:
     return calculate(body.gross_monthly, body.deducts_epf, PAYROLL_RULES)
