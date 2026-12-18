@@ -51,13 +51,13 @@ class WhatIf(BaseModel):
 
 class ExplainRequest(BaseModel):
     profile: Profile
-    lang: Literal["en", "ms", "zh"]
+    lang: Literal["en"] = "en"  # kept so older clients still work; English only
 
 
 class AskRequest(BaseModel):
     profile: Profile
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-    lang: Literal["en", "ms", "zh"]
+    lang: Literal["en"] = "en"  # kept so older clients still work; English only
 
 
 def evaluate(p: Profile) -> Evaluation:
@@ -90,12 +90,12 @@ def whatif(body: WhatIf) -> Evaluation:
 @app.post("/api/explain", dependencies=[Depends(rate_limit)])
 def explain_profile(body: ExplainRequest) -> Explanation:
     ev = evaluate(body.profile)  # sync def: FastAPI runs it in a worker thread, so the model call can block
-    return explain(body.profile, ev.score, ev.actions, body.lang)
+    return explain(body.profile, ev.score, ev.actions)
 
 
 @app.post("/api/ask", dependencies=[Depends(rate_limit)])
 def ask_question(body: AskRequest) -> Answer:
-    return ask(body.profile, body.question, body.lang)
+    return ask(body.profile, body.question)
 
 
 # last, so it never shadows the API routes

@@ -9,7 +9,6 @@ import logging
 import math
 import os
 import time
-from typing import Literal
 
 from pydantic import BaseModel
 
@@ -57,11 +56,11 @@ class _Rejected(Exception):
     """The model's answer was unusable; the message is fed back for the one retry."""
 
 
-def _system_prompt(lang: str) -> str:
+def _system_prompt() -> str:
     return (
         "You answer a Malaysian fresh graduate's follow-up question about their own money danger score and plan, "
         "in plain, friendly language for someone with no finance background.\n"
-        f"Write the answer in {ai.LANG_NAME[lang]}, as plain text (no markdown, no lists), at most five short "
+        "Write the answer in English, as plain text (no markdown, no lists), at most five short "
         "sentences.\n"
         "Scope: only the user's own score, problems, plan and what-if changes, and the Malaysian sources from "
         "search_sources. Use get_score for their numbers, what_if to test a change (never work out a result "
@@ -127,14 +126,14 @@ def _run_tool(block, ctx: dict, state: dict) -> dict:
     return out | {"content": content}
 
 
-def _converse(client, lang: str, messages: list, ctx: dict, state: dict) -> str:
+def _converse(client, messages: list, ctx: dict, state: dict) -> str:
     """Run the model with tools until it answers in text; its reply is appended to `messages`."""
     for _ in range(MAX_ROUNDS):
         if time.monotonic() > state["deadline"]:
             raise TimeoutError("ask deadline")
         resp = client.messages.create(
             model=os.environ.get("CLAUDE_MODEL") or ai.DEFAULT_MODEL, max_tokens=ASK_MAX_TOKENS,
-            timeout=ai.TIMEOUT_S, system=_system_prompt(lang), messages=messages, tools=TOOLS)
+            timeout=ai.TIMEOUT_S, system=_system_prompt(), messages=messages, tools=TOOLS)
         messages.append({"role": "assistant", "content": resp.content})
         if resp.stop_reason != "tool_use":
             return "".join(b.text for b in resp.content if b.type == "text").strip()
@@ -143,9 +142,9 @@ def _converse(client, lang: str, messages: list, ctx: dict, state: dict) -> str:
     raise _Rejected("You kept calling tools. Answer now in plain text.")
 
 
-def ask(profile: Profile, question: str, lang: Literal["en", "ms", "zh"], client=None) -> Answer:
-    """Grounded answer, or the fixed message in `lang`. Never raises."""
-    fixed = Answer(text=TEXT[lang]["ask_unavailable"], citations=[])
+def ask(profile: Profile, question: str, client=None) -> Answer:
+    """Grounded answer, or the fixed message. Never raises."""
+    fixed = Answer(text=TEXT["ask_unavailable"], citations=[])
     try:
         client = client or ai._default_client()
         if client is None:
@@ -163,7 +162,7 @@ def ask(profile: Profile, question: str, lang: Literal["en", "ms", "zh"], client
             messages: list = [{"role": "user", "content": question}]
             for attempt in range(2):  # first try, then one retry with the reason appended
                 try:
-                    text = _converse(client, lang, messages, ctx, state)
+                    text = _converse(client, messages, ctx, state)
                     if not text or len(text) > MAX_ANSWER:
                         raise _Rejected(f"Reply with a plain-text answer of at most {MAX_ANSWER} characters.")
                     bad = ai._bad_numbers(text, base_allowed | state["numbers"], 0.5)
