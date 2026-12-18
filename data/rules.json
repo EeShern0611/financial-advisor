@@ -4,8 +4,17 @@
     "debt": 25,
     "emergency": 20,
     "savings_rate": 10,
-    "protection": 10,
-    "tax_epf": 10
+    "protection": 15,
+    "tax_epf": 5
+  },
+  "weights_disclaimer": "Weights are our reasoned starting point based on FICO, CFPB and FinHealth priorities, not an official standard; adjustable in data/rules.json. Revised 2026-12-18 (protection 10 -> 15, tax_epf 10 -> 5). Must sum to 100.",
+  "weights_notes": {
+    "cashflow": "Rule 1: a faster route to crisis gets a bigger weight. FICO, the most widely used weighted credit score, gives payment history 35% and amounts owed 30% (65% together; source: myFICO / Experian), so cashflow + debt = 50 of 100. A missed payment or negative cash flow also forces the total to at least 51.",
+    "debt": "Rule 1: see cashflow. Debt payments and missed payments are the quickest route to crisis, so debt shares the top weight with cashflow.",
+    "emergency": "Rule 2: buffer capacity is the second line of defence. The US CFPB lists the capacity to absorb a financial shock as a core element of financial well-being. The 6-month threshold is from PIDM (see thresholds). An older 3-6 months target came from a news article quoting AKPK; it is NOT from akpk.org.my.",
+    "savings_rate": "Rule 3: no double counting. Savings rate and cash flow both come from income minus spending, so savings rate stays low.",
+    "protection": "Rule 4: rare but severe shocks matter. The Financial Health Network's FinHealth Score includes insurance adequacy. An uninsured fresh graduate can lose all savings in one hospital stay.",
+    "tax_epf": "Rule 5: optimisation is not survival. EPF is mostly paid automatically by the employer, and unclaimed tax reliefs lose money but do not cause a crisis. The FinHealth Score has no tax-relief indicator."
   },
   "thresholds": {
     "cashflow_ratio": {

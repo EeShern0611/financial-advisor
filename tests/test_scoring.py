@@ -297,13 +297,16 @@ def test_income_up_with_fixed_saving_can_raise_total():
     # Known behaviour: saving is an absolute amount, so with it fixed a higher income lowers the
     # savings rate (1000/4500 = 22% is safe, 1000/6000 = 17% is not) and the total can rise.
     # What-if / action code must scale monthly_saving with income (see _with_income).
+    # Hand arithmetic (weights 25/25/20/10/15/5): stable has only protection danger 40 (medical, no accident):
+    #   low  = 40 * 15/100 = 6.0
+    #   high = 6.0 + savings danger (0.2 - 1000/6000) / 0.2 * 100 = 16.667 -> 16.667 * 10/100 = 1.667 -> 7.667 = 7.7
     base = _persona("stable").model_copy(deep=True)
     base.income.side_monthly = 0
     base.income.net_monthly = 4500
     raised = base.model_copy(deep=True)
     raised.income.net_monthly = 6000
     low, high = score(base, RULES), score(raised, RULES)
-    assert (low.total, high.total) == (4.0, 5.7)
+    assert (low.total, high.total) == (6.0, 7.7)
     assert low.subscores["savings_rate"] == 0 < high.subscores["savings_rate"]
 
 
@@ -323,9 +326,25 @@ def test_personas(persona):
 
 # --- I5: a high interest rate is listed as a problem even when the debt sub-score is under 25 ---------------
 
-def test_persona_totals_are_unchanged():
+def test_persona_totals_with_revised_weights():
+    # Weights 25/25/20/10/15/5 (cashflow/debt/emergency/savings/protection/tax_epf), revised 2026-12-18.
+    # stable   : only protection (medical, no accident) = 40            -> 40*15/100                       = 6.0
+    # stretched: spending 3320 / income 3500 = 0.9486 -> cashflow 82.857; debt 0 (ratio 12.9%) + 10 (18% card) = 10;
+    #            emergency 1500/3320 = 0.452 months -> 92.47; savings 100/3500 = 2.9% -> 85.71; protection 40;
+    #            tax_epf 30 (not filed) + 20 (no reliefs) = 50
+    #            -> 20.714 + 2.5 + 18.494 + 8.571 + 6.0 + 2.5 = 58.78 -> 58.8
+    # crisis   : cashflow 100, debt 40, emergency 99.55, savings 100, protection 100, tax_epf 100
+    #            -> 25 + 10 + 19.909 + 10 + 15 + 5 = 84.909 -> 84.9 (protection +5 and tax_epf -5 cancel out)
     totals = {x["name"]: score(Profile.model_validate(x["profile"]), RULES).total for x in PERSONAS}
-    assert totals == {"stable": 4.0, "stretched": 59.3, "crisis": 84.9}
+    assert totals == {"stable": 6.0, "stretched": 58.8, "crisis": 84.9}
+
+
+def test_each_weight_scales_its_own_subscore():
+    # protection danger 100 (no cover at all) alone is worth its full weight; tax_epf 100 is worth 5
+    none = make(income=6000, spend=1500, liquid=20000, saving=1500, medical=False, accident=False)
+    assert score(none, RULES).total == 15.0  # 100 * 15/100
+    bare = make(income=6000, spend=1500, liquid=20000, saving=1500, epf=False, filed=False, reliefs=())
+    assert score(bare, RULES).total == 5.0  # 100 * 5/100
 
 
 def test_high_interest_debt_is_listed_below_the_problem_threshold():

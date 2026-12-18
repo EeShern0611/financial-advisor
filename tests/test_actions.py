@@ -215,6 +215,9 @@ def test_cover_and_epf_cost_effort_two(code):
     assert next(a for a in rank_actions(p, RULES, limit=99) if a.code == code).effort == 2
 
 
-def test_stretched_top_action_is_not_accident_cover():
+def test_stretched_top_action_is_accident_cover_with_revised_weights():
+    # Revised 2026-12-18 (protection 15, tax_epf 5). Accident cover takes protection danger 40 -> 0:
+    # 40 * 15/100 = 6.0 points at effort 2 (medium, premium not free) = 3.0/effort. The old top action,
+    # file_tax, is now 30 * 5/100 = 1.5 points at effort 1 = 1.5/effort; trim_rent 4.4/2 = 2.2; boost_income 6.3/3 = 2.1.
     top = rank_actions(persona("stretched"), RULES)[0]
-    assert top.code != "start_accident_cover"
+    assert (top.code, top.delta, top.effort) == ("start_accident_cover", 6.0, 2)
