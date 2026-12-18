@@ -1,0 +1,220 @@
+/* panels.css: what-if card, Ask card, and the global accessibility layer (print, high contrast,
+   reduced transparency). Reuses the tokens from styles.css; adds none. Loaded last. */
+
+/* ---------- shared: friendly inline error (what-if and Ask) ---------- */
+#wi-error, #ask-error {
+  display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 0; padding: 12px 16px; border-radius: 14px;
+  margin-bottom: 12px; font-weight: 600; font-size: .9375rem; line-height: 1.35; color: var(--danger);
+  background: var(--danger-tint);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #wi-error:not([hidden]), #ask-error:not([hidden]) { animation: err-in .25s var(--ease); }
+}
+@keyframes err-in { from { opacity: 0; transform: translateY(-6px); } }
+/* own warning-triangle glyph, drawn as a mask so it follows the text colour in every theme */
+#wi-error::before, #ask-error::before {
+  content: ""; flex: none; width: 1.15rem; height: 1.15rem; margin-top: .05rem; background: currentColor;
+  -webkit-mask: var(--ico-alert) center / contain no-repeat; mask: var(--ico-alert) center / contain no-repeat;
+}
+:root {
+  --ico-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8c.7 0 1.3.4 1.7 1l8.1 14c.8 1.4-.2 3.2-1.7 3.2H3.9c-1.5 0-2.5-1.8-1.7-3.2l8.1-14c.4-.6 1-1 1.7-1Zm0 6.2c-.6 0-1 .4-1 1v4.5a1 1 0 0 0 2 0V10c0-.6-.4-1-1-1Zm0 8.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z'/%3E%3C/svg%3E");
+  --ico-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.2 5.2a1.2 1.2 0 0 1 0-2.4h11.6c.7 0 1.2.5 1.2 1.2v11.6a1.2 1.2 0 0 1-2.4 0V7.9L5.7 21.7a1.2 1.2 0 0 1-1.7-1.7L17.8 6.2H8.2Z'/%3E%3C/svg%3E");
+}
+
+/* ---------- what-if card ---------- */
+#whatif-card, #ask-card { --pad: 28px; padding: var(--pad); }
+#whatif-card { display: flex; flex-direction: column; }
+#whatif-card > h3 { margin-bottom: .35rem; }
+#whatif-card > .muted { margin-bottom: 0; }
+/* the income note reads as a footnote under the list (iOS group footer), without touching the markup order */
+#whatif-card > p.muted.small { order: 9; margin-top: 12px; padding: 0 4px; }
+
+/* sticky mini-score bar: the one translucent material on this card */
+.wi-bar {
+  --wi-bar-bg: color-mix(in srgb, var(--card) 84%, transparent);
+  position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; min-height: 4.5rem;
+  margin: 14px calc(var(--pad) * -1) 14px; padding: 10px var(--pad); gap: 14px;
+  background: var(--wi-bar-bg); border-block: 1px solid var(--sep);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wi-bar { background: var(--card); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wi-bar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* two fixed lines, so changing numbers never move anything below the bar */
+.wi-mini { display: flex; flex-direction: column; gap: 2px; margin: 0; min-width: 0; font-variant-numeric: tabular-nums; }
+.wi-mini strong { display: inline-flex; align-items: center; gap: 8px; font-size: 1.0625rem; font-weight: 700; line-height: 1.25; }
+.wi-mini strong::before { content: ""; flex: none; width: .625rem; height: .625rem; border-radius: 50%; background: currentColor; }
+.wi-mini span { display: block; margin: 0; font-size: .875rem; line-height: 1.3; color: var(--muted); white-space: normal; }
+#wi-reset {
+  flex: none; min-height: 44px; padding: 8px 20px; border-color: transparent;
+  color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--card));
+}
+#wi-reset:hover { background: color-mix(in srgb, var(--blue) 20%, var(--card)); }
+
+/* grouped inset list of sliders */
+.wi-list { display: block; margin-top: 0; background: var(--field); border-radius: 14px; }
+.wi { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "slider slider";
+  align-items: center; column-gap: 12px; padding: 12px 16px 4px; border-top: 1px solid var(--sep); }
+.wi:first-child { border-top: 0; border-radius: 14px 14px 0 0; }
+.wi:last-child { border-radius: 0 0 14px 14px; }
+.wi:only-child { border-radius: 14px; }
+.wi .sub-row { display: contents; }
+.wi label { grid-area: label; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.wi output { grid-area: value; min-width: 6.5ch; text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wi.changed output { color: var(--blue); }
+.wi input[type=range] { grid-area: slider; min-width: 0; }
+/* wide screens: label, slider and value on one row, like a Settings row */
+@media (min-width: 721px) {
+  .wi { grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) 6.5rem; grid-template-areas: "label slider value"; column-gap: 20px; padding: 6px 18px; }
+}
+
+/* iOS-style slider: 28 px thumb, 6 px track filled up to the thumb, 44 px tall hit area */
+.wi input[type=range] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer;
+  --f: 0; --thumb: 28px; --rail: color-mix(in srgb, var(--control-line) 38%, var(--field)); --edge: color-mix(in srgb, var(--control-line) 80%, #000);
+}
+.wi input[type=range]:focus-visible { outline: none; }
+.wi input[type=range]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(to right, var(--blue) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f)), var(--rail) 0);
+}
+.wi input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: var(--thumb); height: var(--thumb); margin-top: -11px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--edge); box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+.wi input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--rail); }
+.wi input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--blue); }
+.wi input[type=range]::-moz-range-thumb {
+  width: calc(var(--thumb) - 2px); height: calc(var(--thumb) - 2px); border-radius: 50%;
+  background: #fff; border: 1px solid var(--edge); box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+.wi input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--field), 0 0 0 5px var(--focus); }
+.wi input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--field), 0 0 0 5px var(--focus); }
+/* keyboard focus never hides under the sticky bar (bar is ~4.5rem; leave room above the row as well) */
+.wi, .wi input { scroll-margin-top: 8rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .wi input[type=range]::-webkit-slider-thumb { transition: transform .15s var(--ease); }
+  .wi input[type=range]:active::-webkit-slider-thumb { transform: scale(1.12); }
+}
+@media (prefers-contrast: more) {
+  .wi input[type=range]::-webkit-slider-runnable-track { outline: 1px solid var(--control-line); }
+  .wi input[type=range]::-moz-range-track { outline: 1px solid var(--control-line); }
+  .wi input[type=range]::-webkit-slider-thumb { border-width: 2px; }
+}
+
+/* ---------- Ask card ---------- */
+.ask-label { display: block; font-size: .9375rem; font-weight: 600; margin-bottom: 8px; }
+textarea { width: 100%; font: inherit; padding: 10px 14px; border: 1px solid var(--control-line); border-radius: var(--radius-field); background: var(--field); color: var(--text); resize: vertical; min-height: 88px; }
+textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; border-color: var(--focus); background: var(--card); }
+.ask-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+#ask-card > h3 { margin-bottom: .35rem; }
+#ask-card > p.muted { margin-bottom: 14px; }
+#ask-q { display: block; min-height: 7.5rem; padding: 12px 16px; border-radius: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+#ask-q:focus-visible { outline-offset: 2px; }
+#ask-count { font-size: .875rem; font-variant-numeric: tabular-nums; padding-left: 4px; }
+#ask-count.near { color: var(--danger); font-weight: 600; }
+#ask-btn { min-width: 6.5rem; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+#ask-btn[aria-busy="true"] { opacity: 1; cursor: progress; background: color-mix(in srgb, var(--blue-btn) 88%, var(--card)); }
+#ask-btn[aria-busy="true"]::before {
+  content: ""; flex: none; width: 1rem; height: 1rem; border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ask-btn[aria-busy="true"]::before { animation: ask-spin .8s linear infinite; }
+}
+@keyframes ask-spin { to { transform: rotate(360deg); } }
+
+/* answer bubble: only drawn once there is text, the live region itself stays in the page */
+.ask-answer { margin-top: 0; }
+.ask-answer:has(#ask-text:not(:empty)) { margin-top: 16px; padding: 16px 18px 6px; background: var(--field); border-radius: 16px; }
+.ask-answer #ask-text { white-space: pre-wrap; margin: 0 0 10px; line-height: 1.5; }
+#ask-cites { list-style: none; margin: 0 -18px; padding: 0; font-size: 1rem; word-break: normal; }
+#ask-cites:empty { display: none; }
+#ask-cites li { border-top: 1px solid var(--sep); }
+#ask-cites a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 18px;
+  text-decoration: none; overflow-wrap: anywhere;
+}
+#ask-cites a::after {
+  content: ""; flex: none; width: .9rem; height: .9rem; background: currentColor;
+  -webkit-mask: var(--ico-link) center / contain no-repeat; mask: var(--ico-link) center / contain no-repeat;
+}
+#ask-cites a:hover { text-decoration: underline; }
+#ask-cites li:last-child a { border-radius: 0 0 16px 16px; }
+/* waiting: two soft skeleton lines instead of a blue bar */
+.ask-answer[aria-busy="true"] { margin-top: 18px; }
+.ask-answer[aria-busy="true"]::before, .ask-answer[aria-busy="true"]::after {
+  content: ""; display: block; height: .75rem; margin: 0 0 .6rem; border-radius: 999px; background: var(--track); opacity: 1;
+}
+.ask-answer[aria-busy="true"]::after { width: 62%; margin-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ask-answer[aria-busy="true"]::before, .ask-answer[aria-busy="true"]::after { animation: ask-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes ask-pulse { 50% { opacity: .45; } }
+
+/* narrow screens */
+@media (max-width: 720px) {
+  #whatif-card, #ask-card { --pad: 20px; }
+  .wi-bar { padding-block: 8px; gap: 10px; }
+  .wi-mini strong { font-size: 1rem; }
+  .wi-mini span { font-size: .8125rem; }
+  #wi-reset { padding-inline: 16px; }
+  .ask-bar { flex-wrap: wrap; }
+}
+/* at 320-400 px the band text may wrap; keep the bar one height for every band so the page below never moves */
+@media (max-width: 400px) { .wi-bar { min-height: 5rem; } }
+
+/* ---------- global accessibility layer ---------- */
+@media (prefers-contrast: more) {
+  .card:not(.section) { box-shadow: none; border: 1px solid var(--line); }
+  #wi-error, #ask-error { border-color: var(--danger); }
+  #wi-reset { border: 1px solid var(--blue); }
+  .ask-answer:has(#ask-text:not(:empty)), .wi-list { border: 1px solid var(--control-line); }
+}
+@media (forced-colors: active) {
+  .card:not(.section), .wi-list, .ask-answer:has(#ask-text:not(:empty)), #wi-error, #ask-error { border: 1px solid CanvasText; }
+  .wi-bar { border-block-color: CanvasText; background: Canvas; }
+  .btn, .chip { border: 1px solid ButtonText; }
+  .btn.primary:disabled, #ask-btn[aria-busy="true"] { border-color: GrayText; color: GrayText; }
+  #ask-btn[aria-busy="true"]::before { border-color: GrayText; border-top-color: ButtonText; }
+  .wi input[type=range] { forced-color-adjust: none; }
+  .wi input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(to right, Highlight calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f)), CanvasText 0); }
+  .wi input[type=range]::-webkit-slider-thumb { background: ButtonFace; border: 2px solid ButtonText; box-shadow: none; }
+  .wi input[type=range]::-moz-range-track { background: CanvasText; }
+  .wi input[type=range]::-moz-range-progress { background: Highlight; }
+  .wi input[type=range]::-moz-range-thumb { background: ButtonFace; border: 2px solid ButtonText; box-shadow: none; }
+  .wi input[type=range]:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .wi.changed output { color: Highlight; }
+  input:not([type=range]), textarea, select { border: 1px solid ButtonText; }
+  :focus-visible { outline: 3px solid Highlight; }
+}
+
+/* print: a clean, readable result on white paper; every control and the live cards are hidden */
+@media print {
+  @page { margin: 14mm; }
+  :root, :root:root {
+    color-scheme: light;
+    --bg: #fff; --card: #fff; --field: #fff; --track: #ececf0; --sep: #d2d2d7; --fill: #e8e8ed;
+    --text: #000; --muted: #3c3c43; --line: #8e8e93; --control-line: #636366;
+    --blue: #0044a3; --blue-btn: #0066cc; --danger: #b00012; --good-bg: #e6f4ea; --good-text: #0f5c24;
+    --band-low: #248a3d; --band-low-text: #0f5c24; --band-mod: #b87300; --band-mod-text: #7a4b00;
+    --band-high: #e8590c; --band-high-text: #a53c06; --band-crit: #e5192e; --band-crit-text: #a80f20;
+    --shadow: none; --bar-bg: #fff; --seg-thumb: #fff; --focus: #0066cc; --blue-btn-hover: #0062c4;
+  }
+  html, body { background: #fff; color: #000; font-size: 11pt; }
+  .skip, .privacy, .demo, .chips, .nav, .progress, #whatif-card, #ask-card,
+  button, #edit, .btn { display: none !important; }
+  .top { padding-top: 0; }
+  main { padding: 0; max-width: none; }
+  .card:not(.section) { box-shadow: none; border: 1px solid #8e8e93; break-inside: avoid; }
+  .card.section { break-inside: avoid; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .dial, .dial *, .band, .meter, .meter i, .pts { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: #000; text-decoration: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; overflow-wrap: anywhere; }
+  .sources a[href^="http"]::after { content: ""; }
+}

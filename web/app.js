@@ -43,6 +43,12 @@ const STRINGS = {
   whatifNote: 'Changing income also changes how much you save, in the same share, so your savings rate stays the same.',
   miniWi: 'What-if score {n} ({b})', miniReal: 'Your real score {n}',
   'bandShort.Low': 'Low', 'bandShort.Moderate': 'Moderate', 'bandShort.High': 'High', 'bandShort.Critical': 'Critical',
+  'bandMean.Low': 'Nothing looks urgent right now. Check again if your income or spending changes.',
+  'bandMean.Moderate': 'Some areas need attention before they turn into bigger problems.',
+  'bandMean.High': 'Your money is under real pressure. Your plan below lists the biggest wins first.',
+  'bandMean.Critical': 'Your money is under serious strain. Start with the first steps in your plan below.',
+  outOf: 'out of 100', noProblems: 'Nothing is hurting your score right now.',
+  subsHint: 'Each bar shows how much danger comes from that area, out of 100. A longer bar means more danger.',
   whatif: 'What if...?', whatifHint: 'Move a slider to see how the score would change. Nothing is saved.', reset: 'Reset',
   sources: 'Official sources:', cites: 'Sources',
   'band.Low': 'Low danger', 'band.Moderate': 'Moderate danger', 'band.High': 'High danger', 'band.Critical': 'Critical danger',
@@ -82,8 +88,16 @@ const STRINGS = {
 
 // colours are CSS tokens (see styles.css) so the bands follow light, dark and increased contrast
 const BANDS = {
-  Low: ['var(--band-low)', 'var(--band-low-text)', '✓'], Moderate: ['var(--band-mod)', 'var(--band-mod-text)', '!'],
-  High: ['var(--band-high)', 'var(--band-high-text)', '▲'], Critical: ['var(--band-crit)', 'var(--band-crit-text)', '✖']
+  Low: ['var(--band-low)', 'var(--band-low-text)', 'M5 12.5l4.5 4.5L19 7'], Moderate: ['var(--band-mod)', 'var(--band-mod-text)', 'M12 6v8M12 18v.01'],
+  High: ['var(--band-high)', 'var(--band-high-text)', 'M12 4L2.5 20h19zM12 10v4M12 17v.01'], Critical: ['var(--band-crit)', 'var(--band-crit-text)', 'M6 6l12 12M18 6L6 18']
+};
+// band icons are drawn shapes (check, bar, triangle, cross) so the band never relies on colour alone
+const bandIcon = (d) => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'icon'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  p.setAttribute('d', d); s.append(p);
+  return s;
 };
 const EXPENSES = ['rent', 'food', 'transport', 'phone_internet', 'subscriptions', 'family_support', 'other'];
 const DEBT_KINDS = ['ptptn', 'credit_card', 'bnpl', 'personal_loan', 'car_loan', 'other'];
@@ -208,7 +222,7 @@ function fieldEl(f, path, idPrefix) {
   const label = t('f.' + (f.key || path));
   const val = get(profile, path);
   if (f.type === 'bool') {
-    return h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-p': path, 'data-t': 'bool', checked: !!val }), h('span', { text: label }));
+    return h('label', { class: 'check' }, h('input', { type: 'checkbox', role: 'switch', 'data-p': path, 'data-t': 'bool', checked: !!val }), h('span', { text: label }));
   }
   if (f.type === 'multi') {
     return h('fieldset', { class: 'group' }, h('legend', { text: label }),
@@ -216,6 +230,11 @@ function fieldEl(f, path, idPrefix) {
         h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-p': path, 'data-t': 'multi', value: o, checked: val.includes(o) }), h('span', { text: t('o.' + o) })))));
   }
   let input;
+  if (f.type === 'select' && f.opts.length <= 4) { // few options: a segmented control (radios share the select's data-p, so the data flow is unchanged)
+    return h('fieldset', { class: 'field seg-field' }, h('legend', { text: label }),
+      h('div', { class: 'seg' }, f.opts.map((o) => h('label', null,
+        h('input', { type: 'radio', name: id, 'data-p': path, 'data-t': 'text', value: o, checked: o === val }), h('span', { text: t('o.' + o) })))));
+  }
   if (f.type === 'select') {
     input = h('select', { id, 'data-p': path, 'data-t': 'text' }, f.opts.map((o) => h('option', { value: o, selected: o === val, text: t('o.' + o) })));
   } else if (f.type === 'text') {
@@ -251,6 +270,7 @@ function renderDebts() {
 function renderStep() {
   const s = STEPS[step];
   $('step-title').textContent = t('step.' + s.id);
+  $('form-view').dataset.step = step;
   $('step-label').textContent = t('stepOf', { n: step + 1, m: STEPS.length });
   const pb = $('progress-bar');
   pb.setAttribute('aria-valuenow', step + 1);
@@ -355,29 +375,37 @@ function renderResult() {
   card.style.setProperty('--band-text', text);
   const C = 2 * Math.PI * 84;
   const arc = $('arc');
-  arc.style.strokeDasharray = C;
-  arc.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(100, sc.total)) / 100);
+  arc.style.strokeDasharray = C + 'px';
+  arc.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(100, sc.total)) / 100) + 'px';
   $('score').textContent = Math.round(sc.total);
   const bandLabel = t('band.' + sc.band);
-  $('band').replaceChildren(h('span', { class: 'glyph', 'aria-hidden': 'true', text: glyph }), bandLabel);
-  $('score-live').textContent = t('scoreOf', { n: Math.round(sc.total), b: bandLabel });
+  $('band').replaceChildren(bandIcon(glyph), bandLabel);
+  $('band-mean').textContent = t('bandMean.' + sc.band);
+  const scoreText = t('scoreOf', { n: Math.round(sc.total), b: bandLabel });
+  $('score-live').textContent = scoreText;
+  const dial = $('dial'); // the ring is one meter: name, value and band as text, never colour alone
+  dial.setAttribute('aria-label', scoreText); dial.setAttribute('aria-valuetext', scoreText);
+  dial.setAttribute('aria-valuenow', String(Math.round(sc.total * 10) / 10));
   const delta = $('delta');
   delta.hidden = current === base;
   if (current !== base) delta.textContent = t('was', { n: Math.round(base.score.total) });
 
   $('subs').replaceChildren(...SUBS.map((k) => {
     const v = Math.round(sc.subscores[k] ?? 0);
-    const [c] = BANDS[bandOf(v)];
-    return h('li', null,
-      h('div', { class: 'sub-row' }, h('span', { text: t('sub.' + k) }), h('strong', { text: String(v) })),
+    const b = bandOf(v);
+    const [c, ct] = BANDS[b];
+    return h('li', { class: 'sub' },
+      h('span', { class: 'sub-label', text: t('sub.' + k) }),
+      h('span', { class: 'sub-val' }, h('strong', { text: String(v) }), h('span', { class: 'sub-band', style: `color:${ct}`, text: t('bandShort.' + b) })),
       h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${v}%;background:${c}` })));
   }));
 
   const ex = current === base ? explain : null; // the explain text describes the real answers, not a what-if
-  $('problems').replaceChildren(...sc.problems.map((p) => {
+  const probs = sc.problems.map((p) => {
     const ai = ex?.problems?.find((x) => x.code === p.code)?.text;
-    return h('li', null, h('span', { class: 'tag', text: t('sub.' + p.code) }), ' ', ai || problemText(p));
-  }));
+    return h('li', null, h('span', { class: 'row-title', text: t('sub.' + p.code) }), h('span', { class: 'row-text', text: ai || problemText(p) }));
+  });
+  $('problems').replaceChildren(...(probs.length ? probs : [h('li', { class: 'empty', text: t('noProblems') })]));
 
   const acts = current.actions.map((a) => {
     const ai = ex?.plan?.find((x) => x.code === a.code)?.text;
@@ -388,7 +416,7 @@ function renderResult() {
     return h('li', null,
       h('div', { class: 'act-head' }, h('span', { class: 'act-text', text }),
         h('span', { class: 'pts', text: cut ? t('shortfallPill', { n: cut }) : t('points', { n: Math.round(a.delta * 10) / 10 }) })),
-      h('div', { class: 'muted small', text: t('after', { n: Math.round(a.score_after) }) + ' · ' + t('effort', { e: t('effort.' + a.effort) }) }));
+      h('div', { class: 'act-meta muted small', text: t('after', { n: Math.round(a.score_after) }) + ' · ' + t('effort', { e: t('effort.' + a.effort) }) }));
   });
   // Empty plan: either nothing to fix, or the score is floored (e.g. missed payments) so no single change helps.
   $('actions').replaceChildren(...(acts.length ? acts : [h('li', { class: 'empty', text: t(sc.total <= 25 ? 'noActionsLow' : 'noActionsHigh') })]));
@@ -455,9 +483,11 @@ function renderWhatIf() {
     const val = wi[d.p] ?? orig;
     const max = Math.ceil(Math.max(orig * 2, d.min) / 100) * 100;
     const id = 'wi-' + d.p.replace(/\./g, '-');
-    const out = h('output', { for: id, text: fmt(val) });
-    const input = h('input', { id, type: 'range', min: 0, max, step: 10, value: val, 'data-p': d.p, 'aria-valuetext': fmt(val) });
-    return h('div', { class: 'wi' }, h('div', { class: 'sub-row' }, h('label', { for: id, text: d.label }), out), input);
+    // output is a live region by default; the slider already speaks its aria-valuetext, so keep the readout quiet
+    const out = h('output', { for: id, text: fmt(val), 'aria-live': 'off' });
+    const input = h('input', { id, type: 'range', min: 0, max, step: 10, value: val, 'data-p': d.p, 'aria-valuetext': fmt(val),
+      style: `--f:${val / max}` });
+    return h('div', { class: 'wi' + (d.p in wi ? ' changed' : '') }, h('div', { class: 'sub-row' }, h('label', { for: id, text: d.label }), out), input);
   }));
 }
 
@@ -467,7 +497,9 @@ $('wi-list').addEventListener('input', (e) => {
   const v = Number(el.value);
   el.setAttribute('aria-valuetext', fmt(v));
   el.closest('.wi').querySelector('output').textContent = fmt(v);
+  el.style.setProperty('--f', v / Number(el.max)); // drives the filled part of the track
   if (v === (get(profile, p) || 0)) delete wi[p]; else wi[p] = v;
+  el.closest('.wi').classList.toggle('changed', p in wi);
   clearTimeout(wiTimer);
   $('dial-card').classList.add('loading');
   wiTimer = setTimeout(runWhatIf, 250);
@@ -505,7 +537,7 @@ function setAskError(key) {
 
 function clearAnswer() {
   askSeq++; askBusy = false;  // abandon any in-flight ask
-  $('ask-btn').disabled = false; $('ask-btn').textContent = t('askBtn');
+  $('ask-btn').disabled = false; $('ask-btn').textContent = t('askBtn'); $('ask-btn').removeAttribute('aria-busy');
   $('ask-answer').removeAttribute('aria-busy');
   $('ask-text').textContent = '';
   $('ask-cites').replaceChildren();
@@ -514,13 +546,14 @@ function clearAnswer() {
 function resetAsk() {
   clearAnswer();
   $('ask-q').value = '';
-  $('ask-count').textContent = '0/500';
+  $('ask-count').textContent = '0/500'; $('ask-count').classList.remove('near');
   setAskError(null);
 }
 
 $('ask-q').addEventListener('input', () => {
   const q = $('ask-q').value;
   $('ask-count').textContent = q.length + '/500';
+  $('ask-count').classList.toggle('near', q.length >= 450);
   if ((askErrKey === 'askEmpty' || askErrKey === 'askLong') && q.trim() && q.trim().length <= 500) setAskError(null);
 });
 
@@ -534,7 +567,7 @@ $('ask-form').addEventListener('submit', async (e) => {
   askBusy = true;
   const seq = ++askSeq;
   const btn = $('ask-btn');
-  btn.disabled = true; btn.textContent = t('askBusy');
+  btn.disabled = true; btn.textContent = t('askBusy'); btn.setAttribute('aria-busy', 'true');
   $('ask-text').textContent = ''; $('ask-cites').replaceChildren();
   $('ask-answer').setAttribute('aria-busy', 'true');
   try {
@@ -552,7 +585,7 @@ $('ask-form').addEventListener('submit', async (e) => {
   } finally {
     if (seq === askSeq) {  // a stale request must not touch the state of a newer one
       askBusy = false;
-      btn.disabled = false; btn.textContent = t('askBtn');
+      btn.disabled = false; btn.textContent = t('askBtn'); btn.removeAttribute('aria-busy');
       $('ask-answer').removeAttribute('aria-busy');
     }
   }

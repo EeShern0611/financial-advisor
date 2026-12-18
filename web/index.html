@@ -2,21 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grad Money Check</title>
 <meta name="description" content="A quick money danger-score check for Malaysian fresh graduates.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="form.css">
+<link rel="stylesheet" href="result.css">
+<link rel="stylesheet" href="panels.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
 <header class="top">
   <div class="brand">
+    <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="10" fill="none" stroke="var(--track)" stroke-width="4"/><path d="M14 4a10 10 0 1 1-9.51 6.93" fill="none" stroke="var(--blue-btn)" stroke-width="4" stroke-linecap="round"/></svg>
     <h1 data-i18n="title">Grad Money Check</h1>
-    <p data-i18n="subtitle">How safe is your money in your first years of work?</p>
   </div>
 </header>
 
@@ -24,14 +27,16 @@
   <p class="privacy" data-i18n="privacy">Nothing is stored. Your answers are only used to work out your score.</p>
 
   <section id="form-view" aria-labelledby="step-title">
+    <p class="lede" data-i18n="subtitle">How safe is your money in your first years of work?</p>
+
     <div class="demo" id="demo" hidden>
-      <span data-i18n="demo">Just looking? Try an example:</span>
+      <span class="demo-label" data-i18n="demo">Just looking? Try an example:</span>
       <span id="personas" class="chips"></span>
     </div>
 
     <div class="progress">
-      <div class="bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="1" aria-labelledby="step-label"><i></i></div>
       <p id="step-label" class="muted"></p>
+      <div class="bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="1" aria-labelledby="step-label"><i></i></div>
     </div>
 
     <form id="form" class="card" novalidate>
@@ -39,7 +44,7 @@
       <div id="step"></div>
       <p id="form-error" class="error" role="alert" hidden></p>
       <div class="nav">
-        <button type="button" id="back" class="btn secondary" data-i18n="back">Back</button>
+        <button type="button" id="back" class="btn plain" data-i18n="back">Back</button>
         <button type="submit" id="next" class="btn primary"></button>
       </div>
     </form>
@@ -52,29 +57,33 @@
     </div>
 
     <div id="result-body">
-      <div class="grid">
-        <article class="card dial-card" id="dial-card">
-          <div class="dial">
-            <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-              <circle class="track" cx="100" cy="100" r="84"/>
-              <circle class="arc" id="arc" cx="100" cy="100" r="84"/>
-            </svg>
-            <div class="dial-text">
-              <span class="score" id="score">0</span>
-              <span class="of">/ 100</span>
-            </div>
+      <article class="card dial-card" id="dial-card">
+        <div class="dial" id="dial" role="meter" aria-valuemin="0" aria-valuemax="100">
+          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+            <circle class="track" cx="100" cy="100" r="84"/>
+            <circle class="arc" id="arc" cx="100" cy="100" r="84"/>
+            <!-- band edges at 25, 50 and 75 -->
+            <path class="ticks" d="M100 6v20M100 194v-20M6 100h20"/>
+          </svg>
+          <div class="dial-text">
+            <span class="score" id="score">0</span>
+            <span class="of" data-i18n="outOf">out of 100</span>
           </div>
+        </div>
+        <div class="dial-copy">
           <p class="band" id="band"></p>
+          <p class="band-mean" id="band-mean"></p>
           <p class="muted small" id="delta" hidden></p>
           <p class="muted small" data-i18n="scoreHint">Higher means more danger.</p>
-          <span class="sr" id="score-live" aria-live="polite"></span>
-        </article>
+        </div>
+        <span class="sr" id="score-live" aria-live="polite"></span>
+      </article>
 
-        <article class="card">
-          <h3 data-i18n="subscores">Where the score comes from</h3>
-          <ul class="subs" id="subs"></ul>
-        </article>
-      </div>
+      <article class="card section">
+        <h3 data-i18n="subscores">Where the score comes from</h3>
+        <ul class="subs group" id="subs"></ul>
+        <p class="muted small section-foot" data-i18n="subsHint">Each bar shows how much danger comes from that area, out of 100. A longer bar means more danger.</p>
+      </article>
 
       <article class="card" id="explain" hidden>
         <h3 data-i18n="summary">In plain words</h3>
@@ -83,14 +92,14 @@
         <ul class="cites" id="explain-cites"></ul>
       </article>
 
-      <div class="grid">
-        <article class="card">
+      <div class="grid duo">
+        <article class="card section">
           <h3 data-i18n="problems">What is hurting your score</h3>
-          <ul class="list" id="problems"></ul>
+          <ul class="list group" id="problems"></ul>
         </article>
-        <article class="card">
+        <article class="card section">
           <h3 data-i18n="actions">Your plan, biggest wins first</h3>
-          <ol class="list" id="actions"></ol>
+          <ol class="list group" id="actions"></ol>
         </article>
       </div>
 
