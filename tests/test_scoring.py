@@ -319,3 +319,28 @@ def test_personas(persona):
     assert r.band in persona["expected_bands"], (r.total, r.subscores)
     assert persona["expected_bands"] == {
         "stable": ["Low", "Moderate"], "stretched": ["High"], "crisis": ["Critical"]}[persona["name"]]
+
+
+# --- I5: a high interest rate is listed as a problem even when the debt sub-score is under 25 ---------------
+
+def test_persona_totals_are_unchanged():
+    totals = {x["name"]: score(Profile.model_validate(x["profile"]), RULES).total for x in PERSONAS}
+    assert totals == {"stable": 4.0, "stretched": 59.3, "crisis": 84.9}
+
+
+def test_high_interest_debt_is_listed_below_the_problem_threshold():
+    p = make(income=6000, spend=1500, debts=[debt(300, rate=0.18)], liquid=20000, saving=1500)
+    r = score(p, RULES)
+    assert r.subscores["debt"] == 10  # ratio is under the safe level: the 10 comes from the rate alone
+    assert [x.code for x in r.problems] == ["debt"]
+    assert r.problems[0].metrics["max_rate"] == 0.18
+
+
+def test_low_rate_debt_below_threshold_is_not_listed():
+    p = make(income=6000, spend=1500, debts=[debt(300, rate=0.05)], liquid=20000, saving=1500)
+    assert score(p, RULES).problems == []
+
+
+def test_stretched_persona_lists_the_card_debt():
+    p = Profile.model_validate(next(x for x in PERSONAS if x["name"] == "stretched")["profile"])
+    assert "debt" in [x.code for x in score(p, RULES).problems]

@@ -100,6 +100,8 @@ def allowed_numbers(p: Profile, result: ScoreResult, actions: list[Action], rule
                     if k not in FLAG_KEYS)
     for a in actions:
         nums.update((a.delta, a.score_after))
+        if a.shortfall_reduction:
+            nums.add(a.shortfall_reduction)
         nums.update(v for v in a.params.values() if isinstance(v, (int, float)))
     for t in rules.thresholds.values():  # 70%, 30%, 60%, 20%, 6 months ...
         nums.update((t.safe, t.critical, t.safe * 100, t.critical * 100))
@@ -156,8 +158,11 @@ def _problem_text(lang: str, code: str, m: dict[str, float]) -> str:
         return t["savings_rate_noincome"].format_map(f)
     if code == "debt":
         missed, high_rate = bool(m["missed_payments"]), m["max_rate"] >= HIGH_INTEREST_RATE
-        if not no_income and m["ratio"] <= _rules().thresholds["debt_to_income"].safe and (missed or high_rate):
-            # the ratio is fine: the problem comes from missed payments and/or a high interest rate
+        ratio_ok = not no_income and m["ratio"] <= _rules().thresholds["debt_to_income"].safe
+        if ratio_ok and high_rate and not missed:
+            return t["debt_rate_only"].format_map(f)  # only the rate: say which debt to repay first
+        if ratio_ok and missed:
+            # the ratio is fine: the problem comes from missed payments (and maybe a high interest rate)
             drivers = [t[k].format_map(f) for k, on in (("debt_driver_missed", missed),
                                                        ("debt_driver_rate", high_rate)) if on]
             return t["debt_drivers"].format_map(f | {"drivers": t["drv_join"].join(drivers)})
@@ -189,13 +194,20 @@ def _summary(lang: str, result: ScoreResult) -> str:
                                advice=t["advice_" + result.band])
 
 
+def _action_text(lang: str, a: Action) -> str:
+    text = TEXT[lang][a.code].format_map(_fields(a.params))
+    if a.delta <= 0 and a.shortfall_reduction:  # the 51 floor hides the score change: say what the action does
+        text += ("" if lang == "zh" else " ") + TEXT[lang]["shortfall_cut"].format_map(
+            _fields({"amount": a.shortfall_reduction}))
+    return text
+
+
 def template_explanation(result: ScoreResult, actions: list[Action], lang: Lang) -> Explanation:
     return Explanation(
         summary=_summary(lang, result),
         problems=[ExplainedProblem(code=p.code, text=_problem_text(lang, p.code, p.metrics),
                                    citations=_citations(p.code)) for p in result.problems],
-        plan=[ExplainedAction(code=a.code, text=TEXT[lang][a.code].format_map(_fields(a.params)), delta=a.delta)
-              for a in actions],
+        plan=[ExplainedAction(code=a.code, text=_action_text(lang, a), delta=a.delta) for a in actions],
         disclaimer=TEXT[lang]["disclaimer"], source="template")
 
 
@@ -250,7 +262,8 @@ def _engine_json(p: Profile, result: ScoreResult, actions: list[Action], rules: 
         "score": {"total": result.total, "band": result.band, "subscores": result.subscores},
         "problems": [{"code": x.code, "severity": x.severity, "metrics": _meaningful(x.metrics)}
                      for x in result.problems],
-        "actions": [{"code": a.code, "params": a.params, "delta": a.delta, "score_after": a.score_after}
+        "actions": [{"code": a.code, "params": a.params, "delta": a.delta, "score_after": a.score_after,
+                     "shortfall_reduction": a.shortfall_reduction}
                     for a in actions],
         "benchmarks": {"emergency_months": rules.thresholds["emergency_months"].safe,
                        "saving_rate_fraction": rules.thresholds["savings_rate"].safe,

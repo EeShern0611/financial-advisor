@@ -3,7 +3,7 @@ import pytest
 from app.actions import rank_actions
 from app.changes import apply_changes
 from app.models import Profile
-from app.scoring import score
+from app.scoring import monthly_spending, net_income, score
 from tests.test_scoring import PERSONAS, RULES, debt, make
 
 PROFILES = [make(spend=2800, income=3000, debts=[debt(400)], medical=False, epf=False, filed=False, reliefs=())] + [
@@ -82,7 +82,7 @@ def test_candidate_shapes():
     codes = {a.code: a for a in rank_actions(persona("bare"), RULES, limit=99)}
     assert {"start_medical_cover", "join_epf", "file_tax", "claim_reliefs", "trim_rent"} <= set(codes)
     assert codes["trim_rent"].params == {"category": "rent", "from": 2800.0, "to": 2240.0, "amount": 560.0}
-    assert codes["trim_rent"].effort == 2 and codes["join_epf"].effort == 1
+    assert codes["trim_rent"].effort == 2 and codes["join_epf"].effort == 2
     assert "trim_food" not in codes  # zero-spend categories have nothing to trim
 
 
@@ -135,5 +135,86 @@ def test_protection_metrics_and_accident_action(medical, accident):
     assert ("start_medical_cover" in codes) == (not medical)
     if not accident:
         a = codes["start_accident_cover"]
-        assert a.effort == 1 and a.delta > 0
+        assert a.effort == 2 and a.delta > 0
         assert score(apply_changes(p, {"protection.has_accident": True}), RULES).total == a.score_after
+
+
+# --- C1: negative cash flow with the 51 floor active -----------------------
+
+def floored(**kw):
+    """Income 3000, rent 2500 plus a card payment: spending 4030, everything else healthy; total sits on the floor."""
+    return make(income=3000, spend=2500, debts=[debt(1530)], liquid=60000, saving=1000, **kw)
+
+
+def test_floored_profile_gets_a_shortfall_plan():
+    p = floored()
+    res = score(p, RULES)
+    assert res.total == 51.0 and monthly_spending(p) > net_income(p)
+    acts = rank_actions(p, RULES, limit=99)
+    assert acts and all(a.shortfall_reduction and a.shortfall_reduction > 0 for a in acts)
+    assert all(a.delta == 0.0 and a.score_after == 51.0 for a in acts)  # engine truth: the floor hides the delta
+
+
+def test_floored_plan_is_ranked_by_rm_per_effort():
+    acts = rank_actions(floored(), RULES, limit=99)
+    keys = [(-a.shortfall_reduction / a.effort, a.code) for a in acts]
+    assert keys == sorted(keys)
+    assert acts[0].code == "trim_rent" and acts[0].shortfall_reduction == pytest.approx(500)
+
+
+def test_floored_shortfall_reduction_matches_recompute():
+    p = floored()
+    gap = monthly_spending(p) - net_income(p)
+    for a in rank_actions(p, RULES, limit=99):
+        q = (apply_changes(p, changes_for(a, p)))
+        assert a.shortfall_reduction == pytest.approx(gap - max(0.0, monthly_spending(q) - net_income(q)))
+        assert score(q, RULES).total == a.score_after  # delta consistency invariant still holds
+
+
+def test_floored_with_missed_payment_too():
+    p = make(income=3000, spend=2500, debts=[debt(1530, missed=1)], liquid=60000, saving=1000)
+    acts = rank_actions(p, RULES, limit=99)
+    assert acts and acts[0].shortfall_reduction > 0
+    for a in acts:
+        assert score(apply_changes(p, changes_for(a, p)), RULES).total == a.score_after
+
+
+def test_no_shortfall_field_when_floor_not_active():
+    for p in PROFILES:  # none of these sits on the floor
+        assert all(a.shortfall_reduction is None for a in rank_actions(p, RULES, limit=99))
+    healthy = make(**HEALTHY)
+    assert all(a.shortfall_reduction is None for a in rank_actions(healthy, RULES, limit=99))
+
+
+def test_floored_with_nothing_to_trim_only_offers_income():
+    p = make(income=500, spend=0, debts=[debt(900)], liquid=60000, saving=1000)  # shortfall is all debt payments
+    assert score(p, RULES).total == 51.0
+    assert [a.code for a in rank_actions(p, RULES, limit=99)] == ["boost_income"]
+
+
+# --- C2: no income, no employment/tax actions -------------------------------
+
+NO_INCOME_CODES = {"join_epf", "file_tax", "claim_reliefs"}
+
+
+def test_zero_income_has_no_employment_or_tax_actions():
+    p = make(income=0, spend=500, epf=False, filed=False, reliefs=())
+    assert not NO_INCOME_CODES & {a.code for a in rank_actions(p, RULES, limit=99)}
+
+
+def test_positive_income_keeps_tax_actions():
+    p = make(income=3000, spend=2000, epf=False, filed=False, reliefs=())
+    assert NO_INCOME_CODES <= {a.code for a in rank_actions(p, RULES, limit=99)}
+
+
+# --- I4: cover and EPF are not free ----------------------------------------
+
+@pytest.mark.parametrize("code", ["start_medical_cover", "start_accident_cover", "join_epf"])
+def test_cover_and_epf_cost_effort_two(code):
+    p = make(epf=False, medical=False, accident=False, **HEALTHY)
+    assert next(a for a in rank_actions(p, RULES, limit=99) if a.code == code).effort == 2
+
+
+def test_stretched_top_action_is_not_accident_cover():
+    top = rank_actions(persona("stretched"), RULES)[0]
+    assert top.code != "start_accident_cover"

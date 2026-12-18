@@ -26,6 +26,9 @@ TEXT = {
                 "PIDM advises keeping debt repayments within 30% to 40% of income.",
         "debt_drivers": "Your debt repayments are a manageable share of your income ({ratio}), but {drivers}, "
                         "which raises your risk.",
+        "debt_rate_only": "Your debt repayments are a manageable share of your income ({ratio}), but one of your "
+                          "debts charges {max_rate} interest. Repay your most expensive debt first before "
+                          "saving more.",
         "debt_driver_missed": "you have missed payments ({missed_payments} so far)",
         "debt_driver_rate": "one of your debts charges {max_rate} interest",
         "drv_join": " and ",
@@ -60,12 +63,16 @@ TEXT = {
         "raise_saving": "Save {amount} more each month (from {from} to {to}).",
         "boost_income": "Raise your side income by {amount} a month (from {from} to {to}) through side work, "
                         "a raise or a better job.",
-        "start_medical_cover": "Get basic medical cover so one hospital bill cannot wipe out your savings.",
-        "start_accident_cover": "Get basic accident cover so a serious accident cannot wipe out your savings.",
+        "start_medical_cover": "Get basic medical cover so one hospital bill cannot wipe out your savings. This adds "
+                               "a monthly premium, so check you can afford it.",
+        "start_accident_cover": "Get basic accident cover so a serious accident cannot wipe out your savings. This "
+                                "adds a monthly premium, so check you can afford it.",
         "catch_up_missed_payments": "Catch up on your missed payments first ({count} so far) to avoid further "
                                     "penalties and damage to your credit record.",
-        "join_epf": "Start contributing to EPF so you are building up retirement savings.",
-        "file_tax": "File your income tax return.",
+        "join_epf": "Start contributing to EPF so you are building up retirement savings. This adds a monthly "
+                    "contribution taken from your pay.",
+        "file_tax": "If your yearly income is above the filing threshold, file your income tax return.",
+        "shortfall_cut": "This cuts your monthly shortfall by {amount}.",
         "claim_reliefs": "Claim the tax reliefs you qualify for, such as lifestyle or medical, to lower your tax.",
     },
     "ms": {
@@ -90,6 +97,9 @@ TEXT = {
                 "PIDM menasihatkan agar bayaran hutang dikekalkan dalam lingkungan 30% hingga 40% pendapatan.",
         "debt_drivers": "Bayaran hutang anda ialah bahagian yang munasabah daripada pendapatan ({ratio}), tetapi "
                         "{drivers}, yang meningkatkan risiko anda.",
+        "debt_rate_only": "Bayaran hutang anda ialah bahagian yang munasabah daripada pendapatan ({ratio}), tetapi "
+                          "salah satu hutang anda dikenakan faedah {max_rate}. Langsaikan hutang yang paling "
+                          "mahal dahulu sebelum menyimpan lebih banyak.",
         "debt_driver_missed": "anda ada bayaran tertunggak ({missed_payments} setakat ini)",
         "debt_driver_rate": "salah satu hutang anda dikenakan faedah {max_rate}",
         "drv_join": " dan ",
@@ -128,13 +138,17 @@ TEXT = {
         "boost_income": "Tambah pendapatan sampingan sebanyak {amount} sebulan (daripada {from} kepada {to}) "
                         "melalui kerja sampingan, kenaikan gaji atau kerja yang lebih baik.",
         "start_medical_cover": "Dapatkan perlindungan perubatan asas supaya satu bil hospital tidak menghabiskan "
-                               "simpanan anda.",
+                               "simpanan anda. Ini menambah premium bulanan, jadi pastikan anda mampu.",
         "start_accident_cover": "Dapatkan perlindungan kemalangan asas supaya satu kemalangan serius tidak "
-                                "menghabiskan simpanan anda.",
+                                "menghabiskan simpanan anda. Ini menambah premium bulanan, jadi pastikan anda "
+                                "mampu.",
         "catch_up_missed_payments": "Selesaikan dahulu bayaran tertunggak anda ({count} setakat ini) untuk "
                                     "mengelakkan caj lewat dan kesan buruk pada rekod kredit anda.",
-        "join_epf": "Mula mencarum KWSP supaya anda membina simpanan persaraan.",
-        "file_tax": "Failkan borang cukai pendapatan anda.",
+        "join_epf": "Mula mencarum KWSP supaya anda membina simpanan persaraan. Ini menambah caruman bulanan "
+                    "yang ditolak daripada gaji anda.",
+        "file_tax": "Jika pendapatan tahunan anda melebihi paras minimum untuk memfailkan cukai, failkan borang "
+                    "cukai pendapatan anda.",
+        "shortfall_cut": "Ini mengurangkan kekurangan bulanan anda sebanyak {amount}.",
         "claim_reliefs": "Tuntut pelepasan cukai yang anda layak, contohnya gaya hidup atau perubatan, untuk "
                          "mengurangkan cukai anda.",
     },
@@ -154,6 +168,8 @@ TEXT = {
                             "（开销占收入的 {ratio}）。",
         "debt": "每月还债 {payments}，占你 {income} 收入的 {ratio}。PIDM 建议还债支出控制在收入的 30% 至 40% 以内。",
         "debt_drivers": "你的还债支出占收入的比例还算合理（{ratio}），但{drivers}，这会提高你的风险。",
+        "debt_rate_only": "你的还债支出占收入的比例还算合理（{ratio}），但有一笔债务的年利率高达 {max_rate}。"
+                          "请先还清利息最高的那笔债，再考虑多存钱。",
         "debt_driver_missed": "你有逾期未还的款项（目前共 {missed_payments} 次）",
         "debt_driver_rate": "有一笔债务的年利率高达 {max_rate}",
         "drv_join": "，并且",
@@ -179,11 +195,12 @@ TEXT = {
         "trim_other": "减少其他开销，从每月 {from} 降到 {to}，每月省 {amount}。",
         "raise_saving": "每月多存 {amount}（从 {from} 提高到 {to}）。",
         "boost_income": "每月多赚 {amount} 的副业收入（从 {from} 增加到 {to}），可以靠副业、加薪或换更好的工作。",
-        "start_medical_cover": "购买基本医疗保障，这样一张医院账单就不会耗尽你的积蓄。",
-        "start_accident_cover": "购买基本意外保障，这样一次严重意外就不会耗尽你的积蓄。",
+        "start_medical_cover": "购买基本医疗保障，这样一张医院账单就不会耗尽你的积蓄。这会增加每月的保费，请先确认自己负担得起。",
+        "start_accident_cover": "购买基本意外保障，这样一次严重意外就不会耗尽你的积蓄。这会增加每月的保费，请先确认自己负担得起。",
         "catch_up_missed_payments": "先补上逾期未还的款项（目前共 {count} 次），避免更多罚款和对信用记录的不良影响。",
-        "join_epf": "开始缴纳公积金（EPF），为退休慢慢存下一笔钱。",
-        "file_tax": "申报你的所得税。",
+        "join_epf": "开始缴纳公积金（EPF），为退休慢慢存下一笔钱。这会增加每月从你薪水中扣除的缴款。",
+        "file_tax": "如果你的全年收入超过报税门槛，请申报你的所得税。",
+        "shortfall_cut": "这样每月的缺口可减少 {amount}。",
         "claim_reliefs": "申请你符合资格的税务减免，例如生活方式或医疗减免，以减少税款。",
     },
 }

@@ -411,3 +411,54 @@ def test_debt_driver_texts_pass_validator():
         allowed = allowed_numbers(p, result, actions, RULES)
         for x in template_explanation(result, actions, "en").problems:
             assert validate_numbers(x.text, allowed), x.text
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_debt_high_interest_only_says_repay_most_expensive_first(lang):
+    text = debt_text(lang, ratio=0.1, payments=280.0, max_rate=0.24)
+    assert text.startswith(TEXT[lang]["debt_rate_only"].split("{")[0])
+    assert "24%" in text and "10%" in text
+
+
+def test_debt_rate_only_text_passes_validator():
+    p, result, actions = engine("stretched")
+    allowed = allowed_numbers(p, result, actions, RULES)
+    text = next(x.text for x in template_explanation(result, actions, "en").problems if x.code == "debt")
+    assert "18%" in text and validate_numbers(text, allowed)
+
+
+# ---- C1/C2/I4 wording ----------------------------------------------------------
+FLOORED = {**PROFILES["stable"], "income": {"net_monthly": 3000, "side_monthly": 0},
+           "expenses": {**PROFILES["stable"]["expenses"], "rent": 3500}}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_floored_plan_text_names_the_shortfall_cut(lang):
+    p = Profile.model_validate(FLOORED)
+    result, actions = score(p, RULES), rank_actions(p, RULES)
+    assert result.total == 51.0 and actions[0].delta == 0 and actions[0].shortfall_reduction > 0
+    out = template_explanation(result, actions, lang)
+    cut = f"RM{actions[0].shortfall_reduction:,.0f}"
+    assert cut in out.plan[0].text and TEXT[lang]["shortfall_cut"][:4] in out.plan[0].text
+    allowed = allowed_numbers(p, result, actions, RULES)
+    assert all(validate_numbers(x.text, allowed) for x in out.plan)
+
+
+def test_non_floored_plan_text_has_no_shortfall_sentence():
+    p, result, actions = engine("crisis")
+    assert all(a.shortfall_reduction is None for a in actions)
+    assert all(TEXT["en"]["shortfall_cut"][:12] not in x.text for x in template_explanation(result, actions, "en").plan)
+
+
+def test_ai_json_carries_shortfall_reduction():
+    p = Profile.model_validate(FLOORED)
+    result, actions = score(p, RULES), rank_actions(p, RULES)
+    sent = json.loads(ai._engine_json(p, result, actions, RULES))
+    assert sent["actions"][0]["shortfall_reduction"] == actions[0].shortfall_reduction
+
+
+def test_hedged_action_wording_en():
+    en = TEXT["en"]
+    assert "filing threshold" in en["file_tax"]
+    for k in ("start_medical_cover", "start_accident_cover", "join_epf"):
+        assert "monthly" in en[k], k

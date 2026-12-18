@@ -120,6 +120,8 @@ def score(p: Profile, rules: Rules) -> ScoreResult:
     problems = sorted(
         (Problem(code=k, section=SECTIONS[k], severity=weighted[k],
                  metrics={m: float(x) for m, x in metrics[k].items()})
-         for k, v in sub.items() if v > PROBLEM_MIN_SUBSCORE),
+         for k, v in sub.items()
+         # an expensive debt is always worth naming, even when its share of the sub-score is small
+         if v > PROBLEM_MIN_SUBSCORE or (k == "debt" and p.debts and max_rate >= HIGH_INTEREST_RATE)),
         key=lambda pr: -pr.severity)
     return ScoreResult(total=total, band=_band(total), subscores=sub, problems=problems)
