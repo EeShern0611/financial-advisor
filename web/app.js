@@ -77,6 +77,27 @@ const STRINGS = {
   askEmpty: 'Type a question first.', askLong: 'Please keep your question under 500 characters.',
   askErr: 'Could not get an answer. Check your connection and try again.',
   askLimit: 'Too many questions, wait a minute and try again.',
+  'inc.intro': 'Not sure what lands in your account? Enter your salary before deductions and we work out EPF, SOCSO, EIS and monthly tax for you.',
+  'inc.gross': 'Work it out from my salary', 'inc.direct': 'I know my take-home pay',
+  'inc.grossLabel': 'Monthly salary before deductions (gross)', 'inc.deducts': 'My employer deducts EPF, SOCSO and EIS from my pay',
+  'inc.row.gross': 'Salary before deductions', 'inc.row.epf': 'EPF (your share)', 'inc.row.socso': 'SOCSO', 'inc.row.eis': 'EIS',
+  'inc.row.pcb': 'Monthly tax (PCB, estimate)', 'inc.row.net': 'Take-home pay',
+  'inc.employer': 'Your employer also pays {n} a month into your EPF, on top of your salary.',
+  'inc.assume': 'Assumes you are a Malaysian resident, single, with no bonus or other tax-free income. Your payslip may differ a little.',
+  'inc.err': 'Could not work out your take-home pay. Check your connection, or switch to "I know my take-home pay".',
+  'inc.src': 'Rates from:', 'inc.none': 'No EPF, SOCSO or EIS is taken off, so only income tax is estimated.', 'inc.zero': 'Enter your salary to see the breakdown.',
+  'x.intro': 'Not sure what you spend? Answer a few simple questions and we work out the monthly amount. If you already know it, choose "I know the amount".',
+  'x.help': 'Help me work it out', 'x.direct': 'I know the amount', 'x.total': 'About {n} a month', 'x.totalLabel': 'Total per month',
+  'x.rentHint': 'Include electricity, water and internet if you pay them.',
+  'x.modes': 'How do you get around? Tick all that apply.',
+  'x.mode.car': 'My own car', 'x.mode.bike': 'Motorbike', 'x.mode.grab': 'Grab or e-hailing', 'x.mode.public': 'LRT, MRT, bus or train',
+  'x.carNote': 'Car loan repayments go under Debts, not here.',
+  'x.petrol_week': 'Car petrol per week', 'x.toll_parking_month': 'Toll and parking per month', 'x.car_upkeep_month': 'Insurance, road tax and servicing per month (average)',
+  'x.bike_petrol_week': 'Motorbike petrol per week', 'x.grab_rides_week': 'Grab rides per week', 'x.grab_fare': 'Average fare per ride',
+  'x.public_days_week': 'Days per week you use public transport', 'x.public_fare_day': 'Cost per day, both ways',
+  'x.meals_out_week': 'Meals you eat out or order in, per week', 'x.meal_cost': 'Average cost of one meal', 'x.groceries_week': 'Groceries for cooking at home, per week',
+  'x.phone_plan': 'Mobile plan per month', 'x.home_internet': 'Home internet per month (your share)',
+  'x.streaming': 'Video streaming', 'x.music': 'Music and apps', 'x.gym': 'Gym or sports', 'x.other_subs': 'Other subscriptions',
   disclaimer: 'Estimate only, not financial or tax advice.'
 };
 
@@ -96,8 +117,8 @@ const money = (p) => ({ p, type: 'money' });
 const STEPS = [
   { id: 'about', fields: [{ p: 'about.city', type: 'text' }, { p: 'about.months_since_graduation', type: 'int', max: 600, unit: 'months' },
     { p: 'about.living', type: 'select', opts: ['family', 'rent', 'own'] }, { p: 'about.dependants', type: 'int', max: 20 }] },
-  { id: 'income', fields: [money('income.net_monthly'), money('income.side_monthly')] },
-  { id: 'expenses', fields: EXPENSES.map((k) => money('expenses.' + k)) },
+  { id: 'income', custom: 'income' },
+  { id: 'expenses', custom: 'expenses' },
   { id: 'debts', custom: 'debts' },
   { id: 'savings', fields: [money('savings.liquid'), money('savings.monthly_saving')] },
   { id: 'tax', fields: [{ p: 'tax_epf.epf_contributing', type: 'bool' }, { p: 'tax_epf.tax_filed', type: 'bool' },
@@ -193,6 +214,8 @@ $('personas').addEventListener('click', (e) => {
   const p = personas.find((x) => x.name === b.dataset.name);
   if (!p) return;
   profile = structuredClone(p.profile);
+  expFromProfile();
+  incFromProfile();
   step = STEPS.length - 1;
   renderStep();
   submitProfile();
@@ -248,6 +271,152 @@ function renderDebts() {
     h('button', { type: 'button', class: 'btn secondary', 'data-add': '1', text: t('debt.add') }));
 }
 
+// ---------- guided monthly expenses ----------
+// Every guided answer is the person's own number; the app only does the arithmetic (weeks to months).
+const WEEKS = 52 / 12; // weeks in an average month
+const GUIDE = {
+  food: [{ k: 'meals_out_week', type: 'int', max: 21 }, { k: 'meal_cost', type: 'money' }, { k: 'groceries_week', type: 'money' }],
+  transport: [{ k: 'petrol_week', type: 'money', when: 'car' }, { k: 'toll_parking_month', type: 'money', when: 'car' }, { k: 'car_upkeep_month', type: 'money', when: 'car' },
+    { k: 'bike_petrol_week', type: 'money', when: 'bike' },
+    { k: 'grab_rides_week', type: 'int', max: 100, when: 'grab' }, { k: 'grab_fare', type: 'money', when: 'grab' },
+    { k: 'public_days_week', type: 'int', max: 7, when: 'public' }, { k: 'public_fare_day', type: 'money', when: 'public' }],
+  phone_internet: [{ k: 'phone_plan', type: 'money' }, { k: 'home_internet', type: 'money' }],
+  subscriptions: [{ k: 'streaming', type: 'money' }, { k: 'music', type: 'money' }, { k: 'gym', type: 'money' }, { k: 'other_subs', type: 'money' }]
+};
+const TRANSPORT_MODES = ['car', 'bike', 'grab', 'public'];
+const ui = { exp: {} }; // screen state only; the profile holds the result
+const expState = (cat) => (ui.exp[cat] ??= { mode: GUIDE[cat] ? 'help' : 'direct', a: {}, direct: 0 });
+function guideTotal(cat, a) {
+  const n = (k) => Math.max(0, Number(a[k]) || 0);
+  if (cat === 'food') return (n('meals_out_week') * n('meal_cost') + n('groceries_week')) * WEEKS;
+  if (cat === 'phone_internet') return n('phone_plan') + n('home_internet');
+  if (cat === 'subscriptions') return n('streaming') + n('music') + n('gym') + n('other_subs');
+  let s = 0; // transport: only the modes that are ticked count
+  if (a.car) s += n('petrol_week') * WEEKS + n('toll_parking_month') + n('car_upkeep_month');
+  if (a.bike) s += n('bike_petrol_week') * WEEKS;
+  if (a.grab) s += n('grab_rides_week') * n('grab_fare') * WEEKS;
+  if (a.public) s += n('public_days_week') * n('public_fare_day') * WEEKS;
+  return s;
+}
+function applyExp(cat) {
+  const s = expState(cat);
+  profile.expenses[cat] = Math.min(MAX_MONEY, Math.round(s.mode === 'help' ? guideTotal(cat, s.a) : s.direct));
+}
+function expFromProfile() { // demo personas bring known amounts, so every category starts as "I know the amount"
+  ui.exp = {};
+  for (const k of EXPENSES) ui.exp[k] = { mode: 'direct', a: {}, direct: profile.expenses[k] };
+}
+function expInput(id, attr, f, value) {
+  const max = f.type === 'int' ? f.max : MAX_MONEY;
+  let input = h('input', { id, type: 'number', min: 0, max, step: f.type === 'int' ? 1 : 'any', inputmode: f.type === 'int' ? 'numeric' : 'decimal', 'data-t': f.type, ...attr, value: value ? String(value) : '', placeholder: '0' });
+  if (f.type === 'money') input = h('span', { class: 'money' }, h('span', { class: 'rm', 'aria-hidden': 'true', text: t('rm') }), input);
+  return input;
+}
+function renderExpCat(cat) {
+  const s = expState(cat), guide = GUIDE[cat];
+  const kids = [h('legend', { text: t('f.expenses.' + cat) })];
+  if (guide) {
+    kids.push(h('div', { class: 'seg', role: 'group', 'aria-label': t('f.expenses.' + cat) }, ['help', 'direct'].map((m) =>
+      h('button', { type: 'button', 'data-xmode': cat + ':' + m, 'aria-pressed': String(s.mode === m), text: t('x.' + m) }))));
+  }
+  if (s.mode === 'help') {
+    if (cat === 'transport') {
+      kids.push(h('fieldset', { class: 'group' }, h('legend', { text: t('x.modes') }),
+        h('div', { class: 'checks' }, TRANSPORT_MODES.map((m) =>
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-g': 'transport.' + m, checked: !!s.a[m] }), h('span', { text: t('x.mode.' + m) }))))));
+    }
+    const shown = guide.filter((f) => !f.when || s.a[f.when]);
+    kids.push(h('div', { class: 'fields' }, shown.map((f) => {
+      const id = 'x-' + cat + '-' + f.k;
+      return h('div', { class: 'field' }, h('label', { for: id, text: t('x.' + f.k) }), expInput(id, { 'data-g': cat + '.' + f.k }, f, s.a[f.k]));
+    })));
+    if (cat === 'transport' && s.a.car) kids.push(h('p', { class: 'muted small', text: t('x.carNote') }));
+    kids.push(h('p', { class: 'exp-total', id: 'x-total-' + cat, 'aria-live': 'polite', text: t('x.total', { n: fmt(profile.expenses[cat]) }) }));
+  } else {
+    const id = 'x-' + cat + '-total';
+    kids.push(h('div', { class: 'field' }, h('label', { for: id, text: t('x.totalLabel') }), expInput(id, { 'data-gx': cat }, { type: 'money' }, s.direct)));
+    if (cat === 'rent') kids.push(h('p', { class: 'muted small', text: t('x.rentHint') }));
+  }
+  return h('fieldset', { class: 'exp-cat', 'data-cat': cat }, kids);
+}
+function renderExpenses() {
+  for (const k of EXPENSES) applyExp(k);
+  return h('div', null, h('p', { class: 'muted', text: t('x.intro') }), EXPENSES.map(renderExpCat));
+}
+function redrawExpCat(cat, focusSel) {
+  const old = $('step').querySelector('[data-cat="' + cat + '"]');
+  if (!old) return;
+  old.replaceWith(renderExpCat(cat));
+  if (focusSel) $('step').querySelector('[data-cat="' + cat + '"] ' + focusSel)?.focus();
+}
+function readNumber(el) { // same clamping as the plain fields: never negative, capped, whole numbers for counts
+  let n = Math.min(Number(el.max) || Infinity, Math.max(0, Number(el.value) || 0));
+  if (el.dataset.t === 'int') n = Math.floor(n);
+  if (el.value !== '' && Number.isFinite(Number(el.value)) && Number(el.value) !== n) el.value = String(n);
+  return n;
+}
+
+// ---------- income: gross salary to take-home pay ----------
+// The server does the maths (EPF, SOCSO, EIS, monthly tax) from sourced rates; this screen only asks and shows.
+const inc = { mode: 'gross', gross: 0, deducts: true, res: null, failed: false, seq: 0, timer: 0 };
+function incFromProfile() { // a demo persona brings a known take-home figure
+  inc.mode = 'direct'; inc.res = null; inc.failed = false; inc.gross = 0; inc.deducts = true; inc.seq++;
+}
+function payrollRows(res) {
+  const sen = (n) => 'RM ' + n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // payslip amounts keep their sen
+  const row = (key, amount, cls) => h('tr', { class: cls }, h('th', { scope: 'row', text: t('inc.row.' + key) }), h('td', { text: (amount < 0 ? '- ' : '') + sen(Math.abs(amount)) }));
+  return h('table', { class: 'payroll' }, h('tbody', null,
+    row('gross', res.gross), row('epf', -res.epf_employee), row('socso', -res.socso), row('eis', -res.eis),
+    row('pcb', -res.pcb), row('net', res.take_home, 'net')));
+}
+function renderPayroll() {
+  const box = $('payroll');
+  if (!box) return;
+  const kids = [];
+  if (inc.failed) kids.push(h('p', { class: 'error', role: 'alert', text: t('inc.err') }));
+  else if (!inc.res) kids.push(h('p', { class: 'muted', text: t('inc.zero') }));
+  else {
+    const r = inc.res;
+    kids.push(payrollRows(r));
+    if (!inc.deducts) kids.push(h('p', { class: 'muted small', text: t('inc.none') }));
+    else if (r.epf_employer > 0) kids.push(h('p', { class: 'muted small', text: t('inc.employer', { n: fmt(r.epf_employer) }) }));
+    kids.push(h('p', { class: 'muted small', text: t('inc.assume') }));
+    if (r.sources?.length) {
+      kids.push(h('p', { class: 'muted small' }, t('inc.src') + ' ',
+        r.sources.flatMap((s, i) => [i ? ', ' : null, h('a', { href: s.url, target: '_blank', rel: 'noopener', text: s.label })])));
+    }
+  }
+  box.replaceChildren(...kids);
+}
+async function runPayroll() {
+  const mine = ++inc.seq;
+  if (!(inc.gross > 0)) { inc.res = null; inc.failed = false; profile.income.net_monthly = 0; renderPayroll(); return; }
+  try {
+    const res = await api('/api/payroll', { gross_monthly: inc.gross, deducts_epf: inc.deducts });
+    if (mine !== inc.seq) return; // a newer answer is already on its way
+    inc.res = res; inc.failed = false;
+    profile.income.net_monthly = res.take_home;
+  } catch { if (mine !== inc.seq) return; inc.failed = true; inc.res = null; }
+  renderPayroll();
+}
+function renderIncome() {
+  const kids = [h('p', { class: 'muted', text: t('inc.intro') }),
+    h('div', { class: 'seg', role: 'group', 'aria-label': t('step.income') }, ['gross', 'direct'].map((m) =>
+      h('button', { type: 'button', 'data-imode': m, 'aria-pressed': String(inc.mode === m), text: t('inc.' + m) })))];
+  if (inc.mode === 'gross') {
+    kids.push(h('div', { class: 'fields' },
+      h('div', { class: 'field' }, h('label', { for: 'inc-gross', text: t('inc.grossLabel') }),
+        expInput('inc-gross', { 'data-ig': 'gross' }, { type: 'money' }, inc.gross)),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-ig': 'deducts', checked: inc.deducts }), h('span', { text: t('inc.deducts') }))),
+      h('div', { class: 'payroll-box', id: 'payroll', 'aria-live': 'polite' }));
+  } else {
+    kids.push(h('div', { class: 'fields' }, fieldEl(money('income.net_monthly'), 'income.net_monthly', 'f-')));
+  }
+  kids.push(h('div', { class: 'fields side' }, fieldEl(money('income.side_monthly'), 'income.side_monthly', 'f-')));
+  setTimeout(renderPayroll, 0);
+  return h('div', null, kids);
+}
+
 function renderStep() {
   const s = STEPS[step];
   $('step-title').textContent = t('step.' + s.id);
@@ -255,7 +424,8 @@ function renderStep() {
   const pb = $('progress-bar');
   pb.setAttribute('aria-valuenow', step + 1);
   pb.firstElementChild.style.width = ((step + 1) / STEPS.length * 100) + '%';
-  $('step').replaceChildren(s.custom ? renderDebts() : h('div', { class: 'fields' }, s.fields.map((f) => fieldEl(f, f.p, 'f-'))));
+  const custom = { debts: renderDebts, expenses: renderExpenses, income: renderIncome }[s.custom];
+  $('step').replaceChildren(custom ? custom() : h('div', { class: 'fields' }, s.fields.map((f) => fieldEl(f, f.p, 'f-'))));
   $('back').hidden = step === 0;
   $('next').textContent = step === STEPS.length - 1 ? t('calc') : t('next');
   $('form-error').hidden = true;
@@ -264,6 +434,21 @@ function renderStep() {
 const form = $('form');
 form.addEventListener('input', (e) => {
   const el = e.target, p = el.dataset.p;
+  if (el.dataset.g) { // guided expense answer
+    const [cat, k] = el.dataset.g.split('.'), s = expState(cat);
+    if (el.type === 'checkbox') { s.a[k] = el.checked; applyExp(cat); redrawExpCat(cat, '[data-g="' + el.dataset.g + '"]'); return; }
+    s.a[k] = readNumber(el); applyExp(cat);
+    const out = $('x-total-' + cat);
+    if (out) out.textContent = t('x.total', { n: fmt(profile.expenses[cat]) });
+    return;
+  }
+  if (el.dataset.ig) { // gross salary answers
+    if (el.dataset.ig === 'deducts') { inc.deducts = el.checked; set(profile, 'tax_epf.epf_contributing', el.checked); }
+    else inc.gross = readNumber(el);
+    clearTimeout(inc.timer); inc.timer = setTimeout(runPayroll, 250);
+    return;
+  }
+  if (el.dataset.gx) { expState(el.dataset.gx).direct = readNumber(el); applyExp(el.dataset.gx); return; }
   if (!p) return;
   const ty = el.dataset.t;
   if (ty === 'bool') set(profile, p, el.checked);
@@ -283,6 +468,19 @@ form.addEventListener('input', (e) => {
 form.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
+  if ('imode' in b.dataset) {
+    inc.mode = b.dataset.imode;
+    if (inc.mode === 'gross') runPayroll(); else inc.seq++; // direct: the typed take-home stays as it is
+    renderStep();
+    $('step').querySelector('[data-imode="' + b.dataset.imode + '"]')?.focus();
+    return;
+  }
+  if ('xmode' in b.dataset) {
+    const [cat, mode] = b.dataset.xmode.split(':');
+    expState(cat).mode = mode; applyExp(cat);
+    redrawExpCat(cat, '[data-xmode="' + b.dataset.xmode + '"]');
+    return;
+  }
   if ('add' in b.dataset) {
     profile.debts.push({ kind: 'ptptn', balance: 0, monthly_payment: 0, annual_rate: 0, missed_payments: 0 });
     renderStep();

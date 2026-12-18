@@ -35,6 +35,12 @@ Grad Money Check is for **Malaysian fresh graduates in their first 1 to 2 years 
 
 The score is plain, deterministic code. The same answers always give the same score. There is no AI in the scoring.
 
+### Income calculator and guided expenses
+
+- **Income:** the user can enter their gross monthly salary. `POST /api/payroll` (`app/payroll.py`, rates in `data/payroll.json`) works out EPF, SOCSO, EIS and the monthly tax deduction (PCB) and returns take-home pay, which feeds the score. They can also type their take-home pay directly. Each rate carries its official source and a `verified` flag. It assumes a Malaysian resident under 60, single, no TP1 claims, a flat salary and no bonus, so a real payslip can differ a little. The tax year follows today's date (2026, then 2027 from 1 January 2027).
+- **Monthly expenses:** food, transport, phone and internet, and subscriptions can be worked out from simple questions (for example Grab rides per week and the usual fare). Everything is the user's own numbers; the app only converts weeks to months. Every area can also be typed as a total.
+- **Not verified from an official page:** the exact KWSP wage-band steps up to RM5,000 (the exact 11% is used, off by up to about RM2), and the EIS rounding (assumed to follow the SOCSO table).
+
 ### Scoring model
 
 Each area gets a danger sub-score from 0 (safe) to 100 (danger). The total is the weighted average:

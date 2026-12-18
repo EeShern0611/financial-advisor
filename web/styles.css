@@ -130,6 +130,24 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); out
 .debt legend { font-weight: 600; padding: 0 8px; }
 .debt .btn { margin-top: 14px; }
 
+/* guided questions: one card per spending area, with a two-way switch between "help me" and "I know it" */
+.exp-cat { border: 1px solid var(--sep); border-radius: 18px; padding: 18px 18px 14px; margin: 0 0 16px; }
+.exp-cat legend { font-weight: 600; padding: 0 8px; }
+.seg { display: flex; background: var(--fill); border-radius: 999px; padding: 3px; margin: 2px 0 14px; max-width: 28rem; }
+.seg button { flex: 1; text-align: center; border: 0; background: transparent; font: inherit; font-size: .9375rem; padding: 6px 16px; border-radius: 999px; cursor: pointer; color: var(--text); min-height: 40px;
+  transition: background .2s var(--ease), box-shadow .2s var(--ease); }
+.seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { background: #636366; box-shadow: none; } }
+.payroll-box { margin: 16px 0 4px; padding: 16px 18px; border-radius: 16px; background: var(--field); }
+.payroll { width: 100%; border-collapse: collapse; }
+.payroll th, .payroll td { padding: 7px 0; font-size: 1rem; }
+.payroll th { text-align: left; font-weight: 500; }
+.payroll td { text-align: right; font-variant-numeric: tabular-nums; }
+.payroll tr.net th, .payroll tr.net td { font-weight: 700; font-size: 1.1875rem; border-top: 1px solid var(--sep); padding-top: 12px; }
+.fields.side { margin-top: 18px; }
+.exp-total { margin: 14px 0 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.exp-cat .group { margin-bottom: 14px; }
+
 .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
 .nav #next { margin-left: auto; }
 .btn { font: inherit; font-weight: 600; border-radius: 999px; padding: 11px 26px; cursor: pointer; border: 1px solid transparent; min-height: 44px;
