@@ -1,9 +1,11 @@
 """Follow-up questions about the user's own result, answered by Claude with three read-only tools backed by the
 engines (get_score, what_if, search_sources). Same safety model as app/ai.py: numbers in the answer must come from
-the engine or from this request's tool results, one retry, then a fixed message. Never raises, never logs.
+the engine or from this request's tool results, one retry, then a fixed message. Never raises; the only thing it
+logs is an exception CLASS NAME (never a message, question or key).
 Privacy: only the question (user message) and numeric/enum data reach the model; free-text profile fields do not.
 """
 import json
+import logging
 import math
 import os
 import time
@@ -19,6 +21,7 @@ from app.models import Profile
 from app.retrieval import search_sources
 from app.scoring import score
 
+logger = logging.getLogger(__name__)
 MAX_TOOL_CALLS = 4  # executed tools per question, shared by both attempts
 MAX_ROUNDS = 6  # model calls per attempt
 MAX_CHANGES = 20
@@ -118,7 +121,8 @@ def _run_tool(block, ctx: dict, state: dict) -> dict:
             raise ValueError("unknown tool")
     except ValueError as e:  # bad what_if input: the model can fix it or answer without it
         return out | {"is_error": True, "content": str(e)[:300]}
-    except Exception:
+    except Exception as e:
+        logger.warning("ai call failed: %s", type(e).__name__)
         return out | {"is_error": True, "content": "The tool failed."}
     return out | {"content": content}
 
@@ -146,27 +150,32 @@ def ask(profile: Profile, question: str, lang: Literal["en", "ms", "zh"], client
         client = client or ai._default_client()
         if client is None:
             return fixed
-        rules = ai._rules()
-        result, actions = score(profile, rules), rank_actions(profile, rules)
-        ctx = {"profile": profile, "result": result, "actions": actions, "rules": rules}
-        # state["numbers"] (later) holds what_if tool-result numbers, including the echoed inputs: those are the
-        # user's own hypotheticals, intentionally allowed; every output number (totals, bands) is engine output.
-        base_allowed = ai.allowed_numbers(profile, result, actions, rules)
-        state = {"calls": 0, "numbers": set(), "urls": [], "deadline": time.monotonic() + ai.DEADLINE_S}
-        messages: list = [{"role": "user", "content": question}]
-        for attempt in range(2):  # first try, then one retry with the reason appended
-            try:
-                text = _converse(client, lang, messages, ctx, state)
-                if not text or len(text) > MAX_ANSWER:
-                    raise _Rejected(f"Reply with a plain-text answer of at most {MAX_ANSWER} characters.")
-                bad = ai._bad_numbers(text, base_allowed | state["numbers"], 0.5)
-                if bad:
-                    raise _Rejected(f"These numbers are not in the tool results: {', '.join(bad)}. "
-                                    "Use only numbers from tool results.")
-                return Answer(text=text, citations=state["urls"][:MAX_CITATIONS])
-            except _Rejected as e:
-                if attempt == 0:
-                    messages.append({"role": "user", "content": f"Your answer was rejected. {e}"})
-    except Exception:  # timeout, API error, rate limit, anything: the fixed message is always a valid answer
-        pass
+        with ai.ai_slot() as free:
+            if not free:  # too many live calls already: do not queue, answer with the fixed message now
+                return fixed
+            rules = ai._rules()
+            result, actions = score(profile, rules), rank_actions(profile, rules)
+            ctx = {"profile": profile, "result": result, "actions": actions, "rules": rules}
+            # state["numbers"] (later) holds what_if tool-result numbers, including the echoed inputs: those are the
+            # user's own hypotheticals, intentionally allowed; every output number (totals, bands) is engine output.
+            base_allowed = ai.allowed_numbers(profile, result, actions, rules)
+            state = {"calls": 0, "numbers": set(), "urls": [], "deadline": time.monotonic() + ai.DEADLINE_S}
+            messages: list = [{"role": "user", "content": question}]
+            for attempt in range(2):  # first try, then one retry with the reason appended
+                try:
+                    text = _converse(client, lang, messages, ctx, state)
+                    if not text or len(text) > MAX_ANSWER:
+                        raise _Rejected(f"Reply with a plain-text answer of at most {MAX_ANSWER} characters.")
+                    bad = ai._bad_numbers(text, base_allowed | state["numbers"], 0.5)
+                    if bad:
+                        raise _Rejected(f"These numbers are not in the tool results: {', '.join(bad)}. "
+                                        "Use only numbers from tool results.")
+                    return Answer(text=text, citations=state["urls"][:MAX_CITATIONS])
+                except _Rejected as e:
+                    if attempt == 0:
+                        messages.append({"role": "user", "content": f"Your answer was rejected. {e}"})
+                    else:
+                        logger.warning("ai call failed: %s", type(e).__name__)
+    except Exception as e:  # timeout, API error, rate limit, anything: the fixed message is always a valid answer
+        logger.warning("ai call failed: %s", type(e).__name__)  # class name only, never the message
     return fixed

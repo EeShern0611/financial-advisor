@@ -462,3 +462,67 @@ def test_hedged_action_wording_en():
     assert "filing threshold" in en["file_tax"]
     for k in ("start_medical_cover", "start_accident_cover", "join_epf"):
         assert "monthly" in en[k], k
+
+
+# ---- C3: the failure is logged by class name only; health flag ---------------------------------------------
+import logging  # noqa: E402
+import threading  # noqa: E402
+
+MARKER = "SECRET-MARKER-98765"
+
+
+class Boom(RuntimeError):
+    pass
+
+
+def test_explain_failure_logs_only_the_class_name(caplog):
+    p, result, actions = engine("crisis")
+    fake = FakeClient(error=Boom(f"bad request for {MARKER} sk-ant-xyz"))
+    with caplog.at_level(logging.WARNING, logger="app"):
+        out = explain(p, result, actions, "en", client=fake)
+    assert out.source == "template"
+    assert "Boom" in caplog.text and MARKER not in caplog.text and "sk-ant" not in caplog.text
+    assert all(r.levelno == logging.WARNING and r.exc_info is None for r in caplog.records)
+
+
+def test_nothing_logged_on_the_template_path(caplog):
+    p, result, actions = engine("crisis")
+    with caplog.at_level(logging.DEBUG):
+        explain(p, result, actions, "en")  # no key: plain template
+    assert not [r for r in caplog.records if r.name.startswith("app")]
+
+
+def test_health_reports_ai_flag_never_the_key(monkeypatch):
+    assert client.get("/api/health").json() == {"status": "ok", "ai_enabled": False}
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-key-123")
+    r = client.get("/api/health")
+    assert r.json() == {"status": "ok", "ai_enabled": True} and "sk-ant" not in r.text
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    assert client.get("/api/health").json()["ai_enabled"] is False
+
+
+# ---- I6: short timeout, no retry, shared concurrency cap ---------------------------------------------------
+def test_timeout_and_retry_settings(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(ai.anthropic, "Anthropic", lambda **kw: seen.update(kw) or object())
+    ai._client_for.cache_clear()
+    ai._client_for("k")
+    ai._client_for.cache_clear()
+    assert ai.TIMEOUT_S == 12 and ai.DEADLINE_S == 60 and seen["timeout"] == 12 and seen["max_retries"] == 0
+
+
+def test_slots_are_a_bounded_semaphore_of_eight():
+    assert isinstance(ai.AI_SLOTS, type(threading.BoundedSemaphore())) and ai.AI_SLOTS._initial_value == 8
+
+
+def test_saturated_slots_fall_back_to_template_at_once(monkeypatch):
+    sem = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(ai, "AI_SLOTS", sem)
+    p, result, actions = engine("crisis")
+    sem.acquire()
+    fake = FakeClient(text_reply("{}"))
+    out = explain(p, result, actions, "en", client=fake)
+    assert out.source == "template" and fake.calls == []
+    sem.release()
+    explain(p, result, actions, "en", client=FakeClient(error=Boom("x")))  # uses and releases the slot
+    assert sem.acquire(blocking=False)  # slot was released even though the call failed

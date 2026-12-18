@@ -21,8 +21,9 @@ def whatif(changes, name="stable"):
     return client.post("/api/whatif", json={"profile": profile(name), "changes": changes})
 
 
-def test_health():
-    assert client.get("/api/health").json() == {"status": "ok"}
+def test_health(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    assert client.get("/api/health").json() == {"status": "ok", "ai_enabled": False}
 
 
 def test_health_works_from_another_cwd(monkeypatch, tmp_path):

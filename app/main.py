@@ -1,6 +1,7 @@
 # Run:  uvicorn app.main:app --reload   (from the project root; then open http://127.0.0.1:8000)
 # Privacy: this module never logs request bodies or field values, and adds no request-logging middleware.
 import json
+import os
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -65,7 +66,7 @@ def evaluate(p: Profile) -> Evaluation:
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "ai_enabled": bool(os.environ.get("ANTHROPIC_API_KEY"))}  # never the key
 
 
 @app.get("/api/personas")

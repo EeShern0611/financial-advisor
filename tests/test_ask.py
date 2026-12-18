@@ -17,8 +17,8 @@ from app.scoring import score
 
 LANGS = ["en", "ms", "zh"]
 PROFILES = {p["name"]: p["profile"] for p in PERSONAS}
-FIXED = {"en": "I can't answer that right now. Your score and plan above are still correct.",
-         "ms": "Saya tidak dapat menjawab soalan itu sekarang. Skor dan pelan anda di atas masih betul.",
+FIXED = {"en": "I can't answer that right now. Your score and plan above still apply.",
+         "ms": "Saya tidak dapat menjawab soalan itu sekarang. Skor dan pelan anda di atas masih terpakai.",
          "zh": "我现在没办法回答这个问题。上面的分数和行动计划仍然有效。"}
 client = TestClient(app)
 Q = "What happens if I earn more?"
@@ -221,3 +221,37 @@ def test_api_ask_is_rate_limited_and_shares_budget_with_explain():
         assert client.post("/api/explain", json=explain_body).status_code == 200
     r = client.post("/api/ask", json=body)
     assert r.status_code == 429 and r.json() == {"detail": "Too many requests"}
+
+
+# ---- C3 / I6 for the Ask path ---------------------------------------------------------------------------
+import logging  # noqa: E402
+import threading  # noqa: E402
+
+
+class AskBoom(RuntimeError):
+    pass
+
+
+def test_ask_failure_logs_only_the_class_name(caplog):
+    fake = FakeClient(error=AskBoom("leaked SECRET-MARKER-1 question text"))
+    with caplog.at_level(logging.WARNING, logger="app"):
+        out = ask(crisis(), "my private question", "en", client=fake)
+    assert out.text == FIXED["en"]
+    assert "AskBoom" in caplog.text and "SECRET-MARKER" not in caplog.text and "private question" not in caplog.text
+
+
+def test_ask_saturated_slots_give_fixed_message_without_calling(monkeypatch):
+    sem = threading.BoundedSemaphore(1)
+    monkeypatch.setattr(ai, "AI_SLOTS", sem)
+    sem.acquire()
+    fake = FakeClient(text_reply("hello"))
+    assert ask(crisis(), Q, "en", client=fake).text == FIXED["en"] and fake.calls == []
+    sem.release()
+    ask(crisis(), Q, "en", client=FakeClient(error=AskBoom("x")))
+    assert sem.acquire(blocking=False)
+
+
+def test_ask_uses_the_shared_timeout():
+    fake = FakeClient(text_reply("Your score is high."))
+    ask(crisis(), Q, "en", client=fake)
+    assert fake.calls[0]["timeout"] == 12

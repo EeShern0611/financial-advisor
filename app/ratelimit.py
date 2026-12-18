@@ -1,8 +1,9 @@
 """Tiny in-memory sliding-window limiter for the AI endpoints (they cost money per call).
 Privacy: keys are only used as dict keys; nothing is logged.
-shortcut: per-process memory (not shared between workers) and keyed on request.client.host, which behind a
-reverse proxy is the proxy's IP, so everyone shares one budget. Upgrade to a shared store and X-Forwarded-For
-(from a trusted proxy only) when deploying behind one."""
+shortcut: per-process memory (not shared between workers). Keyed on request.client.host, which behind a reverse
+proxy is the proxy's IP, so set TRUST_PROXY=1 there to key on the first X-Forwarded-For hop instead (only safe when
+the proxy sets that header itself). Upgrade to a shared store for several workers."""
+import os
 import threading
 import time
 from collections import deque
@@ -41,7 +42,14 @@ class SlidingWindow:
 LIMITER = SlidingWindow()
 
 
+def client_key(request: Request) -> str:
+    host = request.client.host if request.client else "unknown"
+    if os.environ.get("TRUST_PROXY") == "1":  # opt-in: only behind a proxy that sets X-Forwarded-For itself
+        return request.headers.get("x-forwarded-for", "").split(",")[0].strip()[:45] or host
+    return host
+
+
 def rate_limit(request: Request) -> None:
     """FastAPI dependency: 429 once a client exceeds LIMIT requests per WINDOW_S."""
-    if not LIMITER.allow(request.client.host if request.client else "unknown"):
-        raise HTTPException(429, "Too many requests")
+    if not LIMITER.allow(client_key(request)):
+        raise HTTPException(429, "Too many requests", headers={"Retry-After": str(int(WINDOW_S))})

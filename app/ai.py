@@ -3,12 +3,16 @@
 The score, problems and actions always come from the deterministic engine. Claude only rewords them, and its
 text is accepted only if every code is known and every number it writes comes from the engine's data
 (`validate_numbers`). Anything else (no API key, client error, bad output twice) falls back to the template.
-Privacy: nothing here logs, and free-text profile fields (city, goals, relief names) never reach the model.
+Privacy: the only thing logged is the exception CLASS NAME when the AI path fails (never a message, prompt, body or
+key), and free-text profile fields (city, goals, relief names) never reach the model.
 """
 import json
+import logging
 import os
 import re
+import threading
 import time
+from contextlib import contextmanager
 from functools import lru_cache
 from typing import Literal
 
@@ -24,11 +28,14 @@ from app.scoring import HIGH_INTEREST_RATE, ScoreResult, monthly_spending, net_i
 
 Lang = Literal["en", "ms", "zh"]
 DEFAULT_MODEL = "claude-sonnet-5-5"
-TIMEOUT_S = 20.0
+TIMEOUT_S = 12  # per model call; the SDK does not retry (max_retries=0), so one call never takes longer
 MAX_TOKENS = 1500
 MAX_TOOL_CALLS = 3  # executed searches per explanation, shared by both attempts
 MAX_ROUNDS = 5  # model calls per attempt
 DEADLINE_S = 60.0  # hard stop for the whole AI path
+MAX_CONCURRENT = 8  # live AI calls in flight across all requests; beyond that we answer from the template
+AI_SLOTS = threading.BoundedSemaphore(MAX_CONCURRENT)
+logger = logging.getLogger(__name__)
 MAX_TEXT = 800
 LANG_NAME = {"en": "English", "ms": "Bahasa Malaysia", "zh": "Simplified Chinese"}
 CITE_QUERIES = {  # per problem code; cashflow, savings_rate (the 20% is our own rule of thumb) and protection have no matching source
@@ -332,7 +339,18 @@ def _parse(text: str, result: ScoreResult, actions: list[Action], allowed: set[f
 
 @lru_cache(maxsize=1)
 def _client_for(key: str):
-    return anthropic.Anthropic(api_key=key, timeout=TIMEOUT_S, max_retries=1)
+    return anthropic.Anthropic(api_key=key, timeout=TIMEOUT_S, max_retries=0)
+
+
+@contextmanager
+def ai_slot():
+    """Yields True if a live-call slot was free (taken without waiting), else False. Always released."""
+    got = AI_SLOTS.acquire(blocking=False)
+    try:
+        yield got
+    finally:
+        if got:
+            AI_SLOTS.release()
 
 
 def _default_client():
@@ -351,16 +369,21 @@ def explain(profile: Profile, result: ScoreResult, actions: list[Action], lang: 
         client = client or _default_client()
         if client is None:
             return template_explanation(result, actions, lang)
-        rules = _rules()
-        allowed = allowed_numbers(profile, result, actions, rules)
-        messages: list = [{"role": "user", "content": _engine_json(profile, result, actions, rules)}]
-        state = {"searches": 0, "deadline": time.monotonic() + DEADLINE_S}
-        for attempt in range(2):  # first try, then one retry with the reason appended
-            try:
-                return _parse(_ask(client, lang, messages, state), result, actions, allowed, lang)
-            except _Invalid as e:
-                if attempt == 0:
-                    messages.append({"role": "user", "content": f"Your answer was rejected. {e}"})
-    except Exception:  # timeout, API error, rate limit, anything: the template is always a valid answer
-        pass
+        with ai_slot() as free:
+            if not free:  # too many live calls already: do not queue, answer from the template now
+                return template_explanation(result, actions, lang)
+            rules = _rules()
+            allowed = allowed_numbers(profile, result, actions, rules)
+            messages: list = [{"role": "user", "content": _engine_json(profile, result, actions, rules)}]
+            state = {"searches": 0, "deadline": time.monotonic() + DEADLINE_S}
+            for attempt in range(2):  # first try, then one retry with the reason appended
+                try:
+                    return _parse(_ask(client, lang, messages, state), result, actions, allowed, lang)
+                except _Invalid as e:
+                    if attempt == 0:
+                        messages.append({"role": "user", "content": f"Your answer was rejected. {e}"})
+                    else:
+                        logger.warning("ai call failed: %s", type(e).__name__)
+    except Exception as e:  # timeout, API error, rate limit, anything: the template is always a valid answer
+        logger.warning("ai call failed: %s", type(e).__name__)  # class name only, never the message
     return template_explanation(result, actions, lang)

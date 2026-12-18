@@ -126,3 +126,55 @@ def test_allow_is_thread_safe_while_entries_expire():
     finally:
         sys.setswitchinterval(old)
     assert errors == []
+
+
+# ---- I6: TRUST_PROXY opt-in, Retry-After ---------------------------------------------------------------------
+import pytest  # noqa: E402
+
+
+def hit(client, n, **headers):
+    return [client.post("/api/explain", json=BODY, headers=headers).status_code for _ in range(n)]
+
+
+def test_429_carries_retry_after():
+    client = TestClient(app)
+    hit(client, 20)
+    r = client.post("/api/explain", json=BODY)
+    assert r.status_code == 429 and r.headers["retry-after"] == "60"
+
+
+def test_x_forwarded_for_ignored_by_default():
+    client = TestClient(app)
+    assert hit(client, 20, **{"X-Forwarded-For": "1.1.1.1"}) == [422] * 20
+    assert hit(client, 1, **{"X-Forwarded-For": "2.2.2.2"}) == [429]  # still one budget: header not trusted
+
+
+def test_trust_proxy_keys_on_first_forwarded_hop(monkeypatch):
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    client = TestClient(app)
+    assert hit(client, 20, **{"X-Forwarded-For": " 1.1.1.1 , 10.0.0.9"}) == [422] * 20
+    assert hit(client, 1, **{"X-Forwarded-For": "1.1.1.1, 10.9.9.9"}) == [429]  # same first hop
+    assert hit(client, 1, **{"X-Forwarded-For": "2.2.2.2"}) == [422]  # another user behind the proxy
+
+
+@pytest.mark.parametrize("header", ["", "   ", ","])
+def test_trust_proxy_falls_back_to_client_host_when_header_blank(monkeypatch, header):
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    client = TestClient(app)
+    hit(client, 20, **({"X-Forwarded-For": header} if header else {}))
+    assert hit(client, 1) == [429]  # keyed on the socket address, same as no header at all
+
+
+def test_trust_proxy_key_is_capped_at_45_chars(monkeypatch):
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    monkeypatch.setattr(ratelimit.LIMITER, "limit", 1)
+    client = TestClient(app)
+    hit(client, 1, **{"X-Forwarded-For": "a" * 100})
+    assert list(ratelimit.LIMITER.hits) == ["a" * 45]
+
+
+def test_trust_proxy_off_unless_exactly_one(monkeypatch):
+    monkeypatch.setenv("TRUST_PROXY", "0")
+    client = TestClient(app)
+    hit(client, 20, **{"X-Forwarded-For": "1.1.1.1"})
+    assert hit(client, 1, **{"X-Forwarded-For": "2.2.2.2"}) == [429]
