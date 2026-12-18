@@ -6,8 +6,8 @@
 <title>Grad Money Check</title>
 <meta name="description" content="A quick money danger-score check for Malaysian fresh graduates.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4ebe0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b130e" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="form.css">
 <link rel="stylesheet" href="result.css">
@@ -18,12 +18,17 @@
 
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="10" fill="none" stroke="var(--track)" stroke-width="4"/><path d="M14 4a10 10 0 1 1-9.51 6.93" fill="none" stroke="var(--blue-btn)" stroke-width="4" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="10" fill="none" stroke="var(--track)" stroke-width="4"/><path d="M14 4a10 10 0 1 1-9.51 6.93" fill="none" stroke="var(--accent-btn)" stroke-width="4" stroke-linecap="round"/></svg>
     <h1 data-i18n="title">Grad Money Check</h1>
   </div>
 </header>
 
 <main id="main" tabindex="-1">
+  <aside class="mochi" id="mochi" data-mood="idle" aria-label="Mochi the cat">
+    <div class="cat"></div>
+    <p class="bubble" id="mochi-say" role="status" aria-live="polite"></p>
+  </aside>
+
   <p class="privacy" data-i18n="privacy">Nothing is stored. Your answers are only used to work out your score.</p>
 
   <section id="form-view" aria-labelledby="step-title">
@@ -155,6 +160,7 @@
   <option value="Kuching"></option><option value="Kota Kinabalu"></option><option value="Melaka"></option>
 </datalist>
 
+<script src="mochi.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

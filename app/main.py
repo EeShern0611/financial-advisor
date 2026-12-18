@@ -16,12 +16,14 @@ from app.ai import Explanation, explain
 from app.ask import Answer, ask
 from app.changes import apply_changes
 from app.models import Profile
+from app.payroll import Payroll, calculate, load_payroll_rules
 from app.ratelimit import rate_limit
 from app.rules import load_rules
 from app.scoring import ScoreResult, score
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES = load_rules()  # loaded once at startup
+PAYROLL_RULES = load_payroll_rules()
 PERSONAS = [{"name": p["name"], "profile": p["profile"]}
             for p in json.loads((ROOT / "data" / "personas.json").read_text(encoding="utf-8"))]
 
@@ -49,6 +51,11 @@ class WhatIf(BaseModel):
     changes: Annotated[dict[str, Num], Field(max_length=20)]
 
 
+class PayrollRequest(BaseModel):
+    gross_monthly: float = Field(ge=0, le=10_000_000)
+    deducts_epf: bool = True
+
+
 class ExplainRequest(BaseModel):
     profile: Profile
     lang: Literal["en"] = "en"  # kept so older clients still work; English only
@@ -72,6 +79,17 @@ def health():
 @app.get("/api/personas")
 def personas() -> list[dict]:
     return PERSONAS
+
+
+@app.get("/api/thresholds")
+def thresholds() -> dict:
+    # the app's own safe / critical lines, so the cat's words use the same numbers as the score
+    return {k: {"safe": v.safe, "critical": v.critical} for k, v in RULES.thresholds.items()}
+
+
+@app.post("/api/payroll")
+def payroll(body: PayrollRequest) -> Payroll:
+    return calculate(body.gross_monthly, body.deducts_epf, PAYROLL_RULES)
 
 
 @app.post("/api/evaluate")

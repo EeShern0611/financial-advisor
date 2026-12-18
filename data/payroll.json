@@ -1,0 +1,102 @@
+{
+  "_note": "Employee payroll deductions for a Malaysian resident employee under 60. Every figure was read from the official page or PDF named in its source on the date given. verified=false marks a detail that could not be read from an official page.",
+  "epf": {
+    "employee_rate": 0.11,
+    "employer_rate_up_to_threshold": 0.13,
+    "employer_rate_above_threshold": 0.12,
+    "employer_threshold": 5000,
+    "band_above_5000": 100,
+    "source": {
+      "label": "KWSP (EPF)",
+      "url": "https://www.kwsp.gov.my/en/employer/responsibilities/contributing-more-than-the-statutory-rate",
+      "as_of": "2026-12-18",
+      "verified": true,
+      "note": "Employee 11%, rounded up to the next ringgit; wages above RM5,000 use the top of the RM100 wage band (KWSP example: RM6,250 gives RM693). Wages up to RM5,000 use RM20 bands in the official table; here the exact 11% is used, which can differ by about RM2."
+    }
+  },
+  "socso": {
+    "ceiling": 6000,
+    "band": 100,
+    "invalidity_employee_rate": 0.005,
+    "non_employment_injury_employee_rate": [
+      {"from": "2026-06-01", "rate": 0.0075},
+      {"from": "2028-06-01", "rate": 0.01},
+      {"from": "2031-06-01", "rate": 0.0125}
+    ],
+    "source": {
+      "label": "PERKESO (SOCSO)",
+      "url": "https://www.perkeso.gov.my/images/lindung/lindung-24-jam/NewContributionRateIncludingSKBBK.pdf",
+      "as_of": "2026-12-18",
+      "verified": true,
+      "note": "First Category. Employee pays 0.5% (invalidity) plus the LINDUNG 24 Jam non-employment injury share (0.75% from 1 June 2026, 1.00% from 1 June 2028, 1.25% from 1 June 2031), on the midpoint of the RM100 wage band, rounded up to 5 sen, wage ceiling RM6,000."
+    }
+  },
+  "eis": {
+    "ceiling": 6000,
+    "band": 100,
+    "employee_rate": 0.002,
+    "source": {
+      "label": "PERKESO (EIS)",
+      "url": "https://www.perkeso.gov.my/en/our-services/employer-employee/contributions.html",
+      "as_of": "2026-12-18",
+      "verified": false,
+      "note": "Employee 0.2%, wage ceiling RM6,000 (page undated). Applying it to the band midpoint, rounded up to 5 sen, is assumed to match the SOCSO table."
+    }
+  },
+  "tax": {
+    "min_monthly_deduction": 10,
+    "years": {
+      "2026": {
+        "individual_relief": 9000,
+        "epf_relief_cap": 4000,
+        "rebate": 400,
+        "rebate_limit": 35000,
+        "brackets": [
+          {"up_to": 5000, "rate": 0.0},
+          {"up_to": 20000, "rate": 0.01},
+          {"up_to": 35000, "rate": 0.03},
+          {"up_to": 50000, "rate": 0.06},
+          {"up_to": 70000, "rate": 0.11},
+          {"up_to": 100000, "rate": 0.19},
+          {"up_to": 400000, "rate": 0.25},
+          {"up_to": 600000, "rate": 0.26},
+          {"up_to": 2000000, "rate": 0.28},
+          {"up_to": null, "rate": 0.30}
+        ],
+        "source": {
+          "label": "LHDN (HASiL) PCB 2026",
+          "url": "https://www.hasil.gov.my/wp-content/uploads/spesifikasi-kaedah-pengiraan-berkomputer-pcb-2026.pdf",
+          "as_of": "2026-01-01",
+          "verified": true,
+          "note": "Monthly tax deduction method: annual chargeable income = 12 x salary - EPF (capped RM4,000) - RM9,000 individual relief; tax from the bands, minus the RM400 rebate when chargeable income is RM35,000 or less; divided by 12; rounded up to 5 sen; nothing is deducted below RM10. Assumes single, no TP1 form claims, no bonus."
+        }
+      },
+      "2027": {
+        "individual_relief": 12000,
+        "epf_relief_cap": 4000,
+        "rebate": 400,
+        "rebate_limit": 35000,
+        "brackets": [
+          {"up_to": 5000, "rate": 0.0},
+          {"up_to": 20000, "rate": 0.01},
+          {"up_to": 35000, "rate": 0.03},
+          {"up_to": 50000, "rate": 0.06},
+          {"up_to": 70000, "rate": 0.11},
+          {"up_to": 100000, "rate": 0.18},
+          {"up_to": 150000, "rate": 0.24},
+          {"up_to": 400000, "rate": 0.25},
+          {"up_to": 600000, "rate": 0.26},
+          {"up_to": 1000000, "rate": 0.28},
+          {"up_to": null, "rate": 0.30}
+        ],
+        "source": {
+          "label": "LHDN (HASiL) PCB 2027",
+          "url": "https://www.hasil.gov.my/wp-content/uploads/Spesifikasi-Kaedah-Pengiraan-Berkomputer-PCB-2027.pdf",
+          "as_of": "2027-01-01",
+          "verified": true,
+          "note": "Same method as 2026 with the Budget 2027 changes: individual relief RM12,000 and new bands above RM70,000."
+        }
+      }
+    }
+  }
+}
