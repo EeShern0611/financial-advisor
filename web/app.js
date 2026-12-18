@@ -38,7 +38,7 @@ const STRINGS = {
     noActionsLow: 'Nothing urgent to fix right now. Keep your habits going.',
     noActionsHigh: 'No single quick change lowers your score right now. Start with the problems listed above.',
     'a.catch_up_missed_payments': 'Catch up on your missed payments', 'a.catch_up_missed_payments_n': 'Catch up on your {count} missed payment(s)',
-    'a.start_accident_cover': 'Get basic accident cover',
+    'a.start_accident_cover': 'Get basic accident cover (adds a monthly premium)',
     'p.protection.medical_only': 'You have medical cover but no accident cover, so an accident could still wipe out your savings.',
     'p.protection.accident_only': 'You have accident cover but no medical cover, so a hospital bill could still wipe out your savings.',
     whatifNote: 'Changing income also changes how much you save, in the same share, so your savings rate stays the same.',
@@ -60,8 +60,13 @@ const STRINGS = {
     'a.trim_transport': 'Cut your transport cost', 'a.trim_phone_internet': 'Switch to a cheaper phone or internet plan',
     'a.trim_subscriptions': 'Cancel subscriptions you rarely use', 'a.trim_family_support': 'Agree a smaller monthly amount for family',
     'a.trim_other': 'Cut your other spending', 'a.raise_saving': 'Save more each month',
-    'a.boost_income': 'Raise your income (side work, raise, better job)', 'a.start_medical_cover': 'Get basic medical cover',
-    'a.join_epf': 'Start contributing to EPF', 'a.file_tax': 'File your income tax', 'a.claim_reliefs': 'Claim the tax reliefs you qualify for',
+    'a.boost_income': 'Raise your income (side work, raise, better job)', 'a.start_medical_cover': 'Get basic medical cover (adds a monthly premium)',
+    'a.join_epf': 'Start contributing to EPF (adds a monthly contribution)',
+    'a.file_tax': 'If your yearly income is above the filing threshold, file your income tax return', 'a.claim_reliefs': 'Claim the tax reliefs you qualify for',
+    shortfallPill: 'Shortfall -{n}', shortfallLine: 'This cuts your monthly shortfall by {n}.', sentSep: '. ',
+    'p.debt.rate_only': 'One of your debts charges {rate} interest. Repay your most expensive debt first before saving more.',
+    'unit.months': 'months', 'unit.payments': 'payments',
+    errField: 'Please check “{f}” (step {n}).', errStep: 'Please check step {n}: {s}.',
     points: '-{n} points', after: 'Score after: {n}', effort: 'Effort: {e}', 'effort.1': 'low', 'effort.2': 'medium', 'effort.3': 'high',
     'wi.net': 'Take-home pay', 'wi.saving': 'Saved each month', 'wi.debt': 'Payment: {k}',
     'ai': 'Written by AI from your numbers and official sources.', 'tpl': 'Generated from your numbers and official sources.',
@@ -111,7 +116,7 @@ const STRINGS = {
     noActionsLow: 'Tiada yang mendesak untuk dibaiki sekarang. Teruskan tabiat baik anda.',
     noActionsHigh: 'Tiada satu perubahan cepat yang boleh menurunkan skor anda sekarang. Mulakan dengan masalah yang disenaraikan di atas.',
     'a.catch_up_missed_payments': 'Langsaikan bayaran anda yang tertunggak', 'a.catch_up_missed_payments_n': 'Langsaikan {count} bayaran anda yang tertunggak',
-    'a.start_accident_cover': 'Dapatkan perlindungan kemalangan asas',
+    'a.start_accident_cover': 'Dapatkan perlindungan kemalangan asas (menambah premium bulanan)',
     'p.protection.medical_only': 'Anda ada perlindungan perubatan tetapi tiada perlindungan kemalangan, jadi satu kemalangan masih boleh menghabiskan simpanan anda.',
     'p.protection.accident_only': 'Anda ada perlindungan kemalangan tetapi tiada perlindungan perubatan, jadi satu bil hospital masih boleh menghabiskan simpanan anda.',
     whatifNote: 'Mengubah pendapatan juga mengubah jumlah simpanan anda dalam kadar yang sama, jadi kadar simpanan kekal sama.',
@@ -133,8 +138,13 @@ const STRINGS = {
     'a.trim_transport': 'Kurangkan kos pengangkutan', 'a.trim_phone_internet': 'Tukar ke pelan telefon atau internet yang lebih murah',
     'a.trim_subscriptions': 'Batalkan langganan yang jarang digunakan', 'a.trim_family_support': 'Berbincang untuk jumlah bulanan yang lebih kecil kepada keluarga',
     'a.trim_other': 'Kurangkan perbelanjaan lain', 'a.raise_saving': 'Simpan lebih setiap bulan',
-    'a.boost_income': 'Tambah pendapatan (kerja sampingan, naik gaji, kerja lebih baik)', 'a.start_medical_cover': 'Dapatkan perlindungan perubatan asas',
-    'a.join_epf': 'Mula mencarum KWSP', 'a.file_tax': 'Failkan cukai pendapatan anda', 'a.claim_reliefs': 'Tuntut pelepasan cukai yang anda layak',
+    'a.boost_income': 'Tambah pendapatan (kerja sampingan, naik gaji, kerja lebih baik)', 'a.start_medical_cover': 'Dapatkan perlindungan perubatan asas (menambah premium bulanan)',
+    'a.join_epf': 'Mula mencarum KWSP (menambah caruman bulanan)',
+    'a.file_tax': 'Jika pendapatan tahunan anda melebihi paras minimum untuk memfailkan cukai, failkan borang cukai pendapatan anda', 'a.claim_reliefs': 'Tuntut pelepasan cukai yang anda layak',
+    shortfallPill: 'Kekurangan -{n}', shortfallLine: 'Ini mengurangkan kekurangan bulanan anda sebanyak {n}.', sentSep: '. ',
+    'p.debt.rate_only': 'Salah satu hutang anda dikenakan faedah {rate}. Langsaikan hutang yang paling mahal dahulu sebelum menyimpan lebih banyak.',
+    'unit.months': 'bulan', 'unit.payments': 'bayaran',
+    errField: 'Sila semak “{f}” (langkah {n}).', errStep: 'Sila semak langkah {n}: {s}.',
     points: '-{n} mata', after: 'Skor selepas: {n}', effort: 'Usaha: {e}', 'effort.1': 'rendah', 'effort.2': 'sederhana', 'effort.3': 'tinggi',
     'wi.net': 'Gaji bersih', 'wi.saving': 'Simpanan setiap bulan', 'wi.debt': 'Bayaran: {k}',
     'ai': 'Ditulis oleh AI berdasarkan nombor anda dan sumber rasmi.', 'tpl': 'Dijana daripada nombor anda dan sumber rasmi.',
@@ -184,7 +194,7 @@ const STRINGS = {
     noActionsLow: '目前没有需要紧急处理的事项。继续保持你的好习惯。',
     noActionsHigh: '目前没有哪一项快速改动能降低你的分数。请先从上面列出的问题着手。',
     'a.catch_up_missed_payments': '补缴你逾期未还的款项', 'a.catch_up_missed_payments_n': '补缴你 {count} 笔逾期未还的款项',
-    'a.start_accident_cover': '购买基本意外保障',
+    'a.start_accident_cover': '购买基本意外保障（会增加每月保费）',
     'p.protection.medical_only': '你有医疗保障，但没有意外保障，一次意外仍可能耗尽积蓄。',
     'p.protection.accident_only': '你有意外保障，但没有医疗保障，一笔医药费仍可能耗尽积蓄。',
     whatifNote: '调整收入时，你的储蓄也会按相同比例变化，所以储蓄率保持不变。',
@@ -206,8 +216,13 @@ const STRINGS = {
     'a.trim_transport': '降低交通开销', 'a.trim_phone_internet': '改用更便宜的手机或网络配套',
     'a.trim_subscriptions': '取消很少使用的订阅', 'a.trim_family_support': '与家人商量减少每月给的金额',
     'a.trim_other': '减少其他开销', 'a.raise_saving': '每月多存一点',
-    'a.boost_income': '增加收入（副业、加薪、更好的工作）', 'a.start_medical_cover': '购买基本医疗保障',
-    'a.join_epf': '开始缴纳公积金', 'a.file_tax': '申报你的所得税', 'a.claim_reliefs': '申请你符合资格的税务减免',
+    'a.boost_income': '增加收入（副业、加薪、更好的工作）', 'a.start_medical_cover': '购买基本医疗保障（会增加每月保费）',
+    'a.join_epf': '开始缴纳公积金（会增加每月缴款）',
+    'a.file_tax': '如果你的全年收入超过报税门槛，请申报你的所得税', 'a.claim_reliefs': '申请你符合资格的税务减免',
+    shortfallPill: '缺口 -{n}', shortfallLine: '这样每月的缺口可减少 {n}。', sentSep: '。',
+    'p.debt.rate_only': '有一笔债务的年利率高达 {rate}。请先还清利息最高的那笔债，再考虑多存钱。',
+    'unit.months': '个月', 'unit.payments': '次',
+    errField: '请检查“{f}”（第 {n} 步）。', errStep: '请检查第 {n} 步：{s}。',
     points: '-{n} 分', after: '之后的分数：{n}', effort: '难度：{e}', 'effort.1': '低', 'effort.2': '中', 'effort.3': '高',
     'wi.net': '实得薪水', 'wi.saving': '每月存下的钱', 'wi.debt': '还款：{k}',
     'ai': '由 AI 根据你的数字和官方来源撰写。', 'tpl': '根据你的数字和官方来源生成。',
@@ -230,10 +245,11 @@ const RELIEFS = ['lifestyle', 'medical', 'education', 'parents', 'epf_insurance'
 const GOALS = ['emergency_fund', 'clear_debt', 'buy_home', 'further_study', 'travel', 'support_family'];
 const SUBS = ['cashflow', 'debt', 'emergency', 'savings_rate', 'protection', 'tax_epf'];
 
+const MAX_MONEY = 10000000; // same cap as the server
 const money = (p) => ({ p, type: 'money' });
 const STEPS = [
-  { id: 'about', fields: [{ p: 'about.city', type: 'text' }, { p: 'about.months_since_graduation', type: 'int' },
-    { p: 'about.living', type: 'select', opts: ['family', 'rent', 'own'] }, { p: 'about.dependants', type: 'int' }] },
+  { id: 'about', fields: [{ p: 'about.city', type: 'text' }, { p: 'about.months_since_graduation', type: 'int', max: 600, unit: 'months' },
+    { p: 'about.living', type: 'select', opts: ['family', 'rent', 'own'] }, { p: 'about.dependants', type: 'int', max: 20 }] },
   { id: 'income', fields: [money('income.net_monthly'), money('income.side_monthly')] },
   { id: 'expenses', fields: EXPENSES.map((k) => money('expenses.' + k)) },
   { id: 'debts', custom: 'debts' },
@@ -267,6 +283,9 @@ let wiSeq = 0;
 let askErrKey = null; // translation key of the visible ask error, so a language switch re-translates it
 let askBusy = false;
 let askSeq = 0; // bumped on every new ask and every new result, so a late reply for an old one is dropped
+let submitSeq = 0; // same idea for evaluate and explain: only the latest request may update the screen
+let explainSeq = 0;
+let askAvailable = true; // false when the server has no AI key
 
 const $ = (id) => document.getElementById(id);
 const t = (k, vars) => {
@@ -293,7 +312,11 @@ const bandOf = (n) => (n <= 25 ? 'Low' : n <= 50 ? 'Moderate' : n <= 75 ? 'High'
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? undefined
     : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!r.ok) { const e = new Error('http'); e.status = r.status; throw e; }
+  if (!r.ok) {
+    const e = new Error('http'); e.status = r.status;
+    if (r.status === 422) e.detail = await r.json().then((j) => j.detail, () => null);
+    throw e;
+  }
   return r.json();
 }
 
@@ -318,6 +341,7 @@ document.querySelector('.lang').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-lang]');
   if (!b || b.dataset.lang === lang) return;
   lang = b.dataset.lang;
+  explain = null; clearAnswer(); // old-language text must not sit under the new-language headings
   applyStatic();
   if (base) loadExplain();
 });
@@ -340,6 +364,9 @@ $('personas').addEventListener('click', (e) => {
   renderStep();
   submitProfile();
 });
+// No AI key on the server: the Ask card could only ever say "unavailable", so hide it for good.
+api('/api/health').then((d) => { if (d?.ai_enabled === false) { askAvailable = false; $('ask-card').hidden = true; } })
+  .catch(() => { /* unknown: leave the card visible */ });
 api('/api/personas').then((d) => { personas = Array.isArray(d) ? d : []; renderPersonas(); }).catch(() => { /* demo buttons simply stay hidden */ });
 
 // ---------- form ----------
@@ -363,9 +390,13 @@ function fieldEl(f, path, idPrefix) {
   } else {
     const rate = f.type === 'rate';
     const shown = rate ? Math.round(val * 10000) / 100 : val;
-    input = h('input', { id, type: 'number', inputmode: f.type === 'int' ? 'numeric' : 'decimal', min: 0, max: rate ? 100 : undefined,
+    input = h('input', { id, type: 'number', inputmode: f.type === 'int' ? 'numeric' : 'decimal', min: 0, max: rate ? 100 : f.type === 'money' ? MAX_MONEY : f.max,
       step: f.type === 'int' ? 1 : rate ? 0.1 : 'any', 'data-p': path, 'data-t': f.type, value: shown ? String(shown) : '', placeholder: '0' });
     if (f.type === 'money') input = h('span', { class: 'money' }, h('span', { class: 'rm', 'aria-hidden': 'true', text: t('rm') }), input);
+    if (f.unit) {
+      input.setAttribute('aria-describedby', id + '-unit');
+      input = h('span', { class: 'money unit-after' }, input, h('span', { class: 'rm unit', id: id + '-unit', text: t('unit.' + f.unit) }));
+    }
   }
   return h('div', { class: 'field' }, h('label', { for: id, text: label }), input);
 }
@@ -375,7 +406,7 @@ function renderDebts() {
     const pre = 'debts.' + i + '.';
     const fs = [{ p: pre + 'kind', key: 'debt.kind', type: 'select', opts: DEBT_KINDS },
       { p: pre + 'balance', key: 'debt.balance', type: 'money' }, { p: pre + 'monthly_payment', key: 'debt.monthly_payment', type: 'money' },
-      { p: pre + 'annual_rate', key: 'debt.annual_rate', type: 'rate' }, { p: pre + 'missed_payments', key: 'debt.missed_payments', type: 'int' }];
+      { p: pre + 'annual_rate', key: 'debt.annual_rate', type: 'rate' }, { p: pre + 'missed_payments', key: 'debt.missed_payments', type: 'int', max: 600, unit: 'payments' }];
     return h('fieldset', { class: 'debt' }, h('legend', { text: t('debt.title', { n: i + 1 }) }),
       h('div', { class: 'fields' }, fs.map((f) => fieldEl(f, f.p, 'f-'))),
       h('button', { type: 'button', class: 'btn secondary small', 'data-remove': i, text: t('debt.remove') }));
@@ -410,10 +441,10 @@ form.addEventListener('input', (e) => {
     if (!el.checked && i >= 0) list.splice(i, 1);
   } else if (ty === 'text') set(profile, p, el.value);
   else {
-    let n = Math.max(0, Number(el.value) || 0);
-    if (ty === 'rate') n = Math.min(1, n / 100);
+    let n = Math.min(Number(el.max) || Infinity, Math.max(0, Number(el.value) || 0));
     if (ty === 'int') n = Math.floor(n);
-    set(profile, p, n);
+    if (el.value !== '' && Number.isFinite(Number(el.value)) && Number(el.value) !== n) el.value = String(n); // show the clamped value
+    set(profile, p, ty === 'rate' ? n / 100 : n);
   }
 });
 form.addEventListener('click', (e) => {
@@ -436,17 +467,34 @@ form.addEventListener('submit', (e) => {
   else submitProfile();
 });
 
+// Friendly 422 message: name the field and step from the first error location, e.g. ["body","income","net_monthly"].
+function invalidMessage(detail) {
+  const loc = (Array.isArray(detail) && detail[0]?.loc || []).filter((x) => x !== 'body');
+  const sec = loc[0] === 'tax_epf' ? 'tax' : loc[0];
+  const i = STEPS.findIndex((s) => s.id === sec);
+  if (i < 0) return t('errInvalid');
+  const field = loc[0] === 'debts' ? 'f.debt.' + loc[2] : 'f.' + loc.slice(0, 2).join('.');
+  const label = t(field);
+  return label !== field ? t('errField', { f: label, n: i + 1 }) : t('errStep', { n: i + 1, s: t('step.' + STEPS[i].id) });
+}
+
 async function submitProfile() {
   const btn = $('next');
+  const seq = ++submitSeq;
+  explainSeq++; // anything still in flight belongs to the previous answers
   btn.disabled = true; btn.textContent = t('busy');
+  let result;
   try {
-    base = await api('/api/evaluate', profile);
+    result = await api('/api/evaluate', profile);
   } catch (err) {
-    const msg = err.status === 422 ? t('errInvalid') : t('errServer');
+    if (seq !== submitSeq) return;
+    const msg = err.status === 422 ? invalidMessage(err.detail) : t('errServer');
     $('form-error').textContent = msg; $('form-error').hidden = false;
     btn.disabled = false; btn.textContent = t('calc');
     return;
   }
+  if (seq !== submitSeq) return; // a newer submission superseded this one
+  base = result;
   btn.disabled = false; btn.textContent = t('calc');
   wi = {}; current = base; explain = null;
   resetAsk();
@@ -466,6 +514,7 @@ $('edit').addEventListener('click', () => {
 // ---------- result ----------
 function renderResult() {
   $('dial-card').classList.remove('loading');
+  $('ask-card').hidden = !askAvailable;
   const sc = current.score;
   const [ring, text, glyph] = BANDS[sc.band] || BANDS.Moderate;
   const card = $('dial-card');
@@ -491,25 +540,32 @@ function renderResult() {
       h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `width:${v}%;background:${c}` })));
   }));
 
+  const ex = current === base ? explain : null; // the explain text describes the real answers, not a what-if
   $('problems').replaceChildren(...sc.problems.map((p) => {
-    const ai = explain?.problems?.find((x) => x.code === p.code)?.text;
+    const ai = ex?.problems?.find((x) => x.code === p.code)?.text;
     return h('li', null, h('span', { class: 'tag', text: t('sub.' + p.code) }), ' ', ai || problemText(p));
   }));
 
   const acts = current.actions.map((a) => {
-    const ai = explain?.plan?.find((x) => x.code === a.code)?.text;
+    const ai = ex?.plan?.find((x) => x.code === a.code)?.text;
     const key = 'a.' + a.code + (a.params?.count != null && STRINGS.en['a.' + a.code + '_n'] ? '_n' : '');
+    // the 51 floor can hide every score change: then the action is shown by the RM it takes off the monthly shortfall
+    const cut = a.delta <= 0 && a.shortfall_reduction > 0 ? fmt(a.shortfall_reduction) : null;
+    const text = ai || t(key, a.params) + (cut ? t('sentSep') + t('shortfallLine', { n: cut }) : '');
     return h('li', null,
-      h('div', { class: 'act-head' }, h('span', { class: 'act-text', text: ai || t(key, a.params) }),
-        h('span', { class: 'pts', text: t('points', { n: Math.round(a.delta * 10) / 10 }) })),
+      h('div', { class: 'act-head' }, h('span', { class: 'act-text', text }),
+        h('span', { class: 'pts', text: cut ? t('shortfallPill', { n: cut }) : t('points', { n: Math.round(a.delta * 10) / 10 }) })),
       h('div', { class: 'muted small', text: t('after', { n: Math.round(a.score_after) }) + ' · ' + t('effort', { e: t('effort.' + a.effort) }) }));
   });
   // Empty plan: either nothing to fix, or the score is floored (e.g. missed payments) so no single change helps.
   $('actions').replaceChildren(...(acts.length ? acts : [h('li', { class: 'empty', text: t(sc.total <= 25 ? 'noActionsLow' : 'noActionsHigh') })]));
 
+  // when rounding hides a small change, show one decimal so the sliders do not look dead
+  const fine = current !== base && sc.total !== base.score.total && Math.round(sc.total) === Math.round(base.score.total);
+  const shown = (n) => (fine ? n.toFixed(1) : String(Math.round(n)));
   $('wi-mini').replaceChildren(
-    h('strong', { style: `color:${text}`, text: t('miniWi', { n: Math.round(sc.total), b: t('bandShort.' + sc.band) }) }),
-    h('span', { text: t('miniReal', { n: Math.round(base.score.total) }) }));
+    h('strong', { style: `color:${text}`, text: t('miniWi', { n: shown(sc.total), b: t('bandShort.' + sc.band) }) }),
+    h('span', { text: t('miniReal', { n: shown(base.score.total) }) }));
 }
 
 function problemText(p) {
@@ -518,7 +574,10 @@ function problemText(p) {
   if (p.code === 'protection' && 'has_medical' in m && 'has_accident' in m && (m.has_medical || m.has_accident)) {
     k += m.has_medical ? '.medical_only' : '.accident_only'; // both covered: not a problem; neither: generic text
   }
-  return STRINGS[lang][k] ?? STRINGS.en[k] ?? p.code;
+  // debt listed only for its rate (server rule: max_rate >= 15%, ratio under the 30% safe level, nothing missed)
+  if (p.code === 'debt' && m.income > 0 && m.missed_payments === 0 && m.max_rate >= 0.15 && m.ratio <= 0.3) k += '.rate_only';
+  const s = t(k, { rate: Math.round((m.max_rate || 0) * 100) + '%' });
+  return s === k ? p.code : s;
 }
 
 let wiErrKey = null;
@@ -531,7 +590,7 @@ function setWiError(key) {
 function renderExplain() {
   const box = $('explain');
   box.hidden = !explain;
-  if (!explain) return;
+  if (!explain) { $('explain-summary').textContent = ''; $('explain-source').textContent = ''; $('explain-cites').replaceChildren(); return; }
   $('explain-summary').textContent = explain.summary || '';
   $('explain-source').textContent = explain.source === 'ai' ? t('ai') : t('tpl');
   const urls = [...new Set([...(explain.problems || []), ...(explain.plan || [])].flatMap((x) => x.citations || []))]
@@ -540,12 +599,11 @@ function renderExplain() {
 }
 
 async function loadExplain() {
-  const mine = lang;
-  try {
-    const d = await api('/api/explain', { profile, lang });
-    if (mine !== lang) return;
-    explain = d;
-  } catch { explain = null; }
+  const seq = ++explainSeq;
+  let d = null;
+  try { d = await api('/api/explain', { profile, lang }); } catch { /* no explain card: the short texts show */ }
+  if (seq !== explainSeq) return; // a newer answer set or language was requested meanwhile
+  explain = d;
   if (current) { renderResult(); renderExplain(); }
 }
 
@@ -612,18 +670,26 @@ function setAskError(key) {
   $('ask-error').textContent = key ? t(key) : '';
 }
 
-function resetAsk() {
+function clearAnswer() {
   askSeq++; askBusy = false;  // abandon any in-flight ask
   $('ask-btn').disabled = false; $('ask-btn').textContent = t('askBtn');
   $('ask-answer').removeAttribute('aria-busy');
-  $('ask-q').value = '';
-  $('ask-count').textContent = '0/500';
   $('ask-text').textContent = '';
   $('ask-cites').replaceChildren();
+}
+
+function resetAsk() {
+  clearAnswer();
+  $('ask-q').value = '';
+  $('ask-count').textContent = '0/500';
   setAskError(null);
 }
 
-$('ask-q').addEventListener('input', () => { $('ask-count').textContent = $('ask-q').value.length + '/500'; });
+$('ask-q').addEventListener('input', () => {
+  const q = $('ask-q').value;
+  $('ask-count').textContent = q.length + '/500';
+  if ((askErrKey === 'askEmpty' || askErrKey === 'askLong') && q.trim() && q.trim().length <= 500) setAskError(null);
+});
 
 $('ask-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -648,7 +714,7 @@ $('ask-form').addEventListener('submit', async (e) => {
       h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: u.replace(/^https?:\/\/(www\.)?/, '') }))));
   } catch (err) {
     if (seq !== askSeq) return;
-    if (err.status === 404 || err.status === 405) $('ask-card').hidden = true;  // older server without /api/ask
+    if (err.status === 404 || err.status === 405) { askAvailable = false; $('ask-card').hidden = true; }  // older server without /api/ask
     else setAskError(err.status === 429 ? 'askLimit' : 'askErr');
   } finally {
     if (seq === askSeq) {  // a stale request must not touch the state of a newer one

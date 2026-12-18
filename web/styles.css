@@ -52,6 +52,8 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outl
 .money { display: flex; align-items: stretch; }
 .money .rm { display: flex; align-items: center; padding: 0 12px; background: #f0f0f3; border: 1px solid #b4b4ba; border-right: 0; border-radius: 10px 0 0 10px; color: var(--muted); font-size: .9rem; }
 .money input { border-radius: 0 10px 10px 0; }
+.unit-after input { border-radius: 10px 0 0 10px; }
+.unit-after .rm.unit { border: 1px solid #b4b4ba; border-left: 0; border-radius: 0 10px 10px 0; }
 .group { border: 0; padding: 0; margin: 0; grid-column: 1 / -1; }
 .group legend { font-size: .9rem; font-weight: 600; margin-bottom: 8px; padding: 0; }
 .checks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
@@ -111,6 +113,8 @@ ol.list { counter-reset: n; }
 
 .wi-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 28px; margin-top: 12px; }
 .wi output { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* keyboard focus must not end up hidden under the sticky what-if bar (about 4.5rem tall at 375px) */
+.wi, .wi input { scroll-margin-top: 6rem; }
 input[type=range] { width: 100%; accent-color: var(--blue-btn); height: 28px; }
 
 .disclaimer { text-align: center; font-weight: 600; margin: 8px 0; }
