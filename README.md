@@ -12,13 +12,12 @@ Live demo: _add URL after deploy_
 [![Danger score dial, sub-scores, problems and plan](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
 
 [![What-if card with sliders moved, score drops from 85 to 64](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
-[![Same result in Chinese](docs/screenshots/4-result-zh.png)](docs/screenshots/4-result-zh.png)
 
 [![Ask card showing the fixed message](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
 
-Left to right, top to bottom: the form with demo personas, the result in English, the what-if sliders, the result in Chinese, the Ask card. Click an image for the full file.
+Left to right, top to bottom: the form with demo personas, the result in English, the what-if sliders, the Ask card. Click an image for the full file.
 
-The screenshots come from the real app running locally with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken before the Ask card was hidden when no key is set: today the card only appears when a key is configured, and it shows this fixed message if a call fails.
+The screenshots come from the real app running locally. Screenshots 1 to 3 were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); the call to Claude failed, so it shows the fixed message it gives in that case.
 
 ## The problem and who it is for
 
@@ -30,7 +29,7 @@ Grad Money Check is for **Malaysian fresh graduates in their first 1 to 2 years 
 - a **score for each area**, so they see where it comes from,
 - the **problems, worst first**, in plain language,
 - a **ranked plan**, each action showing how many points it would take off the score,
-- a **what-if** view and an **Ask** box, in English, Bahasa Malaysia or 中文.
+- a **what-if** view and an **Ask** box. The app is **English only**.
 
 ## How it works
 
@@ -83,10 +82,10 @@ The other source notes (LHDN tax reliefs YA 2025, PTPTN repayment) are in [`sour
 
 AI is **optional**. Without a key the app is fully usable. With `ANTHROPIC_API_KEY` set, Claude (default model `claude-sonnet-5-5`, change with `CLAUDE_MODEL`) is used for:
 
-1. **Reasoning over the numeric profile** to write the plain-language summary, the problem explanations and the plan wording, in English, Bahasa Malaysia or Simplified Chinese.
+1. **Reasoning over the numeric profile** to write the plain-language summary, the problem explanations and the plan wording, in English.
 2. **Tool calling.** For the explanation, Claude can call a `search_sources` tool over the official-source excerpts (a small keyword index over `sources/*.md`). For the **Ask** card it has three read-only tools: `get_score` (the engine's result), `what_if` (re-scores the profile with changes) and `search_sources`. In Ask, the sources it actually searched are returned as citations. In the explanation, citations are fixed per problem type in the code (`CITE_QUERIES` in `app/ai.py`), not chosen by the model.
 3. **A number validator.** Every number in the model's text must match, within 0.5, a value the engine produced, a value from the user's own answers, or a value from the rules. In Ask only, numbers from this request's tool results are also allowed. Unknown problem or action codes are rejected too. A failed answer gets **one retry** with the reason; after that the app uses the **template** text.
-4. **Template fallback.** No key, an API error or timeout (12 seconds per call with no automatic retry, 60 seconds overall, at most 8 AI calls at once; a request that finds all 8 slots busy gets the template immediately), or invalid output twice: the app returns the built-in template text in the chosen language (the Ask card shows a fixed "I can't answer that right now" message instead, and is hidden when the server has no key). The result screen shows whether the text came from AI or from the template.
+4. **Template fallback.** No key, an API error or timeout (12 seconds per call with no automatic retry, 60 seconds overall, at most 8 AI calls at once; a request that finds all 8 slots busy gets the template immediately), or invalid output twice: the app returns the built-in template text (English) (the Ask card shows a fixed "I can't answer that right now" message instead, and is hidden when the server has no key). The result screen shows whether the text came from AI or from the template.
 
 **AI never computes the score, the sub-scores, the problems or the point changes.** Those always come from the engine. AI only words them.
 
@@ -96,7 +95,7 @@ AI is **optional**. Without a key the app is fully usable. With `ANTHROPIC_API_K
 
 ```mermaid
 flowchart TD
-    B["Browser: 8-step form, result, what-if, ask. English / BM / 中文"] -->|"POST /api/evaluate, /api/whatif, /api/explain, /api/ask"| API["FastAPI: app/main.py"]
+    B["Browser: 8-step form, result, what-if, ask. English"] -->|"POST /api/evaluate, /api/whatif, /api/explain, /api/ask"| API["FastAPI: app/main.py"]
     API --> S["Score engine: scoring.py + data/rules.json"]
     API --> A["Action engine: actions.py"]
     API --> W["What-if: changes.py apply_changes"]
@@ -125,7 +124,7 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 - Ranked plan with the score change of every action, computed by the engine.
 - What-if sliders (income, each expense, saving, each debt payment) that re-score instantly. Nothing is saved.
 - Ask about your result: follow-up questions answered from your numbers and the official sources, with citations. Needs an API key; without one the card is hidden.
-- English, Bahasa Malaysia and 中文, switchable at any time.
+- English only. There is no Malay or Chinese version.
 - Cited sources from PIDM, LHDN, PTPTN, MIDA and the Ministry of Finance.
 - Rate limiting on the two AI endpoints.
 - Disclaimer on every screen: "Estimate only, not financial or tax advice."
@@ -149,7 +148,7 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 - Sources are **YA2025 tax reliefs** and **2020 EPF rates**; check the official pages for the current year.
 - The **number validator is strict.** A correct AI answer that rounds or restates a number differently is rejected, and the app falls back to the template. That is deliberate: we prefer a plain correct text to a fluent wrong one.
 - The live Claude path has not been exercised with a real key (see "How AI is used").
-- The **English, Malay and Chinese wording should be reviewed by native speakers.** Treat the Malay and Chinese text as unreviewed.
+- The app is **English only**: the interface, the template text and the AI answers are all in English. The `lang` field of `/api/explain` and `/api/ask` is optional and accepts only `"en"` (anything else is a 422).
 - Sources are paraphrased and dated 2026-12-17. Rates, reliefs and rules change; check the linked official page.
 
 ## Run locally
@@ -198,7 +197,7 @@ On a host such as Render, create a Docker web service from this repo, set `ANTHR
 
 ## What was built during the hackathon
 
-Everything in this repository was built from scratch during the hackathon week: the score engine and its tests, the action engine, the what-if logic, the source retrieval, the AI layer and number validator, the Ask feature, the rate limiter, the web UI in three languages, the demo personas, the Dockerfile and these docs. No part of it is prior work.
+Everything in this repository was built from scratch during the hackathon week: the score engine and its tests, the action engine, the what-if logic, the source retrieval, the AI layer and number validator, the Ask feature, the rate limiter, the web UI, the demo personas, the Dockerfile and these docs. No part of it is prior work.
 
 ---
 

@@ -26,7 +26,6 @@ from app.retrieval import search_sources
 from app.rules import Rules, load_rules
 from app.scoring import HIGH_INTEREST_RATE, ScoreResult, monthly_spending, net_income
 
-Lang = Literal["en", "ms", "zh"]
 DEFAULT_MODEL = "claude-sonnet-5-5"
 TIMEOUT_S = 12  # per model call; the SDK does not retry (max_retries=0), so one call never takes longer
 MAX_TOKENS = 1500
@@ -37,7 +36,6 @@ MAX_CONCURRENT = 8  # live AI calls in flight across all requests; beyond that w
 AI_SLOTS = threading.BoundedSemaphore(MAX_CONCURRENT)
 logger = logging.getLogger(__name__)
 MAX_TEXT = 800
-LANG_NAME = {"en": "English", "ms": "Bahasa Malaysia", "zh": "Simplified Chinese"}
 CITE_QUERIES = {  # per problem code; cashflow, savings_rate (the 20% is our own rule of thumb) and protection have no matching source
     "cashflow": [],
     "debt": ["debt service ratio DSR net income"],
@@ -154,8 +152,8 @@ def _join(items: list[str], t: dict) -> str:
     return items[0] if len(items) == 1 else t["join_sep"].join(items[:-1]) + t["join_last"] + items[-1]
 
 
-def _problem_text(lang: str, code: str, m: dict[str, float]) -> str:
-    t, f = TEXT[lang], _fields(m)
+def _problem_text(code: str, m: dict[str, float]) -> str:
+    t, f = TEXT, _fields(m)
     # with no income the engine reports ratio/rate as 0.0; that is "undefined", so use wording without them
     no_income = code in ("cashflow", "debt", "savings_rate") and m.get("income", 1) <= 0
     if code == "cashflow":
@@ -195,27 +193,27 @@ def _citations(code: str) -> list[str]:
     return urls[:2]
 
 
-def _summary(lang: str, result: ScoreResult) -> str:
-    t = TEXT[lang]
+def _summary(result: ScoreResult) -> str:
+    t = TEXT
     return t["summary"].format(total=f"{result.total:g}", label=t["label_" + result.band],
                                advice=t["advice_" + result.band])
 
 
-def _action_text(lang: str, a: Action) -> str:
-    text = TEXT[lang][a.code].format_map(_fields(a.params))
+def _action_text(a: Action) -> str:
+    text = TEXT[a.code].format_map(_fields(a.params))
     if a.delta <= 0 and a.shortfall_reduction:  # the 51 floor hides the score change: say what the action does
-        text += ("" if lang == "zh" else " ") + TEXT[lang]["shortfall_cut"].format_map(
+        text += " " + TEXT["shortfall_cut"].format_map(
             _fields({"amount": a.shortfall_reduction}))
     return text
 
 
-def template_explanation(result: ScoreResult, actions: list[Action], lang: Lang) -> Explanation:
+def template_explanation(result: ScoreResult, actions: list[Action]) -> Explanation:
     return Explanation(
-        summary=_summary(lang, result),
-        problems=[ExplainedProblem(code=p.code, text=_problem_text(lang, p.code, p.metrics),
+        summary=_summary(result),
+        problems=[ExplainedProblem(code=p.code, text=_problem_text(p.code, p.metrics),
                                    citations=_citations(p.code)) for p in result.problems],
-        plan=[ExplainedAction(code=a.code, text=_action_text(lang, a), delta=a.delta) for a in actions],
-        disclaimer=TEXT[lang]["disclaimer"], source="template")
+        plan=[ExplainedAction(code=a.code, text=_action_text(a), delta=a.delta) for a in actions],
+        disclaimer=TEXT["disclaimer"], source="template")
 
 
 # ---------- AI path ----------
@@ -242,12 +240,12 @@ TOOLS = [{
 }]
 
 
-def _system_prompt(lang: str) -> str:
+def _system_prompt() -> str:
     return (
         "You explain a Malaysian fresh graduate's money danger score in plain, friendly language for someone with "
         "no finance background. The score, problems and actions were computed by a fixed engine; you only explain "
         "them. Do not change them, add new advice, recommend products, or give financial or tax advice.\n"
-        f"Write every text value in {LANG_NAME[lang]}.\n"
+        "Write every text value in English.\n"
         "Numbers: use ONLY numbers present in the user's JSON (or the benchmarks listed in it). Write money as RM "
         "with thousands separators (RM3,680) and percentages as whole numbers (52%). Never calculate, round "
         "differently, combine or estimate figures. No years, dates or list numbering.\n"
@@ -295,14 +293,14 @@ def _tool_result(block, state: dict) -> dict:
             "content": json.dumps([c.model_dump() for c in chunks])}
 
 
-def _ask(client, lang: str, messages: list, state: dict) -> str:
+def _ask(client, messages: list, state: dict) -> str:
     """Run the model (with the search tool) until it answers in text; the reply is appended to `messages`."""
     for _ in range(MAX_ROUNDS):
         if time.monotonic() > state["deadline"]:
             raise TimeoutError("explanation deadline")
         resp = client.messages.create(
             model=os.environ.get("CLAUDE_MODEL") or DEFAULT_MODEL, max_tokens=MAX_TOKENS, timeout=TIMEOUT_S,
-            system=_system_prompt(lang), messages=messages, tools=TOOLS)
+            system=_system_prompt(), messages=messages, tools=TOOLS)
         messages.append({"role": "assistant", "content": resp.content})
         if resp.stop_reason != "tool_use":
             return "".join(b.text for b in resp.content if b.type == "text")
@@ -311,7 +309,7 @@ def _ask(client, lang: str, messages: list, state: dict) -> str:
     raise _Invalid("You kept calling tools. Answer now with the JSON object only.")
 
 
-def _parse(text: str, result: ScoreResult, actions: list[Action], allowed: set[float], lang: str) -> Explanation:
+def _parse(text: str, result: ScoreResult, actions: list[Action], allowed: set[float]) -> Explanation:
     start, end = text.find("{"), text.rfind("}")  # tolerates ```json fences and stray prose
     try:
         out = _AIOutput.model_validate_json(text[start:end + 1]) if 0 <= start < end else None
@@ -327,7 +325,7 @@ def _parse(text: str, result: ScoreResult, actions: list[Action], allowed: set[f
                        allowed, 0.5)
     if bad:
         raise _Invalid(f"These numbers are not in the data: {', '.join(bad)}. Use only the given numbers.")
-    tpl = template_explanation(result, actions, lang)  # fills any code the model skipped
+    tpl = template_explanation(result, actions)  # fills any code the model skipped
     said_p = {i.code: i.text for i in reversed(out.problems)}
     said_a = {i.code: i.text for i in reversed(out.plan)}
     return Explanation(
@@ -363,22 +361,22 @@ def _rules() -> Rules:
     return load_rules()
 
 
-def explain(profile: Profile, result: ScoreResult, actions: list[Action], lang: Lang, client=None) -> Explanation:
+def explain(profile: Profile, result: ScoreResult, actions: list[Action], client=None) -> Explanation:
     """AI explanation if possible, else the template. Never raises."""
     try:
         client = client or _default_client()
         if client is None:
-            return template_explanation(result, actions, lang)
+            return template_explanation(result, actions)
         with ai_slot() as free:
             if not free:  # too many live calls already: do not queue, answer from the template now
-                return template_explanation(result, actions, lang)
+                return template_explanation(result, actions)
             rules = _rules()
             allowed = allowed_numbers(profile, result, actions, rules)
             messages: list = [{"role": "user", "content": _engine_json(profile, result, actions, rules)}]
             state = {"searches": 0, "deadline": time.monotonic() + DEADLINE_S}
             for attempt in range(2):  # first try, then one retry with the reason appended
                 try:
-                    return _parse(_ask(client, lang, messages, state), result, actions, allowed, lang)
+                    return _parse(_ask(client, messages, state), result, actions, allowed)
                 except _Invalid as e:
                     if attempt == 0:
                         messages.append({"role": "user", "content": f"Your answer was rejected. {e}"})
@@ -386,4 +384,4 @@ def explain(profile: Profile, result: ScoreResult, actions: list[Action], lang: 
                         logger.warning("ai call failed: %s", type(e).__name__)
     except Exception as e:  # timeout, API error, rate limit, anything: the template is always a valid answer
         logger.warning("ai call failed: %s", type(e).__name__)  # class name only, never the message
-    return template_explanation(result, actions, lang)
+    return template_explanation(result, actions)

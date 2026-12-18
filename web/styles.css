@@ -87,11 +87,6 @@ h2:focus, main:focus { outline: none; }
 
 .top { max-width: 960px; margin: 0 auto; padding: 36px 20px 8px; display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
 .brand p { color: var(--muted); margin: .35rem 0 0; font-size: 1.0625rem; }
-.lang { display: inline-flex; background: var(--fill); border-radius: 999px; padding: 3px; }
-.lang button { border: 0; background: transparent; font: inherit; font-size: .9375rem; padding: 6px 16px; border-radius: 999px; cursor: pointer; color: var(--text); min-height: 40px;
-  transition: background .2s var(--ease), box-shadow .2s var(--ease); }
-.lang button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); font-weight: 600; }
-@media (prefers-color-scheme: dark) { .lang button[aria-pressed="true"] { background: #636366; box-shadow: none; } }
 
 main { max-width: 960px; margin: 0 auto; padding: 8px 20px 40px; }
 .privacy { color: var(--muted); font-size: .9375rem; }

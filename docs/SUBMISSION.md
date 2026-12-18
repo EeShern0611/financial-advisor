@@ -12,7 +12,7 @@ Open Innovation
 
 ## Short description (2 to 3 sentences)
 
-Grad Money Check tells a Malaysian fresh graduate how close their money is to trouble. They fill in a short form and get a 0 to 100 danger score, the problems behind it, and a ranked plan showing how many points each fix would save, in English, Bahasa Malaysia or 中文. The score is plain, tested code; AI only explains the numbers and answers follow-up questions, and any figure it writes must match one from the engine, the user's own answers or the rules (and, in Ask, the tool results), or the app falls back to template text.
+Grad Money Check tells a Malaysian fresh graduate how close their money is to trouble. They fill in a short form and get a 0 to 100 danger score, the problems behind it, and a ranked plan showing how many points each fix would save. The score is plain, tested code; AI only explains the numbers and answers follow-up questions, and any figure it writes must match one from the engine, the user's own answers or the rules (and, in Ask, the tool results), or the app falls back to template text.
 
 ## Written description
 
@@ -28,7 +28,7 @@ The score is deterministic Python (FastAPI). Plain ratios (cash flow, debt payme
 
 AI is optional and never computes numbers. When an Anthropic API key is set, Claude:
 
-- reasons over the numeric profile to write the plain-language summary, the problem explanations and the plan wording in English, Bahasa Malaysia and Chinese;
+- reasons over the numeric profile to write the plain-language summary, the problem explanations and the plan wording in English;
 - uses tools: a search over cited official Malaysian sources (PIDM, LHDN, PTPTN, MIDA, Ministry of Finance), and, for the Ask feature, the score engine and the what-if engine;
 - is checked by a number validator: every figure in its text must match a value the engine, the user's answers, the rules or the tool results produced, and unknown codes are rejected. It gets one retry, then the app falls back to built-in template text.
 
@@ -36,11 +36,11 @@ Honest note: a real Claude API key was not available during development, so the 
 
 ### 3. How it creates real-world impact
 
-A grad who sees "Critical, 85" with the three biggest causes and a first action (for example catching up on a missed payment, which is worth 7.5 points in our demo persona) knows what to do this week rather than feeling vaguely worried. The what-if sliders let them see that cutting a subscription or raising their saving rate moves the score, which makes the plan feel doable. Because the explanations are in Bahasa Malaysia and Chinese as well as English, it reaches more Malaysian graduates. Nothing is stored and there are no accounts, so there is little reason not to try it. It also points people to official sources, such as PIDM for emergency funds and DSR, instead of replacing them. It is an estimate, not financial or tax advice, and says so on every screen.
+A grad who sees "Critical, 85" with the three biggest causes and a first action (for example catching up on a missed payment, which is worth 7.5 points in our demo persona) knows what to do this week rather than feeling vaguely worried. The what-if sliders let them see that cutting a subscription or raising their saving rate moves the score, which makes the plan feel doable. Nothing is stored and there are no accounts, so there is little reason not to try it. It also points people to official sources, such as PIDM for emergency funds and DSR, instead of replacing them. It is an estimate, not financial or tax advice, and says so on every screen.
 
 ### 4. What was built during the hackathon
 
-Everything in the repository was built from scratch during the hackathon week: the score engine and golden tests, the action engine, the what-if logic, source retrieval, the AI layer with its number validator and template fallback, the Ask feature, the rate limiter, the web app in three languages with demo personas, the Dockerfile, and the documentation. No prior work is included.
+Everything in the repository was built from scratch during the hackathon week: the score engine and golden tests, the action engine, the what-if logic, source retrieval, the AI layer with its number validator and template fallback, the Ask feature, the rate limiter, the web app with demo personas, the Dockerfile, and the documentation. No prior work is included.
 
 ## 3-minute demo video: shot list
 
@@ -53,12 +53,11 @@ Use the "Grad in crisis" demo persona for the main run. The 3 minutes total 180 
 | 0:40 to 1:00 | Result screen loads: the dial fills to 85, band "Critical danger", the six sub-score bars | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score." |
 | 1:00 to 1:25 | Scroll to **What is hurting your score**: cash flow, emergency fund, debt (missed payments) | "It says what is wrong in plain words, worst first, with the source for the numbers (PIDM)." |
 | 1:25 to 1:55 | The **plan** list with the "-6 points", "-5 points", "-7.5 points" badges | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
-| 1:55 to 2:15 | **What if...?** card; drag take-home pay up, cut subscriptions and the other spending, raise saving; show the what-if score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
-| 2:15 to 2:30 | Click **中文** (and briefly BM) | "Same result in Chinese and Bahasa Malaysia, for Malaysian grads." |
-| 2:30 to 2:45 | **Ask about your result**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. The Ask card is hidden when no API key is set, so record this part with `ANTHROPIC_API_KEY` set (or cut this beat and extend the what-if beat). |
+| 1:55 to 2:25 | **What if...?** card; drag take-home pay up, cut subscriptions and the other spending, raise saving; show the what-if score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
+| 2:25 to 2:45 | **Ask about your result**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. The Ask card is hidden when no API key is set, so record this part with `ANTHROPIC_API_KEY` set (or cut this beat and extend the what-if beat). |
 | 2:45 to 3:00 | Back to the dial, then the closing card with the repo and live URL | "Built this week. It will not fix your finances, but it tells you where to start. Estimate only, not financial advice." |
 
-Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a dry run first so the what-if drag and the language switch fit the timing.
+Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a dry run first so the what-if drag and the Ask answer fit the timing.
 
 ## Before you submit: checklist for the owner
 
@@ -71,6 +70,5 @@ Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a
 - [ ] Decide on a **LICENSE** and add the file (none is included).
 - [ ] **Record** the 3-minute video from the shot list and upload it to YouTube or Vimeo; check the link works while logged out.
 - [ ] **Verify the README renders** on GitHub: the Mermaid diagram, the screenshot links in `docs/screenshots/`, and the tables.
-- [ ] Get a **native-speaker review** of the Malay and Chinese wording.
 - [ ] **Verify the thresholds:** find an official source for the cash flow ratio and the 20% savings rate, update `data/rules.json`, set `verified` to true, and run `STRICT_RULES=1 pytest -q` (it fails until then). Try again for the BNM, AKPK and KWSP pages that returned 403, and replace the secondary MIDA source for EPF rates if you can.
 - [ ] Re-read this file and the README once more so every claim is still true, then **submit** with the Open Innovation track selected.
