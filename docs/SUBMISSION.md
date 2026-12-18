@@ -55,7 +55,7 @@ Use the "Grad in crisis" demo persona for the main run. The 3 minutes total 180 
 | 1:25 to 1:55 | The **plan** list with the "-6 points", "-5 points", "-7.5 points" badges | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
 | 1:55 to 2:15 | **What if...?** card; drag take-home pay up, cut subscriptions and the other spending, raise saving; show the what-if score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
 | 2:15 to 2:30 | Click **中文** (and briefly BM) | "Same result in Chinese and Bahasa Malaysia, for Malaysian grads." |
-| 2:30 to 2:45 | **Ask about your result**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. If you record with no API key, show the fixed message and say that, or record this part with a key. |
+| 2:30 to 2:45 | **Ask about your result**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. The Ask card is hidden when no API key is set, so record this part with `ANTHROPIC_API_KEY` set (or cut this beat and extend the what-if beat). |
 | 2:45 to 3:00 | Back to the dial, then the closing card with the repo and live URL | "Built this week. It will not fix your finances, but it tells you where to start. Estimate only, not financial advice." |
 
 Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a dry run first so the what-if drag and the language switch fit the timing.
