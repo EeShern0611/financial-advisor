@@ -61,7 +61,7 @@ Form sections (client)  ->  API (FastAPI)
 | Protection | medical/accident cover, dependants | no cover = danger |
 | Tax and EPF | contributing to EPF, reliefs unclaimed | missed reliefs, unfiled tax |
 
-Initial weights (tunable): cash flow 25, debt 25, emergency fund 20, savings rate 10, protection 10, tax/EPF 10. **Override rules:** negative cash flow or missed debt payments force a minimum band of High. All thresholds live in one versioned data file with source URL and "as of" date. Rules of thumb above are not facts until verified against BNM/AKPK/LHDN/KWSP/PTPTN sources.
+Initial weights (tunable): cash flow 25, debt 25, emergency fund 20, savings rate 10, protection 15, tax/EPF 5 (revised 2026-12-18; originally protection 10, tax/EPF 10; reasons in README "Why these weights"). **Override rules:** negative cash flow or missed debt payments force a minimum band of High. All thresholds live in one versioned data file with source URL and "as of" date. Rules of thumb above are not facts until verified against BNM/AKPK/LHDN/KWSP/PTPTN sources.
 
 ### Action engine
 Candidate actions: trim a spending category, redirect money to emergency fund, pay highest-interest debt first, consolidate or negotiate repayment (AKPK), claim specific tax reliefs, start basic medical cover, increase income. Each is applied to a copy of the profile, the score engine is re-run, and the delta is shown. AI never invents the delta.

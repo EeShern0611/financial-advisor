@@ -45,10 +45,26 @@ Each area gets a danger sub-score from 0 (safe) to 100 (danger). The total is th
 | Debt | 25 | Debt payments as a share of income; +10 if the highest interest rate is 15% or more; +30 if any payment was missed (capped at 100) |
 | Emergency fund | 20 | Months of spending covered by liquid savings |
 | Savings rate | 10 | Monthly saving as a share of income |
-| Protection | 10 | Medical and accident cover (both 0, medical only 40, accident only 70, neither 100) |
-| Tax and EPF | 10 | Not contributing to EPF +50, tax not filed +30, no reliefs claimed +20 |
+| Protection | 15 | Medical and accident cover (both 0, medical only 40, accident only 70, neither 100) |
+| Tax and EPF | 5 | Not contributing to EPF +50, tax not filed +30, no reliefs claimed +20 |
 
 Where a rule has a `safe` and a `critical` value, danger is 0 at `safe`, 100 at `critical`, and linear in between.
+
+**Income base:** every ratio uses **take-home (net) pay plus side income**, not gross pay, because that is the money a graduate can actually spend. This matches PIDM's DSR definition (monthly debt commitments over net income after EPF, SOCSO and PCB tax). The debt ratio is debt payments / net income; the cash-flow ratio is (expenses + debt payments) / net income; the savings rate is monthly saving / net income.
+
+### Why these weights
+
+The weights (25 / 25 / 20 / 10 / 15 / 5, sum 100) follow five rules. They were revised on 2026-12-18 (protection 10 to 15, tax and EPF 10 to 5).
+
+1. **A faster route to crisis gets a bigger weight.** FICO, the most widely used weighted credit score, gives payment history 35% and amounts owed 30% (65% together; source: myFICO and Experian). So cash flow and debt get 25 each, 50 of 100. The override stays: a missed payment or negative cash flow lifts the total to at least 51.
+2. **Buffer capacity is the second line of defence.** The US CFPB lists the "capacity to absorb a financial shock" as a core element of financial well-being, so the emergency fund gets 20. The 6-month threshold comes from PIDM (see the thresholds table below). An older 3 to 6 months target in our early design notes came from a news article quoting AKPK; it is **not** from akpk.org.my, and the app does not use it.
+3. **No double counting.** Savings rate and cash flow both come from income minus spending, so the savings rate stays low at 10.
+4. **Rare but severe shocks matter.** The Financial Health Network's FinHealth Score includes insurance adequacy, and has no tax-relief indicator. An uninsured fresh graduate can lose all savings in one hospital stay, so protection gets 15.
+5. **Optimisation is not survival.** EPF is mostly paid automatically by the employer, and unclaimed tax reliefs lose money but do not cause a crisis, so tax and EPF get 5.
+
+Weights are our reasoned starting point based on FICO, CFPB and FinHealth priorities, not an official standard; adjustable in data/rules.json.
+
+We did not find a specific CFPB or FinHealth figure to quote, so no numbers are attributed to them. The `weights` must sum to 100: `load_rules()` rejects a file that does not. The reasons are also kept next to the numbers in `data/rules.json` (`weights_notes`).
 
 **Bands:** Low 0 to 25, Moderate 26 to 50, High 51 to 75, Critical 76 to 100.
 

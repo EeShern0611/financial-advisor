@@ -24,7 +24,7 @@ Our target users are **Malaysian fresh graduates in their first 1 to 2 years of 
 
 ### 2. Technical approach and how AI is used
 
-The score is deterministic Python (FastAPI). Plain ratios (cash flow, debt payments to income, emergency fund in months, savings rate, cover, EPF and tax) become six sub-scores, weighted 25/25/20/10/10/10 into one 0 to 100 score. Bands are Low, Moderate, High and Critical, and negative cash flow or a missed payment forces at least High. Every threshold lives in one data file with a source URL, a date and a `verified` flag. Two thresholds are unverified rules of thumb and the README says so. An action engine tries each candidate fix on a copy of the profile, re-runs the score engine and ranks fixes by points saved per unit of effort. The same code powers the what-if sliders.
+The score is deterministic Python (FastAPI). Plain ratios (cash flow, debt payments to income, emergency fund in months, savings rate, cover, EPF and tax) become six sub-scores, weighted 25/25/20/10/15/5 into one 0 to 100 score. Bands are Low, Moderate, High and Critical, and negative cash flow or a missed payment forces at least High. Every threshold lives in one data file with a source URL, a date and a `verified` flag. Two thresholds are unverified rules of thumb and the README says so. An action engine tries each candidate fix on a copy of the profile, re-runs the score engine and ranks fixes by points saved per unit of effort. The same code powers the what-if sliders.
 
 AI is optional and never computes numbers. When an Anthropic API key is set, Claude:
 
@@ -36,7 +36,7 @@ Honest note: a real Claude API key was not available during development, so the 
 
 ### 3. How it creates real-world impact
 
-A grad who sees "Critical, 85" with the three biggest causes and a first action (for example catching up on a missed payment, which is worth 7.5 points in our demo persona) knows what to do this week rather than feeling vaguely worried. The what-if sliders let them see that cutting a subscription or raising their saving rate moves the score, which makes the plan feel doable. Nothing is stored and there are no accounts, so there is little reason not to try it. It also points people to official sources, such as PIDM for emergency funds and DSR, instead of replacing them. It is an estimate, not financial or tax advice, and says so on every screen.
+A grad who sees "Critical, 85" with the three biggest causes and a first action (for example starting basic medical cover, worth 9 points in our demo persona, or catching up on a missed payment, worth 7.5) knows what to do this week rather than feeling vaguely worried. The what-if sliders let them see that cutting a subscription or raising their saving rate moves the score, which makes the plan feel doable. Nothing is stored and there are no accounts, so there is little reason not to try it. It also points people to official sources, such as PIDM for emergency funds and DSR, instead of replacing them. It is an estimate, not financial or tax advice, and says so on every screen.
 
 ### 4. What was built during the hackathon
 
@@ -52,7 +52,7 @@ Use the "Grad in crisis" demo persona for the main run. The 3 minutes total 180 
 | 0:20 to 0:40 | The form, step 1 of 8; click the **Grad in crisis** persona chip | "Eight short sections, or try a demo persona. No accounts, nothing stored." Show the privacy line. |
 | 0:40 to 1:00 | Result screen loads: the dial fills to 85, band "Critical danger", the six sub-score bars | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score." |
 | 1:00 to 1:25 | Scroll to **What is hurting your score**: cash flow, emergency fund, debt (missed payments) | "It says what is wrong in plain words, worst first, with the source for the numbers (PIDM)." |
-| 1:25 to 1:55 | The **plan** list with the "-6 points", "-5 points", "-7.5 points" badges | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
+| 1:25 to 1:55 | The **plan** list with the "-9 points", "-7.5 points", "-4.5 points" badges | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
 | 1:55 to 2:25 | **What if...?** card; drag take-home pay up, cut subscriptions and the other spending, raise saving; show the what-if score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
 | 2:25 to 2:45 | **Ask about your result**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. The Ask card is hidden when no API key is set, so record this part with `ANTHROPIC_API_KEY` set (or cut this beat and extend the what-if beat). |
 | 2:45 to 3:00 | Back to the dial, then the closing card with the repo and live URL | "Built this week. It will not fix your finances, but it tells you where to start. Estimate only, not financial advice." |

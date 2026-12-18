@@ -12,7 +12,7 @@
 
 ## Global Constraints
 - Score is 0–100, **higher = more danger**. Bands: Low 0–25, Moderate 26–50, High 51–75, Critical 76–100.
-- Weights: cash flow 25, debt 25, emergency fund 20, savings rate 10, protection 10, tax/EPF 10 (sum 100).
+- Weights: cash flow 25, debt 25, emergency fund 20, savings rate 10, protection 15, tax/EPF 5 (sum 100; revised 2026-12-18, originally protection 10, tax/EPF 10).
 - Overrides: negative cash flow (spending > income) or any missed debt payment => total at least 51 (High).
 - Same input must always give the same score (no randomness, no AI in the score).
 - AI never produces a number the engine did not produce. Output languages: `en`, `ms`, `zh`.
