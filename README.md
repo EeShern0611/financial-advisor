@@ -9,15 +9,19 @@ Built for the ForgeHacks hackathon, Open Innovation track.
 Live demo: _add URL after deploy_
 
 [![8-step form with demo personas](docs/screenshots/1-form.png)](docs/screenshots/1-form.png)
-[![Danger score dial, sub-scores, problems and plan](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
+[![Danger score ring, sub-scores, problems and plan](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
 
-[![What-if card with sliders moved, score drops from 85 to 64](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
+[![What-if card: income, rent and transport changed, score drops from 59 to 40](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
 
 [![Ask card showing the fixed message](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
 
-Left to right, top to bottom: the form with demo personas, the result in English, the what-if sliders, the Ask card. Click an image for the full file.
+[![Result in dark mode](docs/screenshots/6-result-dark.png)](docs/screenshots/6-result-dark.png)
 
-The screenshots come from the real app running locally. Screenshots 1 to 3 were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); the call to Claude failed, so it shows the fixed message it gives in that case.
+[![Result on a 375 px phone screen](docs/screenshots/7-result-mobile.png)](docs/screenshots/7-result-mobile.png)
+
+In order: the form with demo personas, the result (the "Stretched grad" example, score 59, High), the what-if sliders (income RM 3,800, rent RM 700, transport RM 300 take the same example from 59 to 40), the Ask card, the result in dark mode, and the result on a 375 px phone. Click an image for the full file.
+
+The screenshots come from the real app running locally. Screenshots 1, 2, 3, 6 and 7 were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); the call to Claude failed, so it shows the fixed message it gives in that case.
 
 ## The problem and who it is for
 
@@ -34,6 +38,12 @@ Grad Money Check is for **Malaysian fresh graduates in their first 1 to 2 years 
 ## How it works
 
 The score is plain, deterministic code. The same answers always give the same score. There is no AI in the scoring.
+
+### Income calculator and guided expenses
+
+- **Income:** the user can enter their gross monthly salary. `POST /api/payroll` (`app/payroll.py`, rates in `data/payroll.json`) works out EPF, SOCSO, EIS and the monthly tax deduction (PCB) and returns take-home pay, which feeds the score. They can also type their take-home pay directly. Each rate carries its official source and a `verified` flag. It assumes a Malaysian resident under 60, single, no TP1 claims, a flat salary and no bonus, so a real payslip can differ a little. The tax year follows today's date (2026, then 2027 from 1 January 2027).
+- **Monthly expenses:** food, transport, phone and internet, and subscriptions can be worked out from simple questions (for example Grab rides per week and the usual fare). Everything is the user's own numbers; the app only converts weeks to months. Every area can also be typed as a total.
+- **Not verified from an official page:** the exact KWSP wage-band steps up to RM5,000 (the exact 11% is used, off by up to about RM2), and the EIS rounding (assumed to follow the SOCSO table).
 
 ### Scoring model
 
@@ -135,11 +145,12 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 ## Features
 
 - 8-section guided form with validation, a progress bar and three demo personas (stable, stretched, in crisis) for quick fill.
-- Danger score 0 to 100 with band, a dial, and a bar for each area.
+- Danger score 0 to 100 with band, a ring gauge, and a bar for each area.
 - Problems ranked worst first; each comes with a concrete action in the plan.
 - Ranked plan with the score change of every action, computed by the engine.
 - What-if sliders (income, each expense, saving, each debt payment) that re-score instantly. Nothing is saved.
 - Ask about your result: follow-up questions answered from your numbers and the official sources, with citations. Needs an API key; without one the card is hidden.
+- Apple-style design: follows your light or dark setting, keyboard and screen-reader friendly, high-contrast, reduced-motion and print-ready, works from 320 px wide up.
 - English only. There is no Malay or Chinese version.
 - Cited sources from PIDM, LHDN, PTPTN, MIDA and the Ministry of Finance.
 - Rate limiting on the two AI endpoints.

@@ -1,0 +1,103 @@
+/* Result view. Reuses the tokens from styles.css: no new colours.
+   Signature: the ring gauge. Everything else is a quiet grouped list (HIG: lists-and-tables, gauges). */
+
+/* ---- heading ---- */
+#result-view .result-head { margin: 8px 0 20px; align-items: flex-end; }
+#result-view .result-head h2 { font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem); letter-spacing: -.025em; line-height: 1.1; }
+
+/* ---- the ring gauge ---- */
+#dial-card { --band: var(--muted); --band-text: var(--text); display: grid; justify-items: center; text-align: center; gap: 4px 56px; padding: 32px 24px 28px; margin-bottom: 28px; transition: opacity .2s; }
+#dial-card.loading .dial { opacity: .55; }
+#dial-card .dial { position: relative; width: min(300px, 78vw); margin: 0; container-type: inline-size; transition: opacity .2s; }
+#dial-card .dial svg { width: 100%; display: block; overflow: visible; transform: rotate(-90deg); }
+#dial-card .dial circle { fill: none; stroke-width: 16; }
+#dial-card .dial .track { stroke: var(--track); }
+#dial-card .dial .arc { stroke: var(--band); stroke-linecap: round; transition: none; }
+.dial-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.of { color: var(--muted); }
+.band { display: inline-flex; align-items: center; margin: 4px 0 6px; padding: 6px 18px; border-radius: 999px; font-weight: 700;
+  color: var(--band-text); background: color-mix(in srgb, var(--band) 16%, var(--card)); }
+#dial-card .ticks { stroke: var(--card); stroke-width: 2.5; fill: none; }  /* band edges at 25, 50, 75 */
+#dial-card .score { font-size: 4.5rem; font-size: 31cqw; font-weight: 700; letter-spacing: -.04em; line-height: .95; font-variant-numeric: tabular-nums; }
+#dial-card .of { margin-top: .35rem; font-size: .9375rem; }
+.dial-copy { margin-top: 16px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.dial-copy p { margin: 0; }
+#dial-card .band { gap: 8px; padding: 7px 16px 7px 12px; font-size: 1rem; }
+.band .icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dial-copy .band-mean { margin: 14px 0 12px; max-width: 24ch; font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.018em; text-wrap: balance; }
+#delta { margin-bottom: 2px; }
+@media (min-width: 760px) {
+  #dial-card { grid-template-columns: auto minmax(0, 24rem); justify-content: center; justify-items: start; text-align: left; align-items: center; padding: 36px 48px; }
+  .dial-copy { align-items: flex-start; margin-top: 0; }
+}
+/* the one motion: the ring fills once when the result appears; the final value is already in the markup */
+@media (prefers-reduced-motion: no-preference) {
+  #dial-card .dial .arc { transition: stroke-dashoffset .6s var(--ease), stroke .3s; animation: ring-fill 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes ring-fill { from { stroke-dashoffset: 527.79px; } }
+
+/* ---- grouped sections: header above an inset rounded list ---- */
+#result-view .card.section { background: none; box-shadow: none; padding: 0; border-radius: 0; margin-bottom: 28px; }
+#result-view .section > h3 { margin: 0 0 10px 4px; }
+#result-view .group { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+#result-view .group > li { padding: 14px 20px; border-top: 0; }
+#result-view .group > li:first-child { padding-top: 14px; }
+#result-view .group > li + li { background: linear-gradient(var(--sep), var(--sep)) 20px 0 / calc(100% - 20px) 1px no-repeat; } /* inset hairline */
+.section-foot { margin: 10px 20px 0; max-width: 60ch; }
+#result-view .group > li.empty { padding: 18px 20px; color: var(--muted); }
+
+/* sub-scores: label, value + band word, slim bar */
+#result-view .subs > .sub { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: baseline; }
+.sub-label { font-weight: 500; }
+.sub-val { display: flex; gap: 8px; align-items: baseline; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.sub-val strong { font-size: 1.1875rem; font-weight: 700; }
+.sub-band { min-width: 5.4em; text-align: right; font-size: .875rem; font-weight: 600; }
+.sub .meter { grid-column: 1 / -1; }
+@media (min-width: 720px) {
+  #result-view .subs > .sub { grid-template-columns: 11rem minmax(0, 1fr) 8.5rem; align-items: center; column-gap: 20px; }
+  .sub .meter { grid-column: 2; grid-row: 1; }
+  .sub-val { grid-column: 3; grid-row: 1; }
+}
+
+/* problems and plan */
+#result-view .grid.duo { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 0; align-items: start; }
+@media (min-width: 900px) { #result-view .grid.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } }
+#problems > li { display: flex; flex-direction: column; gap: 2px; }
+.row-title { font-size: .875rem; font-weight: 600; color: var(--muted); }
+.row-text { font-size: 1.0625rem; }
+#actions { counter-reset: step; }
+#actions > li:not(.empty) { position: relative; padding-left: 64px; counter-increment: step; }
+#actions > li:not(.empty)::before { content: counter(step); position: absolute; left: 20px; top: 14px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--fill); color: var(--text); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#result-view .act-head { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; }
+.act-text { flex: 1 1 13rem; min-width: 0; font-weight: 600; }
+#result-view .pts { flex: none; padding: 3px 12px; font-size: .875rem; }
+.act-meta { margin-top: 4px; }
+
+/* ---- explain: calm reading card ---- */
+#explain { margin-bottom: 28px; }
+#explain h3 { margin-bottom: 10px; }
+#explain p { max-width: 65ch; }
+#explain-summary { font-size: 1.1875rem; line-height: 1.55; margin-bottom: 12px; }
+#explain-cites { list-style: none; margin: 4px 0 0; padding: 0; font-size: .9375rem; }
+#explain-cites a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0; line-height: 1.35; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  #dial-card { padding: 28px 20px 24px; }
+}
+
+/* increased contrast: draw the edges the soft fills normally imply */
+@media (prefers-contrast: more) {
+  #result-view .group { box-shadow: 0 0 0 1px var(--control-line); }
+  .meter { box-shadow: 0 0 0 1px var(--control-line); }
+  #dial-card .dial .track { stroke: var(--line); }
+}
+
+/* forced colours: fills vanish, so draw the edges and keep the bars visible (values are also text) */
+@media (forced-colors: active) {
+  #result-view .group { border: 1px solid CanvasText; }
+  .meter { border: 1px solid CanvasText; }
+  .meter i { forced-color-adjust: none; background: Highlight !important; }
+  .band, .pts { border: 1px solid CanvasText; }
+  #dial-card .dial .track { stroke: GrayText; }
+}
