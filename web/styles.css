@@ -21,9 +21,6 @@ h2:focus, main:focus { outline: none; }
 
 .top { max-width: 960px; margin: 0 auto; padding: 28px 20px 8px; display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
 .brand p { color: var(--muted); margin: .25rem 0 0; }
-.lang { display: inline-flex; background: #e8e8ed; border-radius: 999px; padding: 3px; }
-.lang button { border: 0; background: transparent; font: inherit; font-size: .9rem; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--text); min-height: 36px; }
-.lang button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); font-weight: 600; }
 
 main { max-width: 960px; margin: 0 auto; padding: 8px 20px 32px; }
 .privacy { color: var(--muted); font-size: .9rem; }
