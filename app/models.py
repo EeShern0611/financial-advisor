@@ -33,7 +33,7 @@ class Debt(BaseModel):
     balance: float = Money
     monthly_payment: float = Money
     annual_rate: float = Field(ge=0, le=1)
-    missed_payments: int = Field(ge=0)
+    missed_payments: int = Field(ge=0, le=600)
 
 
 class Savings(BaseModel):
