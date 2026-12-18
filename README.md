@@ -14,11 +14,11 @@ Live demo: _add URL after deploy_
 [![What-if card with sliders moved, score drops from 85 to 64](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
 [![Same result in Chinese](docs/screenshots/4-result-zh.png)](docs/screenshots/4-result-zh.png)
 
-[![Ask card showing the fixed message when no AI key is set](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
+[![Ask card showing the fixed message](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
 
 Left to right, top to bottom: the form with demo personas, the result in English, the what-if sliders, the result in Chinese, the Ask card. Click an image for the full file.
 
-The screenshots come from the real app running locally with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template, and the "Ask" card shows its fixed fallback message.
+The screenshots come from the real app running locally with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken before the Ask card was hidden when no key is set: today the card only appears when a key is configured, and it shows this fixed message if a call fails.
 
 ## The problem and who it is for
 
@@ -55,7 +55,9 @@ Where a rule has a `safe` and a `critical` value, danger is 0 at `safe`, 100 at 
 
 **Overrides:** if spending is above income (negative cash flow) or any debt payment was missed, the total is raised to at least **51** (High), however good the other areas look.
 
-**Ranked plan:** the action engine tries each candidate change on a copy of the profile (trim a spending category by 20%, save RM100 more a month, earn RM300 more, start medical or accident cover, join EPF, file tax, catch up missed payments, claim reliefs), re-runs the score engine, and keeps the ones that lower the score. They are ranked by points saved per unit of effort, and the top 5 are shown. The "points" are computed by the engine, never written by AI.
+**Ranked plan:** the action engine tries each candidate change on a copy of the profile (trim a spending category by 20%, save RM100 more a month, earn RM300 more, start medical or accident cover, join EPF, file tax, catch up missed payments, claim reliefs), re-runs the score engine, and keeps the ones that lower the score. They are ranked by points saved per unit of effort, and the top 5 are shown. The "points" are computed by the engine, never written by AI. Medical cover, accident cover and joining EPF count as medium effort because they add a monthly cost (premiums and contributions are not modelled). Employment and tax actions are skipped when there is no income.
+
+**When spending is above income** the total is stuck at 51 whatever you change, so every action would show 0 points. In that case the plan keeps the actions that cut the monthly shortfall (spending minus income) and ranks them by RM per month saved per unit of effort. Each row says how many RM a month it takes off the shortfall; the engine's own score change (0) is not hidden or overstated.
 
 ### Thresholds and where they come from
 
@@ -84,7 +86,7 @@ AI is **optional**. Without a key the app is fully usable. With `ANTHROPIC_API_K
 1. **Reasoning over the numeric profile** to write the plain-language summary, the problem explanations and the plan wording, in English, Bahasa Malaysia or Simplified Chinese.
 2. **Tool calling.** For the explanation, Claude can call a `search_sources` tool over the official-source excerpts (a small keyword index over `sources/*.md`). For the **Ask** card it has three read-only tools: `get_score` (the engine's result), `what_if` (re-scores the profile with changes) and `search_sources`. In Ask, the sources it actually searched are returned as citations. In the explanation, citations are fixed per problem type in the code (`CITE_QUERIES` in `app/ai.py`), not chosen by the model.
 3. **A number validator.** Every number in the model's text must match, within 0.5, a value the engine produced, a value from the user's own answers, or a value from the rules. In Ask only, numbers from this request's tool results are also allowed. Unknown problem or action codes are rejected too. A failed answer gets **one retry** with the reason; after that the app uses the **template** text.
-4. **Template fallback.** No key, an API error or timeout (20 seconds per call, 60 seconds overall), or invalid output twice: the app returns the built-in template text in the chosen language (the Ask card shows a fixed "I can't answer that right now" message instead). The result screen shows whether the text came from AI or from the template.
+4. **Template fallback.** No key, an API error or timeout (12 seconds per call with no automatic retry, 60 seconds overall, at most 8 AI calls at once; a request that finds all 8 slots busy gets the template immediately), or invalid output twice: the app returns the built-in template text in the chosen language (the Ask card shows a fixed "I can't answer that right now" message instead, and is hidden when the server has no key). The result screen shows whether the text came from AI or from the template.
 
 **AI never computes the score, the sub-scores, the problems or the point changes.** Those always come from the engine. AI only words them.
 
@@ -122,7 +124,7 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 - Problems ranked worst first; each comes with a concrete action in the plan.
 - Ranked plan with the score change of every action, computed by the engine.
 - What-if sliders (income, each expense, saving, each debt payment) that re-score instantly. Nothing is saved.
-- Ask about your result: follow-up questions answered from your numbers and the official sources, with citations. Needs an API key; otherwise it shows a fixed message.
+- Ask about your result: follow-up questions answered from your numbers and the official sources, with citations. Needs an API key; without one the card is hidden.
 - English, Bahasa Malaysia and 中文, switchable at any time.
 - Cited sources from PIDM, LHDN, PTPTN, MIDA and the Ministry of Finance.
 - Rate limiting on the two AI endpoints.
@@ -131,7 +133,7 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 ## Privacy
 
 - **Nothing is stored.** No accounts, no database. Answers are processed in memory for the request and discarded.
-- Request bodies and field values are never logged by the app. It adds no request logging.
+- Request bodies and field values are never logged by the app. It adds no request logging. The only thing it logs is a WARNING with the exception **class name** (for example `APITimeoutError`) when an AI call fails, never a message, prompt, body, key or IP.
 - **Disclosure:** when `ANTHROPIC_API_KEY` is set, the **numeric profile facts** (income, expenses, debts, savings, yes/no flags, living situation, number of dependants, months since graduation) and, for the Ask card, **the user's question**, are sent to the Anthropic API to generate the explanation or answer. **Free-text fields** (city, goals, relief names) are never sent. The UI asks users not to type personal details in the question box.
 - With no key set, nothing leaves the server.
 
@@ -140,7 +142,11 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 - It gives **estimates only**, not financial, tax or investment advice, and does not replace a licensed adviser.
 - Two thresholds (cash flow ratio, savings rate) are **unverified rules of thumb**, and several official sites could not be read (see above).
 - **What-if assumption:** when you change income, the monthly saving is scaled by the same proportion so your savings *rate* stays the same, unless you move the saving slider yourself. This is a modelling choice.
-- **Rate limit:** the AI endpoints allow 20 requests per minute per client IP, kept in memory per process. Behind a reverse proxy the app sees the proxy's address, so all users can share one budget. A real deployment should use a shared store and a trusted `X-Forwarded-For`.
+- **Rate limit:** the AI endpoints allow 20 requests per minute per client IP (`429` with `Retry-After: 60`), kept in memory per process. Behind a reverse proxy the app sees the proxy's address, so all users share one budget unless you set `TRUST_PROXY=1`, which keys on the first hop of `X-Forwarded-For` (up to 45 characters; falls back to the socket address if the header is missing). Set it **only** when a proxy you control sets that header itself, otherwise anyone can pick their own key. Several workers each keep their own count; a real deployment should use a shared store.
+- **Goals and dependants are collected but do not change the score or the plan.** The number of dependants is passed to the AI as a fact for wording only; goals, city and relief names never reach the AI.
+- `/docs` and `/openapi.json` (the FastAPI API docs) are public by design.
+- The **request body size limit** is left to the hosting proxy; the app only caps field values and list lengths.
+- Sources are **YA2025 tax reliefs** and **2020 EPF rates**; check the official pages for the current year.
 - The **number validator is strict.** A correct AI answer that rounds or restates a number differently is rejected, and the app falls back to the template. That is deliberate: we prefer a plain correct text to a fluent wrong one.
 - The live Claude path has not been exercised with a real key (see "How AI is used").
 - The **English, Malay and Chinese wording should be reviewed by native speakers.** Treat the Malay and Chinese text as unreviewed.
@@ -157,7 +163,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --no-access-log
 ```
 
-`--no-access-log` keeps client IPs out of the server log. Open <http://127.0.0.1:8000>. Health check: `GET /api/health` returns `{"status":"ok"}`.
+`--no-access-log` keeps client IPs out of the server log. Open <http://127.0.0.1:8000>. Health check: `GET /api/health` returns `{"status":"ok","ai_enabled":false}` (`ai_enabled` is true when an API key is set; the key itself is never returned).
 
 Environment variables (both optional):
 
@@ -165,6 +171,7 @@ Environment variables (both optional):
 |---|---|---|
 | `ANTHROPIC_API_KEY` | unset | Turns on the Claude explanation and Ask answers. Without it the app uses templates. |
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | Model used for both AI features. |
+| `TRUST_PROXY` | unset | Set to `1` behind a reverse proxy that sets `X-Forwarded-For` itself, so the rate limit keys on the real client instead of the proxy address. Leave unset otherwise. |
 
 To check the live AI path once, set the key, open a demo persona, and confirm the result shows the explanation as AI-written, then ask a question.
 
@@ -187,7 +194,7 @@ docker build -t grad-money-check .
 docker run -p 8000:8000 -e ANTHROPIC_API_KEY=... grad-money-check
 ```
 
-On a host such as Render, create a Docker web service from this repo, set `ANTHROPIC_API_KEY` as a **secret** environment variable (optional), and let the host provide `PORT`. The container starts uvicorn with `--no-access-log`, so client IPs are not written to the log.
+On a host such as Render, create a Docker web service from this repo, set `ANTHROPIC_API_KEY` as a **secret** environment variable (optional), and let the host provide `PORT`. Behind the host's proxy, also set `TRUST_PROXY=1` (see Limitations). The container starts uvicorn with `--no-access-log`, so client IPs are not written to the log.
 
 ## What was built during the hackathon
 
