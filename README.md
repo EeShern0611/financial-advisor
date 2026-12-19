@@ -8,20 +8,22 @@ Built for the ForgeHacks hackathon, Open Innovation track.
 
 Live demo: _add URL after deploy_
 
-[![8-step form with demo personas](docs/screenshots/1-form.png)](docs/screenshots/1-form.png)
-[![Danger score ring, sub-scores, problems and plan](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
+[![8-step form on the glass sky, with Mochi and the demo personas](docs/screenshots/1-form.png)](docs/screenshots/1-form.png)
+[![Danger score ring, sub-scores, problems and plan on the glass sky](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
 
 [![What-if card: income, rent and transport changed, score drops from 59 to 40](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
 
-[![Ask card showing the fixed message](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
+[![Ask card with a question typed in (shown when a key is set)](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
 
 [![Result in dark mode](docs/screenshots/6-result-dark.png)](docs/screenshots/6-result-dark.png)
 
 [![Result on a 375 px phone screen](docs/screenshots/7-result-mobile.png)](docs/screenshots/7-result-mobile.png)
 
-In order: the form with demo personas, the result (the "Stretched grad" example, score 59, High), the what-if sliders (income RM 3,800, rent RM 700, transport RM 300 take the same example from 59 to 40), the Ask card, the result in dark mode, and the result on a 375 px phone. Click an image for the full file.
+[![Mochi's poses (idle, happy, worried, coin eyes) and the black cat on the result card](docs/screenshots/8-cats.png)](docs/screenshots/8-cats.png)
 
-The screenshots come from the real app running locally. Screenshots 1, 2, 3, 6 and 7 were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); the call to Claude failed, so it shows the fixed message it gives in that case.
+In order: the form with demo personas, the result (the "Stretched grad" example, score 59 = 58.8, High; the other two examples score 6.0 Low and 84.9 Critical), the what-if sliders (income RM 3,800, rent RM 700, transport RM 300 take the same example from 58.8 to 39.9, shown as 59 and 40), the Ask card, the result in dark mode, the result on a 375 px phone, and the cats. Click an image for the full file.
+
+The screenshots come from the real app running locally, in the full Liquid Glass look (a browser with no reduced-transparency or reduced-motion setting). Screenshots 1, 2, 3, 6, 7 and 8 were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); nothing was sent to Claude and no real key was used.
 
 ## The problem and who it is for
 
@@ -150,11 +152,17 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 - Ranked plan with the score change of every action, computed by the engine.
 - What-if sliders (income, each expense, saving, each debt payment) that re-score instantly. Nothing is saved.
 - Ask about your result: follow-up questions answered from your numbers and the official sources, with citations. Needs an API key; without one the card is hidden.
+- Liquid Glass sky: the page is a sky of frosted-glass clouds and the cards are glass panels; the clouds drift slowly and glide, squash and sweep across when you answer a question, and the sky brightens or dims with your result. It switches to a solid, static sky when your device asks for reduced transparency or reduced motion (see Visual effects below).
+- Original 2D cats: Mochi, an orange and white tabby, reacts to what you type (idle, happy, worried, coin eyes, thinking, celebrating, shocked, sleepy), and a small black cat naps or peeks over the result card. Both are drawn in the repo as flat sticker-style SVG; no copied artwork.
 - Apple-style design: follows your light or dark setting, keyboard and screen-reader friendly, high-contrast, reduced-motion and print-ready, works from 320 px wide up.
 - English only. There is no Malay or Chinese version.
 - Cited sources from PIDM, LHDN, PTPTN, MIDA and the Ministry of Finance.
 - Rate limiting on the two AI endpoints.
 - Disclaimer on every screen: "Estimate only, not financial or tax advice."
+
+### Visual effects
+
+The glass look needs `backdrop-filter` (all current browsers) and is a lot nicer with hardware acceleration. It follows your system settings: **reduced transparency** gives solid panels and a plain solid sky with soft static clouds, **reduced motion** stops the drifting and the step animations and leaves only a slow 2.4 second fade of the clouds when you move between questions, and **increased contrast** and **forced colors** drop the sky and use plain high-contrast panels. On Windows, turning off *Settings > Personalization > Colors > Transparency effects* or *Accessibility > Visual effects > Animation effects* switches the browser to those fallbacks, so the app can look flatter than in the screenshots. The lens-style edge refraction on the clouds is a Chromium-only extra; Safari and Firefox get the same blur without the bending.
 
 ## Privacy
 
