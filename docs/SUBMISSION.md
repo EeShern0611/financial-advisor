@@ -12,7 +12,7 @@ Open Innovation
 
 ## Short description (2 to 3 sentences)
 
-Grad Money Check tells a Malaysian fresh graduate how close their money is to trouble. They fill in a short form and get a 0 to 100 danger score, the problems behind it, and a ranked plan showing how many points each fix would save. The score is plain, tested code; AI only explains the numbers and answers follow-up questions, and any figure it writes must match one from the engine, the user's own answers or the rules (and, in Ask, the tool results), or the app falls back to template text.
+Grad Money Check tells a Malaysian fresh graduate how close their money is to trouble. They answer a few short questions, one cloud at a time, and get a 0 to 100 danger score, the problems behind it, and a ranked plan showing how many points each fix would save. The score is plain, tested code; AI only explains the numbers and answers follow-up questions, and any figure it writes must match one from the engine, the user's own answers or the rules (and, in Ask, the tool results), or the app falls back to template text.
 
 ## Written description
 
@@ -44,23 +44,25 @@ Everything in the repository was built from scratch during the hackathon week: t
 
 ## 3-minute demo video: shot list
 
-Use the "Grad in crisis" demo persona for the main run. The 3 minutes total 180 seconds.
+Use the lobby, a few real questions, then the "Grad in crisis" demo persona for the result. The 3 minutes total 180 seconds.
 
 | Time | What is on screen | What to say (gist) |
 |---|---|---|
-| 0:00 to 0:20 | Title card, then a plain screen or the empty form | "You just graduated. PTPTN, a credit card, rent. Are you actually OK? Most of us don't know." Name the app and who it is for. |
-| 0:20 to 0:40 | The form, step 1 of 8; click the **Grad in crisis** persona chip | "Eight short sections, or try a demo persona. No accounts, nothing stored." Show the privacy line. |
-| 0:40 to 1:00 | Result screen loads: the dial fills to 85, band "Critical danger", the six sub-score bars | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score." |
-| 1:00 to 1:25 | Scroll to **What is hurting your score**: cash flow, emergency fund, debt (missed payments) | "It says what is wrong in plain words, worst first, with the source for the numbers (PIDM)." |
-| 1:25 to 1:55 | The **plan** list with the "-9 points", "-7.5 points", "-4.5 points" badges | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
-| 1:55 to 2:25 | **What if...?** card; drag take-home pay up, cut subscriptions and the other spending, raise saving; show the what-if score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
-| 2:25 to 2:45 | **Ask about your result**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. The Ask card is hidden when no API key is set, so record this part with `ANTHROPIC_API_KEY` set (or cut this beat and extend the what-if beat). |
-| 2:45 to 3:00 | Back to the dial, then the closing card with the repo and live URL | "Built this week. It will not fix your finances, but it tells you where to start. Estimate only, not financial advice." |
+| 0:00 to 0:15 | Title card, then the **lobby**: glass card, the cat peeking over it | "You just graduated. PTPTN, a credit card, rent. Are you actually OK? Most of us don't know." Name the app and who it is for. |
+| 0:15 to 0:30 | Click **How it works** (it pops out), close it, then press **Start** | "Short questions, one at a time. No accounts, nothing stored." Show the privacy line. |
+| 0:30 to 1:05 | A cloud flows out of the circle with the first question; type an answer and press Enter; the **cat pops out** with a line (and emoji if you are lucky); the next cloud flows in. Do three or four questions: city, living situation, then the salary question with its take-home pop-out | "One question per cloud. The cat reacts to what you type. If you only know your salary before deductions, the app works out your take-home." Keep Enter-only, it is fast. |
+| 1:05 to 1:15 | Back to the lobby (reload), **Try an example**, pick **Grad in crisis** | "To save time, here is a demo person." |
+| 1:15 to 1:40 | Result: the ring fills to 85, band "Critical danger", the puddle cat, the top three problems | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score. It says what is wrong in plain words, worst first." |
+| 1:40 to 2:00 | Click **See what's driving it** (six sub-scores, with the PIDM source) then **What to do first** (points badges such as "-9 points") | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
+| 2:00 to 2:30 | **Try what-ifs**; drag take-home pay up, cut spending, raise saving; the capsule shows the score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
+| 2:30 to 2:50 | **Ask a question**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. The Ask pill is hidden when no API key is set, so record this part with `ANTHROPIC_API_KEY` set (or cut this beat and extend the what-if beat). |
+| 2:50 to 3:00 | Back to the score card, then the closing card with the repo and live URL | "Built this week. It will not fix your finances, but it tells you where to start. Estimate only, not financial advice." |
 
-Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a dry run first so the what-if drag and the Ask answer fit the timing.
+Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a dry run first so the cloud animations, the what-if drag and the Ask answer fit the timing. If your PC has Windows *Transparency effects* or *Animation effects* turned off the app shows its solid, static fallback; turn both on (Settings > Personalization > Colors, and Accessibility > Visual effects) before recording to get the glass and the cloud motion.
 
 ## Before you submit: checklist for the owner
 
+- [ ] **Cat pictures: confirm permission or replace them.** The seven 2D cats in `web/cats/` were supplied by the project owner from Pinterest; the original artists are unknown and the licence is not verified (`web/cats/SOURCE.md`). Do not publish the repository or the demo video until you have permission from the artists or have swapped in images you own or that are licensed for this use.
 - [ ] **Deploy** the app (Render or similar, from the `Dockerfile`) and open the live URL. `GET /api/health` must return `{"status":"ok"}`. Run the full demo on it.
 - [ ] **Docker was not built here** (no Docker on the dev machine). Run `docker build` once before relying on it.
 - [ ] Set `ANTHROPIC_API_KEY` as a **secret** on the host, then run **one live check**: open a persona, confirm the explanation says it was AI-written (not the template line), and ask a question. The live Claude path has never run against the real API. If it falls back to the template, the validator may be rejecting the output; that is safe but worth knowing before you record.
@@ -69,6 +71,6 @@ Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a
 - [ ] **Repository:** push to a **public** GitHub repo, or share it privately with `team@forgehacks.dev`. These are your decisions; nothing has been pushed.
 - [ ] Decide on a **LICENSE** and add the file (none is included).
 - [ ] **Record** the 3-minute video from the shot list and upload it to YouTube or Vimeo; check the link works while logged out.
-- [ ] **Verify the README renders** on GitHub: the Mermaid diagram, the screenshot links in `docs/screenshots/`, and the tables.
+- [ ] **Verify the README renders** on GitHub: the Mermaid diagram, the screenshot links in `docs/screenshots/` (9 files, each under 400 KB), and the tables.
 - [ ] **Verify the thresholds:** find an official source for the cash flow ratio and the 20% savings rate, update `data/rules.json`, set `verified` to true, and run `STRICT_RULES=1 pytest -q` (it fails until then). Try again for the BNM, AKPK and KWSP pages that returned 403, and replace the secondary MIDA source for EPF rates if you can.
 - [ ] Re-read this file and the README once more so every claim is still true, then **submit** with the Open Innovation track selected.

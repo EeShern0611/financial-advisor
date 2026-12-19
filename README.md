@@ -8,28 +8,31 @@ Built for the ForgeHacks hackathon, Open Innovation track.
 
 Live demo: _add URL after deploy_
 
-[![8-step form on the glass sky, with Mochi and the demo personas](docs/screenshots/1-form.png)](docs/screenshots/1-form.png)
-[![Danger score ring, sub-scores, problems and plan on the glass sky](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
+[![The lobby: a glass card on a white-grey sky, with the tongue-out cat peeking over it](docs/screenshots/1-lobby.png)](docs/screenshots/1-lobby.png)
+[![Try an example pops the three demo personas out of its pill](docs/screenshots/6-lobby-popout.png)](docs/screenshots/6-lobby-popout.png)
+
+[![One question in one glass cloud; the cat has popped out with a speech bubble and a few emoji](docs/screenshots/4-question-cat.png)](docs/screenshots/4-question-cat.png)
+
+[![Danger score ring and the top three problems on the glass sky](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
+[![See what's driving it opened: plain-words explanation and the six sub-scores](docs/screenshots/8-result-popout.png)](docs/screenshots/8-result-popout.png)
 
 [![What-if card: income, rent and transport changed, score drops from 59 to 40](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
 
 [![Ask card with a question typed in (shown when a key is set)](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
 
-[![Result in dark mode](docs/screenshots/6-result-dark.png)](docs/screenshots/6-result-dark.png)
-
 [![Result on a 375 px phone screen](docs/screenshots/7-result-mobile.png)](docs/screenshots/7-result-mobile.png)
 
-[![Mochi's poses (idle, happy, worried, coin eyes) and the black cat on the result card](docs/screenshots/8-cats.png)](docs/screenshots/8-cats.png)
+[![The same question cloud with reduced transparency and motion: solid, static](docs/screenshots/9-fallback.png)](docs/screenshots/9-fallback.png)
 
-In order: the form with demo personas, the result (the "Stretched grad" example, score 59 = 58.8, High; the other two examples score 6.0 Low and 84.9 Critical), the what-if sliders (income RM 3,800, rent RM 700, transport RM 300 take the same example from 58.8 to 39.9, shown as 59 and 40), the Ask card, the result in dark mode, the result on a 375 px phone, and the cats. Click an image for the full file.
+In order: the lobby, the "Try an example" pop-out, a question cloud with the cat's reaction (the answer here is a RM850 food bill), the result for the "Stretched grad" example (score 59 = 58.8, High; the other two examples score 6.0 Low and 84.9 Critical), the "See what's driving it" pop-out, the what-if sliders (income RM 3,800, rent RM 700, transport RM 300 take the same example from 58.8 to 39.9, shown as 59 and 40), the Ask card, the result on a 375 px phone, and the solid fallback you get when the device asks for reduced transparency and motion. Click an image for the full file.
 
-The screenshots come from the real app running locally, in the full Liquid Glass look (a browser with no reduced-transparency or reduced-motion setting). Screenshots 1, 2, 3, 6, 7 and 8 were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. Screenshot 5 was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); nothing was sent to Claude and no real key was used.
+The screenshots come from the real app running locally, in the full Liquid Glass look (a browser with no reduced-transparency or reduced-motion setting), except the last one. They were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. The Ask screenshot was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); nothing was sent to Claude and no real key was used. The cat pictures were supplied by the owner and their licence is not verified (see Credits).
 
 ## The problem and who it is for
 
 Fresh graduates in Malaysia start work with PTPTN repayments, credit cards or buy-now-pay-later, thin savings, and little idea whether their numbers are normal or dangerous. EPF, tax reliefs and medical cover are easy to ignore in the first one or two years of work.
 
-Grad Money Check is for **Malaysian fresh graduates in their first 1 to 2 years of work**. They answer an 8-section form (about you, income, expenses, debts, savings, tax and EPF, protection, goals) and get:
+Grad Money Check is for **Malaysian fresh graduates in their first 1 to 2 years of work**. They answer about 22 short questions, one at a time (about you, income, expenses, debts, savings, tax and EPF, protection, goals; each extra debt adds a few more), and get:
 
 - one **danger score from 0 to 100** (higher is worse) with a band,
 - a **score for each area**, so they see where it comes from,
@@ -123,7 +126,7 @@ AI is **optional**. Without a key the app is fully usable. With `ANTHROPIC_API_K
 
 ```mermaid
 flowchart TD
-    B["Browser: 8-step form, result, what-if, ask. English"] -->|"POST /api/evaluate, /api/whatif, /api/explain, /api/ask"| API["FastAPI: app/main.py"]
+    B["Browser: lobby, one-question clouds, result, what-if, ask. English"] -->|"POST /api/evaluate, /api/whatif, /api/explain, /api/ask"| API["FastAPI: app/main.py"]
     API --> S["Score engine: scoring.py + data/rules.json"]
     API --> A["Action engine: actions.py"]
     API --> W["What-if: changes.py apply_changes"]
@@ -146,15 +149,15 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 
 ## Features
 
-- 8-section guided form with validation, a progress bar and three demo personas (stable, stretched, in crisis) for quick fill.
-- Danger score 0 to 100 with band, a ring gauge, and a bar for each area.
-- Problems ranked worst first; each comes with a concrete action in the plan.
+- **A calm lobby and one question per cloud.** Press Start and a glass cloud flows slowly out of a circle at the edge of the sky and drifts to the middle. One short question sits inside it, with one big answer control, a round Next arrow and a small Back. About 22 questions, more if you list several debts. The circle is the progress ring. Extra help (the pay calculator, the expense helper) pops out of a pill only when you ask for it, so at most a few things are on screen at a time.
+- **A cat on every cloud.** After each answer a small 2D cat pops out of the cloud's upper right corner, takes a pose that fits the answer (cheering, shouting, shocked, eating a cookie, tongue out, asleep if you wait), says a few words in a speech bubble, and now and then a few emoji float up. The poses and lines are fixed rules, not AI. Enter skips the little show.
+- 22 questions with validation, a danger score from 0 to 100 with band, a ring gauge, and a bar for each area. Three demo personas (stable, stretched, in crisis) are one tap away in the lobby under "Try an example".
+- Problems ranked worst first; each comes with a concrete action in the plan. The result shows the score and the top three problems first; "See what's driving it", "What to do first", "Try what-ifs" and "Ask a question" pop open the rest.
 - Ranked plan with the score change of every action, computed by the engine.
-- What-if sliders (income, each expense, saving, each debt payment) that re-score instantly. Nothing is saved.
+- What-if sliders (income, saving, each expense, each debt payment) that re-score instantly. Nothing is saved.
 - Ask about your result: follow-up questions answered from your numbers and the official sources, with citations. Needs an API key; without one the card is hidden.
-- Liquid Glass sky: the page is a sky of frosted-glass clouds and the cards are glass panels; the clouds drift slowly and glide, squash and sweep across when you answer a question, and the sky brightens or dims with your result. It switches to a solid, static sky when your device asks for reduced transparency or reduced motion (see Visual effects below).
-- Original 2D cats: Mochi, an orange and white tabby, reacts to what you type (idle, happy, worried, coin eyes, thinking, celebrating, shocked, sleepy), and a small black cat naps or peeks over the result card. Both are drawn in the repo as flat sticker-style SVG; no copied artwork.
-- Apple-style design: follows your light or dark setting, keyboard and screen-reader friendly, high-contrast, reduced-motion and print-ready, works from 320 px wide up.
+- Liquid Glass look: a white-grey sky, frosted translucent glass and blue accents, light only. The only motion is the cloud flowing in, drifting off and the cat popping out; nothing runs when you are idle or the tab is hidden. See Visual effects below for what happens when your device asks for less transparency or motion.
+- Keyboard and screen-reader friendly: Enter and Back work everywhere, Esc closes pop-outs, the progress ring and every question are announced, high-contrast, forced-colors and print are handled, and it works from 320 px wide up.
 - English only. There is no Malay or Chinese version.
 - Cited sources from PIDM, LHDN, PTPTN, MIDA and the Ministry of Finance.
 - Rate limiting on the two AI endpoints.
@@ -162,7 +165,12 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 
 ### Visual effects
 
-The glass look needs `backdrop-filter` (all current browsers) and is a lot nicer with hardware acceleration. It follows your system settings: **reduced transparency** gives solid panels and a plain solid sky with soft static clouds, **reduced motion** stops the drifting and the step animations and leaves only a slow 2.4 second fade of the clouds when you move between questions, and **increased contrast** and **forced colors** drop the sky and use plain high-contrast panels. On Windows, turning off *Settings > Personalization > Colors > Transparency effects* or *Accessibility > Visual effects > Animation effects* switches the browser to those fallbacks, so the app can look flatter than in the screenshots. The lens-style edge refraction on the clouds is a Chromium-only extra; Safari and Firefox get the same blur without the bending.
+The glass look needs `backdrop-filter` (all current browsers). It follows your system settings: **reduced transparency** gives a solid, static sky and solid white panels, **reduced motion** replaces every movement with a short fade, and **increased contrast** and **forced colors** drop the sky and use plain high-contrast panels with strong borders. On Windows, turning off *Settings > Personalization > Colors > Transparency effects* or *Accessibility > Visual effects > Animation effects* switches the browser to these solid static fallbacks, so the app can look flatter than in the screenshots (`docs/screenshots/9-fallback.png` shows it). Idle, the page runs no JavaScript and its animations pause while the tab is hidden.
+
+## Credits
+
+- **Cat pictures:** the seven 2D cat images in `web/cats/` were supplied by the project owner, collected from Pinterest. The original artists are unknown and **the licence has not been verified**. Confirm permission or replace them before publishing the repository or the demo video (see `web/cats/SOURCE.md`). The cats are only displayed, never redrawn or altered beyond cropping, a transparent background and one removed speech bubble.
+- Everything else, including the cloud shapes, glass styling and the speech lines, was written for this project.
 
 ## Privacy
 
