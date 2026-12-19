@@ -488,6 +488,7 @@ function renderStep(dir = 1) {
   $('next').textContent = step === STEPS.length - 1 ? t('calc') : t('next');
   $('form-error').hidden = true;
   Mochi.enter($('step'), dir);
+  Sky.step(dir);
   mochiReact();
 }
 
