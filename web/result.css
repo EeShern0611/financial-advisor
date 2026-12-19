@@ -1,103 +1,135 @@
-/* Result view. Reuses the tokens from styles.css: no new colours.
-   Signature: the ring gauge. Everything else is a quiet grouped list (HIG: lists-and-tables, gauges). */
+/* Result screen: the score card, the cat, the pills that pop the detail open, the footer.
+   Liquid glass on the sky. Tokens and .glass/.btn come from tokens.css; the pop-out panels are in panels.css. */
+.r {
+  max-width: 760px; margin: 0 auto;
+  padding: clamp(20px, 5vw, 48px) clamp(14px, 4vw, 24px) calc(72px + env(safe-area-inset-bottom));
+  --band: var(--blue); --band-ink: var(--band);
+}
+.r[data-band="Low"] { --band: var(--band-low); }
+.r[data-band="Moderate"] { --band: var(--band-mod); --band-ink: var(--band-mod-text); }
+.r[data-band="High"] { --band: var(--band-high); }
+.r[data-band="Critical"] { --band: var(--band-crit); }
+.r [hidden] { display: none !important; }
+.r h2, .r h3, .r p, .r ol, .r ul { margin: 0; }
+.r h3 { font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; margin-bottom: 12px; }
+.r-note { font-size: 15px; line-height: 1.45; color: var(--ink-3); margin-top: 10px; }
+.b-Low { color: var(--band-low); } .b-Moderate { color: var(--band-mod-text); }
+.b-High { color: var(--band-high); } .b-Critical { color: var(--band-crit); }
+.r .icon { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.r :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.r .btn:focus-visible, .r-pill:focus-visible { border-radius: var(--r-pill); } /* tokens.css squares a focused pill; keep it round */
 
-/* ---- heading ---- */
-#result-view .result-head { margin: 8px 0 20px; align-items: flex-end; }
-#result-view .result-head h2 { font-size: clamp(2rem, 1.55rem + 2vw, 2.75rem); letter-spacing: -.025em; line-height: 1.1; }
+/* the title row: the cat sits on the top edge of the score card, its line beside it */
+.r-head { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: -20px; padding: 0 6px; }
+.r-head h2 { font-size: clamp(26px, 5vw, 34px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; padding-bottom: 30px; }
+.r-head h2:focus { outline: none; }
+.r-cat { display: flex; align-items: flex-end; gap: 12px; margin-left: auto; }
+.r-cat-img { display: block; width: clamp(72px, 16vw, 104px); height: auto; filter: drop-shadow(0 6px 10px rgba(38, 72, 125, .18)); }
+.r-say {
+  position: relative; max-width: 16em; margin-bottom: 34px; padding: 9px 14px;
+  font-size: 15px; line-height: 1.3; font-weight: 600; color: var(--ink);
+  background: rgba(255, 255, 255, .94); border: 1px solid var(--glass-edge); border-radius: 18px; box-shadow: var(--glass-shadow);
+}
+.r-say:empty { display: none; }
+.r-say::after { /* tail towards the cat */
+  content: ""; position: absolute; right: -7px; bottom: 14px; width: 12px; height: 12px;
+  background: rgba(255, 255, 255, .94); border-top: 1px solid var(--glass-edge); border-right: 1px solid var(--glass-edge); transform: rotate(45deg);
+}
 
-/* ---- the ring gauge ---- */
-#dial-card { --band: var(--muted); --band-text: var(--text); display: grid; justify-items: center; text-align: center; gap: 4px 56px; padding: 32px 24px 28px; margin-bottom: 28px; transition: opacity .2s; }
-#dial-card.loading .dial { opacity: .55; }
-#dial-card .dial { position: relative; width: min(300px, 78vw); margin: 0; container-type: inline-size; transition: opacity .2s; }
-#dial-card .dial svg { width: 100%; display: block; overflow: visible; transform: rotate(-90deg); }
-#dial-card .dial circle { fill: none; stroke-width: 16; }
-#dial-card .dial .track { stroke: var(--track); }
-#dial-card .dial .arc { stroke: var(--band); stroke-linecap: round; transition: none; }
+/* the score card: only the ring, the band and the three biggest problems */
+.r-score { position: relative; display: grid; grid-template-columns: 216px 1fr; gap: 14px 34px; align-items: center; padding: clamp(22px, 4vw, 34px); }
+.dial { position: relative; width: 216px; aspect-ratio: 1; justify-self: center; }
+.dial svg { display: block; width: 100%; height: 100%; }
+.dial circle { fill: none; stroke-width: 14; transform: rotate(-90deg); transform-origin: 100px 100px; }
+.dial .track { stroke: rgba(27, 36, 48, .09); }
+.dial .arc { stroke: var(--band); stroke-linecap: round; }
+.dial .ticks { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; opacity: .55; }
 .dial-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.of { color: var(--muted); }
-.band { display: inline-flex; align-items: center; margin: 4px 0 6px; padding: 6px 18px; border-radius: 999px; font-weight: 700;
-  color: var(--band-text); background: color-mix(in srgb, var(--band) 16%, var(--card)); }
-#dial-card .ticks { stroke: var(--card); stroke-width: 2.5; fill: none; }  /* band edges at 25, 50, 75 */
-#dial-card .score { font-size: 4.5rem; font-size: 31cqw; font-weight: 700; letter-spacing: -.04em; line-height: .95; font-variant-numeric: tabular-nums; }
-#dial-card .of { margin-top: .35rem; font-size: .9375rem; }
-.dial-copy { margin-top: 16px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.dial-copy p { margin: 0; }
-#dial-card .band { gap: 8px; padding: 7px 16px 7px 12px; font-size: 1rem; }
-.band .icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.dial-copy .band-mean { margin: 14px 0 12px; max-width: 24ch; font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -.018em; text-wrap: balance; }
-#delta { margin-bottom: 2px; }
-@media (min-width: 760px) {
-  #dial-card { grid-template-columns: auto minmax(0, 24rem); justify-content: center; justify-items: start; text-align: left; align-items: center; padding: 36px 48px; }
-  .dial-copy { align-items: flex-start; margin-top: 0; }
+.score { font-size: 68px; line-height: 1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.of { margin-top: 4px; font-size: 14px; color: var(--ink-3); }
+.r-score.loading .dial-text { opacity: .55; }
+.dial-copy { min-width: 0; }
+.band {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: var(--r-pill);
+  font-size: 18px; line-height: 1.2; font-weight: 700; color: var(--band-ink);
+  background: rgba(255, 255, 255, .72); border: 1px solid var(--hairline);
 }
-/* the one motion: the ring fills once when the result appears; the final value is already in the markup */
+.band-mean { margin-top: 14px; font-size: 19px; line-height: 1.4; }
+.r-top3 { grid-column: 1 / -1; margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+
+/* ranked lists (top three here, the rest and the plan in panels.css) */
+.r-list { list-style: none; padding: 0; display: grid; gap: 10px; counter-reset: r; }
+.r-list > li { position: relative; counter-increment: r; display: grid; gap: 3px; padding: 14px 16px 14px 56px; border-radius: var(--r-md); background: rgba(27, 36, 48, .04); }
+.r-list > li::before {
+  content: counter(r); position: absolute; left: 14px; top: 14px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--blue-press); background: var(--blue-tint);
+}
+.r-list > li.empty { padding-left: 16px; color: var(--ink-2); }
+.r-list > li.empty::before { display: none; }
+.row-title { font-weight: 650; }
+.row-text { font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+
+/* the pills that pop the detail open */
+.r-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 4px; }
+.r-pill {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--tap); padding: 0 17px; border-radius: var(--r-pill);
+  font: 600 16px/1.2 var(--font); color: var(--blue);
+  background: rgba(255, 255, 255, .8); border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge);
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.r-pill:hover { background: #fff; }
+.r-pill .chev { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--spring); }
+.r-pill[aria-expanded="true"] { color: #fff; background: var(--blue); border-color: var(--blue); }
+.r-pill[aria-expanded="true"]:hover { background: var(--blue-press); }
+.r-pill[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+.r-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 30px 0 6px; }
+.r .btn.ghost { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .72); } /* keep the backdrop-filter layers few */
+.r .btn.ghost:hover { background: #fff; }
+.disclaimer { margin-top: 18px; text-align: center; font-size: 15px; color: var(--ink-2); } /* bare sky behind: ink-2 keeps 4.5:1 at the darkest edge */
+.sources { margin-top: 6px; text-align: center; font-size: 14px; color: var(--ink-2); }
+.sources a { display: inline-block; padding: 10px 6px; color: var(--blue-press); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 560px) {
+  .r-score { grid-template-columns: 1fr; text-align: center; gap: 12px; }
+  .dial { width: min(216px, 62vw); }
+  .score { font-size: 60px; }
+  .r-list { text-align: left; }
+  .r-head { margin-bottom: -16px; }
+  .r-head h2 { flex: 1 1 100%; padding-bottom: 8px; }
+  .r-say { margin-bottom: 24px; }
+}
+
+/* motion: compositor properties only (transform/opacity); the ring is the one SVG transition */
 @media (prefers-reduced-motion: no-preference) {
-  #dial-card .dial .arc { transition: stroke-dashoffset .6s var(--ease), stroke .3s; animation: ring-fill 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+  .r:not([hidden]) { animation: r-rise .6s var(--ease) backwards; }
+  .dial .arc { transition: stroke-dashoffset 1.1s var(--ease); }
+  .r-pill { transition: background .2s, color .2s, box-shadow .2s, transform .3s var(--spring); }
+  .r-pill:active { transform: scale(.96); }
+  .dial-text { transition: opacity .2s; }
 }
-@keyframes ring-fill { from { stroke-dashoffset: 527.79px; } }
-
-/* ---- grouped sections: header above an inset rounded list ---- */
-#result-view .card.section { background: none; box-shadow: none; padding: 0; border-radius: 0; margin-bottom: 28px; }
-#result-view .section > h3 { margin: 0 0 10px 4px; }
-#result-view .group { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-#result-view .group > li { padding: 14px 20px; border-top: 0; }
-#result-view .group > li:first-child { padding-top: 14px; }
-#result-view .group > li + li { background: linear-gradient(var(--sep), var(--sep)) 20px 0 / calc(100% - 20px) 1px no-repeat; } /* inset hairline */
-.section-foot { margin: 10px 20px 0; max-width: 60ch; }
-#result-view .group > li.empty { padding: 18px 20px; color: var(--muted); }
-
-/* sub-scores: label, value + band word, slim bar */
-#result-view .subs > .sub { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: baseline; }
-.sub-label { font-weight: 500; }
-.sub-val { display: flex; gap: 8px; align-items: baseline; justify-content: flex-end; font-variant-numeric: tabular-nums; }
-.sub-val strong { font-size: 1.1875rem; font-weight: 700; }
-.sub-band { min-width: 5.4em; text-align: right; font-size: .875rem; font-weight: 600; }
-.sub .meter { grid-column: 1 / -1; }
-@media (min-width: 720px) {
-  #result-view .subs > .sub { grid-template-columns: 11rem minmax(0, 1fr) 8.5rem; align-items: center; column-gap: 20px; }
-  .sub .meter { grid-column: 2; grid-row: 1; }
-  .sub-val { grid-column: 3; grid-row: 1; }
+@keyframes r-rise { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) {
+  .r:not([hidden]) { animation: r-fade .3s ease backwards !important; }
 }
+@keyframes r-fade { from { opacity: 0; } }
 
-/* problems and plan */
-#result-view .grid.duo { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 0; align-items: start; }
-@media (min-width: 900px) { #result-view .grid.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } }
-#problems > li { display: flex; flex-direction: column; gap: 2px; }
-.row-title { font-size: .875rem; font-weight: 600; color: var(--muted); }
-.row-text { font-size: 1.0625rem; }
-#actions { counter-reset: step; }
-#actions > li:not(.empty) { position: relative; padding-left: 64px; counter-increment: step; }
-#actions > li:not(.empty)::before { content: counter(step); position: absolute; left: 20px; top: 14px; width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--fill); color: var(--text); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-#result-view .act-head { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; }
-.act-text { flex: 1 1 13rem; min-width: 0; font-weight: 600; }
-#result-view .pts { flex: none; padding: 3px 12px; font-size: .875rem; }
-.act-meta { margin-top: 4px; }
-
-/* ---- explain: calm reading card ---- */
-#explain { margin-bottom: 28px; }
-#explain h3 { margin-bottom: 10px; }
-#explain p { max-width: 65ch; }
-#explain-summary { font-size: 1.1875rem; line-height: 1.55; margin-bottom: 12px; }
-#explain-cites { list-style: none; margin: 4px 0 0; padding: 0; font-size: .9375rem; }
-#explain-cites a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 0; line-height: 1.35; overflow-wrap: anywhere; }
-
-@media (max-width: 720px) {
-  #dial-card { padding: 28px 20px 24px; }
-}
-
-/* increased contrast: draw the edges the soft fills normally imply */
 @media (prefers-contrast: more) {
-  #result-view .group { box-shadow: 0 0 0 1px var(--control-line); }
-  .meter { box-shadow: 0 0 0 1px var(--control-line); }
-  #dial-card .dial .track { stroke: var(--line); }
+  .r-pill { border-color: var(--ink); background: #fff; box-shadow: none; }
+  .band, .r-say { border-color: var(--ink); background: #fff; }
+  .r-list > li { border: 1px solid var(--ink-3); }
+}
+@media (forced-colors: active) {
+  .dial .track { stroke: GrayText; } .dial .arc { stroke: Highlight; } .dial .ticks { stroke: CanvasText; opacity: 1; }
+  .band, .r-pill, .r-say, .r-list > li { border: 1px solid CanvasText; }
+  .r-pill[aria-expanded="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}
+@media print {
+  .r-pills, .r-foot { display: none; }
+  .r-head { margin-bottom: 8px; }
 }
 
-/* forced colours: fills vanish, so draw the edges and keep the bars visible (values are also text) */
-@media (forced-colors: active) {
-  #result-view .group { border: 1px solid CanvasText; }
-  .meter { border: 1px solid CanvasText; }
-  .meter i { forced-color-adjust: none; background: Highlight !important; }
-  .band, .pts { border: 1px solid CanvasText; }
-  #dial-card .dial .track { stroke: GrayText; }
-}
+/* the result card already ends with the disclaimer, so the page footer does not repeat it */
+body:has(#result-view:not([hidden])) .foot { display: none; }

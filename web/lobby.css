@@ -1,0 +1,95 @@
+/* Lobby, the sky behind every screen, and the shared pills + pop-outs. Tokens and .glass/.btn come from tokens.css. */
+
+/* ---------- sky: two or three big soft clouds drifting very slowly ---------- */
+.sky-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.bgc { position: absolute; fill: url(#sky-g); stroke: url(#sky-s); stroke-width: 1.5; } /* both fade out downwards: no hard bottom edge */
+.b1 { width: 64vw; height: 38vw; left: -16vw; top: 4vh; }
+.b2 { width: 46vw; height: 28vw; right: -14vw; top: 40vh; opacity: .75; }
+.b3 { width: 72vw; height: 43vw; left: 16vw; bottom: -26vw; opacity: .65; }
+@media (prefers-reduced-motion: no-preference) {
+  .b1 { animation: sky-drift 150s ease-in-out infinite alternate; }
+  .b2 { animation: sky-drift 190s -70s ease-in-out infinite alternate-reverse; }
+  .b3 { animation: sky-drift 230s -40s ease-in-out infinite alternate; }
+  @keyframes sky-drift { to { transform: translateX(9vw); } }
+}
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+
+main { position: relative; z-index: 1; }
+.lobby[hidden], .stage[hidden], #demo[hidden], .capsule[hidden], .link[hidden], .pill[hidden] { display: none; }
+.skip {
+  position: absolute; left: 12px; top: -80px; z-index: 50; padding: 14px 20px; border-radius: var(--r-pill);
+  background: #fff; color: var(--blue); font-weight: 600; text-decoration: none; box-shadow: var(--glass-shadow);
+}
+.skip:focus { top: 12px; }
+.foot { position: relative; z-index: 1; margin: 0; padding: 8px 20px 24px; text-align: center; font-size: 14px; color: var(--ink-2); }
+.foot p { margin: 0; }
+
+/* ---------- lobby ---------- */
+.lobby { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 120px 20px 48px; }
+.lobby-stack { position: relative; width: min(520px, 100%); }
+/* the cat peeks over the top edge, from behind the frosted card */
+.lobby-cat { position: absolute; z-index: 0; right: 13%; top: 0; width: clamp(104px, 28%, 140px); height: auto; transform: translateY(-62%); clip-path: inset(0 0 38% 0); user-select: none; }
+.lobby-card {
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 16px;
+  padding: 52px clamp(22px, 7vw, 44px) 32px; text-align: center;
+}
+.lobby-card h1 { margin: 0; font-size: clamp(32px, 7vw, 44px); line-height: 1.08; font-weight: 700; letter-spacing: -.025em; }
+.promise { margin: 0 0 10px; max-width: 22em; font-size: clamp(17px, 2.4vw, 20px); color: var(--ink-2); text-wrap: balance; }
+.btn.start { min-height: 58px; min-width: 200px; font-size: 19px; }
+.lobby-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+.lobby .error { margin: 0; color: var(--band-crit); font-weight: 600; }
+
+/* ---------- pills: quiet secondary choices ---------- */
+.pill {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--tap); padding: 0 20px; border-radius: var(--r-pill);
+  font: 600 16px/1.2 var(--font); color: var(--blue-press); /* the deeper blue keeps 4.5:1 on tinted glass */
+  background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 2px 10px rgba(38, 72, 125, .08), inset 0 1px 0 #fff;
+  transition: transform .3s var(--spring), background .2s;
+}
+.pill:hover { background: #fff; transform: translateY(-1px); }
+.pill:active { transform: scale(.96); }
+.pill[aria-expanded="true"] { background: #fff; box-shadow: 0 0 0 2px var(--blue-line); }
+
+/* ---------- pop-outs: native popovers that grow out of the pill that opened them ---------- */
+.popout[popover] {
+  position: fixed; inset: auto; margin: 0; padding: 20px;
+  width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  color: var(--ink); border-radius: var(--r-md); text-align: left;
+  --glass-strong: rgba(255, 255, 255, .93); /* it covers text, so keep that text from showing through */
+}
+.popout h2 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.01em; }
+.popout .muted { color: var(--ink-2); }
+.popout .small { font-size: 14px; }
+.popout a { color: var(--blue); }
+@media (prefers-reduced-motion: no-preference) {
+  .popout[popover] {
+    transition: opacity .28s var(--ease), transform .4s var(--spring), overlay .4s allow-discrete, display .4s allow-discrete;
+  }
+  .popout[popover]:not(:popover-open) { opacity: 0; transform: scale(.94); transition-duration: .16s; transition-timing-function: ease-in; }
+  @starting-style { .popout[popover]:popover-open { opacity: 0; transform: scale(.86); } }
+}
+@media (prefers-reduced-motion: reduce) and (prefers-reduced-transparency: no-preference) {
+  .popout[popover] { transition: opacity .2s, overlay .2s allow-discrete, display .2s allow-discrete; }
+  .popout[popover]:not(:popover-open) { opacity: 0; }
+  @starting-style { .popout[popover]:popover-open { opacity: 0; } }
+}
+
+.persona-list { display: grid; gap: 8px; }
+.persona-list .chip {
+  appearance: none; cursor: pointer; min-height: 52px; padding: 0 18px; border-radius: var(--r-pill); text-align: left;
+  font: 600 17px/1.2 var(--font); color: var(--ink); background: rgba(255, 255, 255, .8); border: 1px solid var(--hairline);
+  transition: transform .3s var(--spring), background .2s;
+}
+.persona-list .chip:hover { background: #fff; transform: translateX(2px); }
+.persona-list .chip::after { content: "›"; float: right; color: var(--blue); font-size: 22px; line-height: .9; }
+.how ol { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 6px; }
+.how .privacy { margin: 0; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 15px; color: var(--ink-2); }
+
+@media (forced-colors: active) {
+  .sky-bg, .lobby-cat { display: none; }
+  .pill, .persona-list .chip { border: 1px solid ButtonText; }
+}
+@media print { .sky-bg { display: none; } }

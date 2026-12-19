@@ -1,0 +1,99 @@
+/* Design tokens + liquid-glass primitives for the "cloud" redesign. Shared by every stylesheet.
+   Light only: white-grey sky, blue accents, frosted translucent glass. */
+:root {
+  color-scheme: light;
+  /* sky */
+  --sky-1: #f7f9fc;
+  --sky-2: #e8eef6;
+  --sky-3: #dce6f3;
+  /* ink (on glass-strong / white) */
+  --ink: #1b2430;        /* 15:1 on white */
+  --ink-2: #44526a;      /* 7.6:1 on white */
+  --ink-3: #5b6a82;      /* 5.4:1 on white, captions */
+  /* blue accent (text and filled buttons with white text) */
+  --blue: #0066d6;       /* 5.4:1 on white; white text on it 5.4:1 */
+  --blue-press: #0055b3;
+  --blue-bright: #3b97ff; /* decoration only: rings, glows, never small text */
+  --blue-tint: rgba(10, 132, 255, .12);
+  --blue-line: rgba(10, 132, 255, .35);
+  /* bands: every colour >= 4.5:1 on white; verify again if you change one */
+  --band-low: #157347;
+  --band-mod: #d97500;   /* orange for rings and bars only (3.2:1 on white, fine for graphics); text uses --band-mod-text */
+  --band-high: #cc3d0b;
+  --band-crit: #b3261e;
+  --band-low-text: var(--band-low); --band-mod-text: var(--ink-2); --band-high-text: var(--band-high); --band-crit-text: var(--band-crit);
+  /* liquid glass */
+  --glass: rgba(255, 255, 255, .52);
+  --glass-strong: rgba(255, 255, 255, .80);   /* any area that holds reading text */
+  --glass-edge: rgba(255, 255, 255, .85);
+  --glass-edge-dim: rgba(255, 255, 255, .35);
+  --glass-shadow: 0 10px 40px rgba(38, 72, 125, .14), 0 2px 8px rgba(38, 72, 125, .08);
+  --glass-blur: blur(22px) saturate(1.7);
+  --hairline: rgba(27, 36, 48, .12);
+  /* shape + type + motion */
+  --r-lg: 32px;
+  --r-md: 22px;
+  --r-pill: 999px;
+  --font: system-ui, -apple-system, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);          /* gentle ease-out */
+  --spring: cubic-bezier(.34, 1.56, .64, 1);     /* small overshoot for pop-ups */
+  --cat-size: 76px;  /* cat width on the question cloud; owner asked ~5% of the cloud, readable minimum chosen */
+  --tap: 48px;       /* minimum touch target */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--sky-2); }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  font: 17px/1.45 var(--font); color: var(--ink);
+  background: radial-gradient(1200px 800px at 15% -10%, #fff 0%, transparent 60%),
+              linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* the glass material: use on floating/functional layers (cards, bars, pills, buttons) */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-edge-dim);
+  border-radius: var(--r-lg);
+}
+/* .glass.strong must come before the fallbacks so they can override it */
+.glass.strong { background: var(--glass-strong); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass.strong { background: rgba(255, 255, 255, .92); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass.strong { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --ink-3: #3a465a; --blue: #004fb0; }
+  .glass, .glass.strong { border-color: var(--ink); background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* buttons: filled blue (primary) and glass pill (secondary) */
+.btn {
+  appearance: none; border: 0; cursor: pointer; font: 600 17px/1 var(--font);
+  min-height: var(--tap); padding: 0 26px; border-radius: var(--r-pill);
+  color: #fff; background: var(--blue);
+  box-shadow: 0 6px 18px rgba(0, 102, 214, .30), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .25s var(--ease), background .2s, box-shadow .25s;
+}
+.btn:hover { background: var(--blue-press); transform: translateY(-1px); }
+.btn:active { transform: scale(.97); }
+.btn[disabled] { opacity: .5; cursor: default; transform: none; }
+.btn.ghost {
+  color: var(--blue); background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge);
+}
+.btn.ghost:hover { background: var(--glass-strong); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+@media print { html, body { background: #fff; } .glass { box-shadow: none; background: #fff; border: 1px solid #999; } }

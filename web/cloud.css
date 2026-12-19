@@ -1,0 +1,233 @@
+/* Question stage: the portal (progress), one glass cloud per question, the cat on the cloud. Tokens from tokens.css. */
+
+.stage { position: relative; overflow-x: clip; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 128px 14px 56px; }
+
+/* ---------- portal: a glowing glass circle half off the left edge; its ring is the progress ---------- */
+.portal {
+  --size: clamp(96px, 11vw, 140px);
+  position: fixed; z-index: 0; left: 0; top: 50%; width: var(--size); height: var(--size); border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 62% 45%, #fff 0%, rgba(232, 242, 255, .85) 45%, rgba(59, 151, 255, .22) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), 0 0 36px rgba(59, 151, 255, .35), 0 0 90px rgba(59, 151, 255, .16);
+}
+.portal svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.portal circle { fill: none; stroke-width: 6; }
+.portal .pt { stroke: rgba(59, 151, 255, .2); }
+/* pathLength 200: the visible right half of the ring (12 to 6 o'clock) is the whole journey */
+.portal .pf { stroke: var(--blue-bright); stroke-linecap: round; stroke-dasharray: calc(var(--p, 0) * 100 + .01) 200; }
+.portal::after { /* a slow glow so the circle feels alive */
+  content: ""; position: absolute; inset: -18%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(59, 151, 255, .28), transparent 65%); opacity: .5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portal { animation: portal-in .7s var(--spring) both; }
+  .portal .pf { transition: stroke-dasharray .8s var(--ease); }
+  .portal::after { animation: glow 5s ease-in-out infinite alternate; }
+  @keyframes portal-in { from { opacity: 0; transform: translate(-80%, -50%) scale(.5); } }
+  @keyframes glow { to { opacity: 1; } }
+}
+
+/* ---------- the cloud ---------- */
+.cloud-stage { position: relative; z-index: 1; display: grid; container-type: inline-size; width: min(780px, 100%); }
+.cloud-wrap { grid-area: 1 / 1; position: relative; min-width: 0; }
+.cloud-wrap.ghost { pointer-events: none; }
+.cloud-bob { position: relative; --cat-size: clamp(64px, 12cqi, 104px); }
+@media (prefers-reduced-motion: no-preference) {
+  .cloud-bob { animation: bob 6s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-6px); } }
+}
+.cloud {
+  position: relative; z-index: 1; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; aspect-ratio: 1000 / 600; /* grows taller when the content needs it */ align-content: center; gap: 14px;
+  padding: 15% 13% 7.5%; text-align: center;
+  clip-path: url(#clip-wide);
+  background: radial-gradient(80% 60% at 38% 10%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.cloud-shadow { position: absolute; z-index: 0; inset: 0; filter: blur(18px); transform: translateY(18px) scale(.97); pointer-events: none; }
+.cloud-shadow i { position: absolute; inset: 0; clip-path: url(#clip-wide); background: rgba(38, 72, 125, .17); }
+/* the bright rim: the cloud outline drawn on top (half the stroke is clipped away, leaving a crisp inner edge) */
+.rim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: url(#rim-g); stroke-width: 3.5; }
+.rim.tall { display: none; }
+
+.eyebrow { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#step-title { margin: 0 0 4px; max-width: 15em; font-size: clamp(22px, 3.4vw, 31px); line-height: 1.18; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+#step-title:focus { outline: none; }
+#step-title:focus-visible { outline: 3px solid var(--blue); }
+#step { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; width: 100%; }
+.hint { margin: 0; max-width: 28em; font-size: 15px; color: var(--ink-2); }
+.cloud .error { margin: 0; max-width: 28em; color: var(--band-crit); font-weight: 600; }
+
+/* inputs: one big pill field */
+.field {
+  display: inline-flex; align-items: center; gap: 8px; width: min(320px, 100%); min-height: 58px; padding: 0 20px;
+  border-radius: var(--r-pill); background: rgba(255, 255, 255, .88); border: 1px solid rgba(27, 36, 48, .16);
+  box-shadow: inset 0 1px 3px rgba(38, 72, 125, .08);
+}
+.field:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.field input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; outline: none; font: 600 22px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.field input::placeholder { color: var(--ink-3); }
+.field input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.field input::-webkit-inner-spin-button, .field input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.affix { font-weight: 600; color: var(--ink-2); }
+
+.stepper { display: inline-flex; align-items: center; gap: 10px; }
+.stepper .field { width: 170px; }
+.step-btn {
+  appearance: none; cursor: pointer; width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; padding: 0;
+  color: var(--blue); background: rgba(255, 255, 255, .85); border: 1px solid rgba(27, 36, 48, .12);
+  transition: transform .3s var(--spring), background .2s;
+}
+.step-btn:hover { background: #fff; }
+.step-btn:active { transform: scale(.9); }
+.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* single choice: two to four big pills (more get smaller) */
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 540px; }
+.choice {
+  appearance: none; cursor: pointer; min-height: 56px; min-width: 124px; padding: 0 24px; border-radius: var(--r-pill);
+  font: 600 18px/1.2 var(--font); color: var(--ink); background: rgba(255, 255, 255, .8); border: 1px solid rgba(27, 36, 48, .12);
+  transition: transform .3s var(--spring), background .2s, color .2s, box-shadow .2s;
+}
+.choice:hover { background: #fff; transform: translateY(-1px); }
+.choice:active { transform: scale(.96); }
+.choice[aria-pressed="true"], label.chip input:checked + span {
+  color: #fff; background: var(--blue); border-color: transparent; box-shadow: 0 6px 18px rgba(0, 102, 214, .3);
+}
+.choice[aria-pressed="true"]::before, label.chip input:checked + span::before { content: "✓"; margin-right: 8px; } /* never colour alone */
+.choices.many .choice { min-width: 0; min-height: var(--tap); padding: 0 18px; font-size: 16px; }
+
+/* multi choice: chips */
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 540px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.chips legend { width: 100%; margin-bottom: 8px; padding: 0; font-weight: 600; }
+label.chip { position: relative; display: inline-flex; }
+label.chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+label.chip span {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 18px; border-radius: var(--r-pill);
+  font: 600 16px/1.2 var(--font); background: rgba(255, 255, 255, .8); border: 1px solid rgba(27, 36, 48, .12);
+  transition: background .2s, color .2s, transform .3s var(--spring);
+}
+label.chip:hover span { background: #fff; }
+label.chip input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* take-home pay pops out under the salary */
+.capsule {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0 6px 0 20px; min-height: 52px; border-radius: var(--r-pill);
+  font-weight: 650; color: var(--ink); background: rgba(232, 242, 255, .9); border: 1px solid var(--blue-line);
+}
+.capsule.error { color: var(--band-crit); padding-right: 20px; font-weight: 600; max-width: 30em; }
+.link { appearance: none; cursor: pointer; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; font: 600 15px/1 var(--font); color: var(--blue-press); }
+.link:hover { background: rgba(10, 132, 255, .1); }
+@media (prefers-reduced-motion: no-preference) {
+  .capsule:not([hidden]) { animation: pop-in .45s var(--spring) both; }
+  @keyframes pop-in { from { opacity: 0; transform: scale(.85) translateY(-6px); } }
+}
+
+/* pop-out panels from the cloud: payslip breakdown and the "help me work it out" calculator */
+.switch { display: flex; align-items: center; gap: 12px; min-height: var(--tap); margin-bottom: 8px; font-weight: 600; cursor: pointer; }
+.switch input { width: 22px; height: 22px; accent-color: var(--blue); flex: none; }
+.payroll { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.payroll th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 6px 0; }
+.payroll td { text-align: right; padding: 6px 0 6px 12px; white-space: nowrap; }
+.payroll tr.net th, .payroll tr.net td { font-weight: 700; color: var(--ink); border-top: 1px solid var(--hairline); padding-top: 10px; }
+.popout .guide { display: grid; gap: 12px; margin: 12px 0; }
+.popout .grow label { display: block; margin-bottom: 6px; font-size: 15px; color: var(--ink-2); }
+.popout .field { width: 100%; min-height: 50px; }
+.popout .field input { font-size: 19px; }
+.popout .chips { justify-content: flex-start; }
+.popout .total { margin: 12px 0; font-size: 19px; font-weight: 700; }
+.popout .btn { width: 100%; }
+.popout p { margin: 10px 0 0; }
+
+/* next / back */
+.nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 4px; }
+.btn.next { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 60px; height: 60px; padding: 0; border-radius: 50%; }
+.btn.next.wide { width: auto; padding: 0 22px 0 28px; border-radius: var(--r-pill); white-space: nowrap; }
+.btn.next .i { stroke: currentColor; }
+#next-label:empty { display: none; }
+.pill.back { color: var(--ink-2); }
+
+/* ---------- the cat: peeks over the cloud edge (behind the glass), pops out to react ---------- */
+.perch { position: absolute; z-index: 0; right: 23%; top: 6.5%; width: var(--cat-size); transform: translateY(calc(-100% + var(--cat-size) * .3)); }
+.perch.front { z-index: 2; height: 0; transform: none; pointer-events: none; }
+.cat { display: block; width: 100%; height: auto; transform-origin: 50% 100%; user-select: none; -webkit-user-drag: none; }
+.bubble {
+  position: absolute; right: 72%; bottom: calc(var(--cat-size) * .5); width: max-content; max-width: 220px;
+  padding: 10px 15px; border-radius: 20px 20px 6px 20px;
+  background: rgba(255, 255, 255, .94); border: 1px solid #fff; box-shadow: var(--glass-shadow);
+  font: 600 16px/1.3 var(--font); color: var(--ink);
+  opacity: 0; transform: scale(.6) translateY(10px); transform-origin: 100% 100%;
+}
+.bubble p { margin: 0; }
+.bubble.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) { .bubble { transition: opacity .22s, transform .45s var(--spring); } }
+@media (prefers-reduced-motion: reduce) { .bubble { transform: none; transition: opacity .2s !important; } }
+.cat-fx { position: absolute; left: 50%; bottom: calc(var(--cat-size) * .55); }
+.cat-fx span { position: absolute; left: calc(var(--x) * 16px - 12px); font-size: 24px; line-height: 1; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .cat-fx span { animation: emoji 1.4s var(--ease) calc(var(--i) * 90ms) both; }
+  @keyframes emoji {
+    0% { opacity: 0; transform: translateY(12px) scale(.3); }
+    25% { opacity: 1; transform: translateY(-10px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-78px) scale(.9) rotate(calc(var(--x) * 6deg)); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .cat-fx span { opacity: 1; transform: translateY(calc(var(--i) * -6px - 10px)); } }
+
+/* ---------- small screens: a taller cloud shape ---------- */
+@media (max-width: 600px) {
+  .stage { padding-top: 112px; }
+  .cloud { clip-path: url(#clip-tall); aspect-ratio: 1000 / 1100; padding: 34% 11% 11%; gap: 12px; } /* flow.js fitCloud() refines the top and bottom padding */
+  .cloud-shadow i { clip-path: url(#clip-tall); }
+  .rim.wide { display: none; }
+  .rim.tall { display: block; }
+  .cloud-bob { --cat-size: clamp(58px, 20cqi, 84px); }
+  .perch { right: 18%; top: 14.5%; }
+  .bubble { max-width: 170px; font-size: 15px; }
+  .choice { min-width: 104px; }
+  .stepper { gap: 6px; }
+  .stepper .field { width: auto; padding: 0 14px; gap: 6px; } /* the number must stay visible next to a unit such as "payments" */
+  .stepper .field input { flex: none; width: 3.2ch; text-align: right; }
+  .stepper .affix { font-size: 15px; }
+  .btn.next.wide { padding: 0 18px 0 22px; }
+  .capsule { font-size: 15px; padding-left: 16px; }
+  .capsule .link { padding: 0 10px; font-size: 14px; }
+}
+
+/* Phones: a 9-slice cloud. The corners and the top bump keep their shape and the side bumps repeat, so a tall
+   question makes a taller cloud instead of a stretched one. (Firefox has no mask-box-image: it keeps the tall clip above.) */
+@media (max-width: 600px) {
+  @supports (-webkit-mask-box-image: none) {
+    .cloud { clip-path: none; aspect-ratio: auto; min-height: 300px; padding: 92px 11% 44px; -webkit-mask-box-image: var(--cloud-9) 100 fill / 100px stretch round; }
+    .cloud-shadow i { clip-path: none; -webkit-mask-box-image: var(--cloud-9) 100 fill / 100px stretch round; }
+    .rim.wide, .rim.tall { display: none; }
+    .cloud::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 100px solid transparent; border-image: var(--cloud-rim) 100 / 100px stretch round; }
+    .perch { right: 12%; top: 14px; }
+  }
+}
+:root {
+  --cloud-9: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M2 100C2 78 10 62 26 56C26 30 56 14 84 26C92 30 97 32 100 32C112 12 132 0 150 0C168 0 188 12 200 32C203 32 208 30 216 26C244 14 274 30 274 56C290 62 298 78 298 100C298 125 290 140 278 150C290 160 298 175 298 200C298 240 290 270 270 284C250 296 220 296 200 296L100 296C80 296 50 296 30 284C10 270 2 240 2 200C2 175 10 160 22 150C10 140 2 125 2 100Z'/%3E%3C/svg%3E");
+  --cloud-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M2 100C2 78 10 62 26 56C26 30 56 14 84 26C92 30 97 32 100 32C112 12 132 0 150 0C168 0 188 12 200 32C203 32 208 30 216 26C244 14 274 30 274 56C290 62 298 78 298 100C298 125 290 140 278 150C290 160 298 175 298 200C298 240 290 270 270 284C250 296 220 296 200 296L100 296C80 296 50 296 30 284C10 270 2 240 2 200C2 175 10 160 22 150C10 140 2 125 2 100Z' fill='none' stroke='%23fff' stroke-opacity='.95' stroke-width='5'/%3E%3C/svg%3E");
+}
+@media (prefers-contrast: more) { :root { --cloud-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M2 100C2 78 10 62 26 56C26 30 56 14 84 26C92 30 97 32 100 32C112 12 132 0 150 0C168 0 188 12 200 32C203 32 208 30 216 26C244 14 274 30 274 56C290 62 298 78 298 100C298 125 290 140 278 150C290 160 298 175 298 200C298 240 290 270 270 284C250 296 220 296 200 296L100 296C80 296 50 296 30 284C10 270 2 240 2 200C2 175 10 160 22 150C10 140 2 125 2 100Z' fill='none' stroke='%231b2430' stroke-width='8'/%3E%3C/svg%3E"); } }
+
+/* ---------- fallbacks ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cloud { background: rgba(255, 255, 255, .93); } }
+@media (prefers-reduced-transparency: reduce) {
+  .cloud { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .perch:not(.front) { z-index: 2; } /* the cat cannot hide behind solid glass: it sits on the edge instead */
+}
+@media (prefers-contrast: more) {
+  .cloud { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .rim { stroke: var(--ink); stroke-width: 4; }
+  .field, .choice, label.chip span, .step-btn { border-color: var(--ink); }
+}
+@media (forced-colors: active) {
+  .cloud { clip-path: none; -webkit-mask-box-image: none; border: 2px solid CanvasText; border-radius: var(--r-lg); }
+  .cloud::after { display: none; }
+  .rim, .cloud-shadow, .portal::after { display: none; }
+  .perch:not(.front) { z-index: 2; }
+  .portal .pf { stroke: Highlight; }
+  .field, .choice, label.chip span, .step-btn, .bubble, .btn.next { border: 1px solid ButtonText; }
+  .choice[aria-pressed="true"], label.chip input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media print { .portal, .perch, .cloud-shadow, .rim, .cloud::after { display: none; } .cloud { clip-path: none; -webkit-mask-box-image: none; } }

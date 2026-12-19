@@ -5,154 +5,201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grad Money Check</title>
 <meta name="description" content="A quick money danger-score check for Malaysian fresh graduates.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f4ebe0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b130e" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%23e5d6c6' stroke-width='4'/%3E%3Cpath d='M14 4a10 10 0 1 1-9.51 6.93' fill='none' stroke='%237b4524' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="form.css">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e8eef6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%23cfe0f5' stroke-width='4'/%3E%3Cpath d='M14 4a10 10 0 1 1-9.51 6.93' fill='none' stroke='%230066d6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lobby.css">
+<link rel="stylesheet" href="cloud.css">
 <link rel="stylesheet" href="result.css">
 <link rel="stylesheet" href="panels.css">
-<link rel="stylesheet" href="glass.css">
-<link rel="stylesheet" href="cat.css">
 </head>
 <body>
-<div class="sky" id="sky" aria-hidden="true"></div>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="cd-wide" vector-effect="non-scaling-stroke" d="M110 580C40 580 2 530 14 470C22 420 60 395 100 392C70 330 100 270 170 258C175 190 240 148 310 160C350 70 470 30 560 80C620 20 760 30 790 120C870 110 940 160 935 235C990 260 998 350 960 395C998 430 998 540 930 570C915 578 900 580 880 580Z"/>
+    <path id="cd-tall" vector-effect="non-scaling-stroke" d="M150 1080C50 1080 5 1010 30 940C5 880 20 800 90 780C30 720 40 600 120 560C90 470 150 380 250 380C270 250 400 170 510 230C580 130 760 140 800 260C900 260 975 340 950 430C998 480 995 640 930 690C990 760 990 930 930 990C910 1060 870 1080 830 1080Z"/>
+    <clipPath id="clip-wide" clipPathUnits="objectBoundingBox"><use href="#cd-wide" transform="scale(.001 .0016667)"/></clipPath>
+    <clipPath id="clip-tall" clipPathUnits="objectBoundingBox"><use href="#cd-tall" transform="scale(.001 .00090909)"/></clipPath>
+    <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".7" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sky-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".6"/><stop offset=".95" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+  </defs>
+</svg>
+<div class="sky-bg" aria-hidden="true">
+  <svg class="bgc b1" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false"><use href="#cd-wide"/></svg>
+  <svg class="bgc b2" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false"><use href="#cd-wide"/></svg>
+  <svg class="bgc b3" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false"><use href="#cd-wide"/></svg>
+</div>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
-<header class="top">
-  <div class="brand">
-    <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="10" fill="none" stroke="var(--track)" stroke-width="4"/><path d="M14 4a10 10 0 1 1-9.51 6.93" fill="none" stroke="var(--accent-btn)" stroke-width="4" stroke-linecap="round"/></svg>
-    <h1 data-i18n="title">Grad Money Check</h1>
-  </div>
-</header>
-
 <main id="main" tabindex="-1">
-  <aside class="mochi" id="mochi" data-mood="idle" aria-label="Mochi the cat">
-    <div class="cat"></div>
-    <p class="bubble" id="mochi-say" role="status" aria-live="polite"></p>
-  </aside>
-
-  <p class="privacy" data-i18n="privacy">Nothing is stored. Your answers are only used to work out your score.</p>
-
-  <section id="form-view" aria-labelledby="step-title">
-    <p class="lede" data-i18n="subtitle">How safe is your money in your first years of work?</p>
-
-    <div class="demo" id="demo" hidden>
-      <span class="demo-label" data-i18n="demo">Just looking? Try an example:</span>
-      <span id="personas" class="chips"></span>
-    </div>
-
-    <div class="progress">
-      <p id="step-label" class="muted"></p>
-      <div class="bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="1" aria-labelledby="step-label"><i></i></div>
-    </div>
-
-    <form id="form" class="card" novalidate>
-      <h2 id="step-title" tabindex="-1"></h2>
-      <div id="step"></div>
-      <p id="form-error" class="error" role="alert" hidden></p>
-      <div class="nav">
-        <button type="button" id="back" class="btn plain" data-i18n="back">Back</button>
-        <button type="submit" id="next" class="btn primary"></button>
+  <section id="lobby" class="lobby" aria-labelledby="lobby-title">
+    <div class="lobby-stack" id="lobby-card">
+      <img class="lobby-cat" src="cats/cat-tongue.png" alt="" draggable="false">
+      <div class="lobby-card glass">
+      <h1 id="lobby-title" data-i18n="title">Grad Money Check</h1>
+      <p class="promise" data-i18n="subtitle">How safe is your money in your first years of work?</p>
+      <button type="button" id="start" class="btn start" data-i18n="start">Start</button>
+      <div class="lobby-pills">
+        <span id="demo" hidden><button type="button" class="pill" popovertarget="demo-pop" aria-expanded="false" data-i18n="tryEx">Try an example</button></span>
+        <button type="button" class="pill" popovertarget="how-pop" aria-expanded="false" data-i18n="howTitle">How it works</button>
       </div>
-    </form>
+      <p id="lobby-error" class="error" role="alert" hidden></p>
+      </div>
+    </div>
+    <div id="demo-pop" class="popout glass strong" popover="auto" role="dialog" aria-label="Try an example">
+      <div id="personas" class="persona-list"></div>
+    </div>
+    <div id="how-pop" class="popout glass strong how" popover="auto" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title" data-i18n="howTitle">How it works</h2>
+      <ol>
+        <li data-i18n="how.1">Answer short questions, one at a time.</li>
+        <li data-i18n="how.2">Get a danger score from 0 to 100.</li>
+        <li data-i18n="how.3">See a plan with the biggest wins first.</li>
+      </ol>
+      <p class="privacy" data-i18n="privacy">Nothing is stored. Your answers are only used to work out your score.</p>
+    </div>
   </section>
 
-  <section id="result-view" hidden aria-labelledby="result-title">
-    <div class="result-head">
-      <h2 id="result-title" tabindex="-1" data-i18n="resultTitle">Your result</h2>
-      <button type="button" id="edit" class="btn secondary" data-i18n="edit">Edit my answers</button>
+  <section id="form-view" class="stage" hidden aria-labelledby="step-title">
+    <h1 class="sr-only" data-i18n="title">Grad Money Check</h1>
+    <div class="portal" id="portal" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1">
+      <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="pt" cx="50" cy="50" r="44"/><circle class="pf" cx="50" cy="50" r="44" pathLength="100"/></svg>
     </div>
-
-    <div id="result-body">
-      <article class="card dial-card" id="dial-card">
-        <div class="dial" id="dial" role="meter" aria-valuemin="0" aria-valuemax="100">
-          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-            <circle class="track" cx="100" cy="100" r="84"/>
-            <circle class="arc" id="arc" cx="100" cy="100" r="84"/>
-            <!-- band edges at 25, 50 and 75 -->
-            <path class="ticks" d="M100 6v20M100 194v-20M6 100h20"/>
-          </svg>
-          <div class="dial-text">
-            <span class="score" id="score">0</span>
-            <span class="of" data-i18n="outOf">out of 100</span>
+    <div class="cloud-stage">
+      <div class="cloud-wrap" id="cloud-wrap">
+        <div class="cloud-bob">
+          <div class="perch"><img id="cat" class="cat" src="cats/cat-tongue.png" data-pose="tongue" alt="" draggable="false"></div>
+          <div class="cloud-shadow" aria-hidden="true"><i></i></div>
+          <form id="form" class="cloud" novalidate>
+            <svg class="rim wide" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#cd-wide"/></svg>
+            <svg class="rim tall" viewBox="0 0 1000 1100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#cd-tall"/></svg>
+            <p class="eyebrow" id="q-eyebrow"></p>
+            <h2 id="step-title" tabindex="-1"></h2>
+            <div id="step"></div>
+            <p id="form-error" class="error" role="alert" hidden></p>
+            <div class="nav">
+              <button type="button" id="back" class="pill back" data-i18n="back">Back</button>
+              <button type="submit" id="next" class="btn next" aria-label="Next"><span id="next-label"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </form>
+          <div class="perch front">
+            <div class="bubble" id="cat-bubble"><p id="cat-say" role="status" aria-live="polite"></p></div>
+            <div class="cat-fx" id="cat-fx" aria-hidden="true"></div>
           </div>
         </div>
-        <div class="dial-copy">
-          <p class="band" id="band"></p>
-          <p class="band-mean" id="band-mean"></p>
-          <p class="muted small" id="delta" hidden></p>
-          <p class="muted small" data-i18n="scoreHint">Higher means more danger.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="result-view" class="r" hidden aria-labelledby="result-title">
+    <div class="r-head">
+      <h2 id="result-title" tabindex="-1" data-i18n="resultTitle">Your result</h2>
+      <div class="r-cat">
+        <p class="r-say" id="r-say"></p>
+        <img class="r-cat-img" id="r-cat-img" alt="" width="104" height="104" decoding="async" draggable="false" hidden>
+      </div>
+    </div>
+
+    <article class="glass strong r-score" id="dial-card">
+      <div class="dial" id="dial" role="meter" aria-valuemin="0" aria-valuemax="100">
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <circle class="track" cx="100" cy="100" r="84"/>
+          <circle class="arc" id="arc" cx="100" cy="100" r="84"/>
+          <!-- band edges at 25, 50 and 75 -->
+          <path class="ticks" d="M194 100h-20M100 194v-20M6 100h20"/>
+        </svg>
+        <div class="dial-text">
+          <span class="score" id="score">0</span>
+          <span class="of" data-i18n="outOf">out of 100</span>
         </div>
-        <span class="sr" id="score-live" aria-live="polite"></span>
-      </article>
+      </div>
+      <div class="dial-copy">
+        <p class="band" id="band"></p>
+        <p class="band-mean" id="band-mean"></p>
+        <p class="r-note" id="delta" hidden></p>
+        <p class="r-note" data-i18n="scoreHint">Higher means more danger.</p>
+      </div>
+      <span class="sr-only" id="score-live" aria-live="polite"></span>
+      <div class="r-top3">
+        <h3 data-i18n="problems">What is hurting your score</h3>
+        <ol class="r-list" id="problems"></ol>
+      </div>
+    </article>
 
-      <article class="card section">
-        <h3 data-i18n="subscores">Where the score comes from</h3>
-        <ul class="subs group" id="subs"></ul>
-        <p class="muted small section-foot" data-i18n="subsHint">Each bar shows how much danger comes from that area, out of 100. A longer bar means more danger.</p>
-      </article>
+    <div class="r-pills" role="group" aria-label="More detail">
+      <button type="button" class="r-pill" id="pill-drivers" aria-expanded="false" aria-controls="pop-drivers"><span data-i18n="r.pillDrivers">See what's driving it</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+      <button type="button" class="r-pill" id="pill-plan" aria-expanded="false" aria-controls="pop-plan"><span data-i18n="r.pillPlan">What to do first</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+      <button type="button" class="r-pill" id="pill-wi" aria-expanded="false" aria-controls="whatif-card"><span data-i18n="r.pillWi">Try what-ifs</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+      <button type="button" class="r-pill" id="pill-ask" aria-expanded="false" aria-controls="ask-card"><span data-i18n="r.pillAsk">Ask a question</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+    </div>
 
-      <article class="card" id="explain" hidden>
+    <section class="glass strong pop" id="pop-drivers" aria-labelledby="pill-drivers">
+      <article class="r-explain" id="explain" hidden>
         <h3 data-i18n="summary">In plain words</h3>
         <p id="explain-summary"></p>
-        <p class="muted small" id="explain-source"></p>
+        <p class="r-note" id="explain-source"></p>
         <ul class="cites" id="explain-cites"></ul>
       </article>
-
-      <div class="grid duo">
-        <article class="card section">
-          <h3 data-i18n="problems">What is hurting your score</h3>
-          <ul class="list group" id="problems"></ul>
-        </article>
-        <article class="card section">
-          <h3 data-i18n="actions">Your plan, biggest wins first</h3>
-          <ol class="list group" id="actions"></ol>
-        </article>
+      <h3 data-i18n="subscores">Where the score comes from</h3>
+      <ul class="subs" id="subs"></ul>
+      <p class="r-note" data-i18n="subsHint">Each bar shows how much danger comes from that area, out of 100. A longer bar means more danger.</p>
+      <div id="more-wrap" hidden>
+        <h3 data-i18n="r.more">Also on your list</h3>
+        <ol class="r-list" id="problems-more"></ol>
       </div>
+    </section>
 
-      <article class="card" id="whatif-card">
-        <h3 data-i18n="whatif">What if...?</h3>
-        <p class="muted" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
-        <p class="muted small" data-i18n="whatifNote">Changing income also changes how much you save, in the same share, so your savings rate stays the same.</p>
-        <div class="wi-bar">
-          <p class="wi-mini" id="wi-mini"></p>
-          <button type="button" id="wi-reset" class="btn secondary small" data-i18n="reset">Reset</button>
-        </div>
-        <p id="wi-error" class="error" role="alert" hidden></p>
-        <div id="wi-list" class="wi-list"></div>
-      </article>
+    <section class="glass strong pop" id="pop-plan" aria-labelledby="plan-title">
+      <h3 id="plan-title" data-i18n="actions">Your plan, best value first</h3>
+      <ol class="r-list" id="actions"></ol>
+    </section>
 
-      <article class="card" id="ask-card">
-        <h3 data-i18n="askTitle">Ask about your result</h3>
-        <p class="muted small" data-i18n="askHint">Ask about your score, your plan or a "what if". Answers use only your numbers and official sources. Please do not type personal details.</p>
-        <form id="ask-form" novalidate>
-          <label for="ask-q" class="ask-label" data-i18n="askLabel">Your question</label>
-          <textarea id="ask-q" rows="3" maxlength="500"></textarea>
-          <div class="ask-bar">
-            <span class="muted small" id="ask-count" aria-hidden="true">0/500</span>
-            <button type="submit" id="ask-btn" class="btn primary" data-i18n="askBtn">Ask</button>
-          </div>
-        </form>
-        <p id="ask-error" class="error" role="alert" hidden></p>
-        <div id="ask-answer" class="ask-answer" aria-live="polite">
-          <p id="ask-text"></p>
-          <ul class="cites" id="ask-cites"></ul>
-        </div>
-      </article>
-
-      <p class="disclaimer" id="disclaimer"></p>
-      <div class="sources">
-        <span data-i18n="sources">Official sources:</span>
-        <a href="https://www.bnm.gov.my" target="_blank" rel="noopener">BNM</a>
-        <a href="https://www.akpk.org.my" target="_blank" rel="noopener">AKPK</a>
-        <a href="https://www.hasil.gov.my" target="_blank" rel="noopener">LHDN</a>
-        <a href="https://www.kwsp.gov.my" target="_blank" rel="noopener">KWSP</a>
-        <a href="https://www.perkeso.gov.my" target="_blank" rel="noopener">PERKESO</a>
-        <a href="https://www.ptptn.gov.my" target="_blank" rel="noopener">PTPTN</a>
+    <section class="glass strong pop" id="whatif-card" aria-labelledby="wi-title">
+      <h3 id="wi-title" data-i18n="whatif">What if...?</h3>
+      <p class="r-note" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
+      <p class="r-note" data-i18n="whatifNote">Changing income also changes how much you save, in the same share, so your savings rate stays the same.</p>
+      <div class="wi-bar">
+        <p class="wi-mini" id="wi-mini"></p>
+        <button type="button" id="wi-reset" class="btn ghost" data-i18n="reset">Reset</button>
       </div>
+      <p id="wi-error" class="error" role="alert" hidden></p>
+      <div id="wi-list" class="wi-list"></div>
+    </section>
+
+    <section class="glass strong pop" id="ask-card" aria-labelledby="ask-title">
+      <h3 id="ask-title" data-i18n="askTitle">Ask about your result</h3>
+      <p class="r-note" data-i18n="askHint">Ask about your score, your plan or a "what if". Answers use only your numbers and official sources. Please do not type personal details.</p>
+      <form id="ask-form" novalidate>
+        <label for="ask-q" class="ask-label" data-i18n="askLabel">Your question</label>
+        <textarea id="ask-q" rows="3" maxlength="500"></textarea>
+        <div class="ask-bar">
+          <span class="r-note" id="ask-count" aria-hidden="true">0/500</span>
+          <button type="submit" id="ask-btn" class="btn" data-i18n="askBtn">Ask</button>
+        </div>
+      </form>
+      <p id="ask-error" class="error" role="alert" hidden></p>
+      <div id="ask-answer" class="ask-answer" aria-live="polite">
+        <p id="ask-text"></p>
+        <ul class="cites" id="ask-cites"></ul>
+      </div>
+    </section>
+
+    <div class="r-foot">
+      <button type="button" id="edit" class="btn ghost" data-i18n="edit">Edit my answers</button>
+      <button type="button" id="start-over" class="btn ghost" data-i18n="r.startOver">Start over</button>
     </div>
+    <p class="disclaimer" id="disclaimer"></p>
+    <p class="sources">
+      <span data-i18n="sources">Official sources:</span>
+      <a href="https://www.bnm.gov.my" target="_blank" rel="noopener">BNM</a>
+      <a href="https://www.akpk.org.my" target="_blank" rel="noopener">AKPK</a>
+      <a href="https://www.hasil.gov.my" target="_blank" rel="noopener">LHDN</a>
+      <a href="https://www.kwsp.gov.my" target="_blank" rel="noopener">KWSP</a>
+      <a href="https://www.perkeso.gov.my" target="_blank" rel="noopener">PERKESO</a>
+      <a href="https://www.ptptn.gov.my" target="_blank" rel="noopener">PTPTN</a>
+    </p>
   </section>
 </main>
 
@@ -164,8 +211,8 @@
   <option value="Kuching"></option><option value="Kota Kinabalu"></option><option value="Melaka"></option>
 </datalist>
 
-<script src="mochi.js"></script>
-<script src="sky.js"></script>
-<script src="app.js"></script>
+<script src="core.js"></script>
+<script src="flow.js"></script>
+<script src="result.js"></script>
 </body>
 </html>
