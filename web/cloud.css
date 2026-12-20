@@ -7,14 +7,16 @@
   --size: clamp(96px, 11vw, 140px);
   position: fixed; z-index: 0; left: 0; top: 50%; width: var(--size); height: var(--size); border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 62% 45%, #fff 0%, rgba(232, 242, 255, .85) 45%, rgba(59, 151, 255, .22) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), 0 0 36px rgba(59, 151, 255, .35), 0 0 90px rgba(59, 151, 255, .16);
+  /* a glass lens: frosted like the cards so the ring reads at any time of day */
+  background: radial-gradient(circle at 62% 40%, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, 0) 70%), var(--frost);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .85), inset 0 0 18px rgba(255, 255, 255, .4), 0 0 36px rgba(59, 151, 255, .3), 0 0 90px rgba(59, 151, 255, .14);
 }
 .portal svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .portal circle { fill: none; stroke-width: 6; }
-.portal .pt { stroke: rgba(59, 151, 255, .2); }
+.portal .pt { stroke: rgba(0, 70, 143, .16); }
 /* pathLength 200: the visible right half of the ring (12 to 6 o'clock) is the whole journey */
-.portal .pf { stroke: var(--blue-bright); stroke-linecap: round; stroke-dasharray: calc(var(--p, 0) * 100 + .01) 200; }
+.portal .pf { stroke: var(--blue); stroke-linecap: round; stroke-dasharray: calc(var(--p, 0) * 100 + .01) 200; }
 .portal::after { /* a slow glow so the circle feels alive */
   content: ""; position: absolute; inset: -18%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(59, 151, 255, .28), transparent 65%); opacity: .5;
@@ -40,30 +42,31 @@
   position: relative; z-index: 1; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; aspect-ratio: 1000 / 600; /* grows taller when the content needs it */ align-content: center; gap: 14px;
   padding: 15% 13% 7.5%; text-align: center;
   clip-path: url(#clip-wide);
-  background: radial-gradient(80% 60% at 38% 10%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), rgba(255, 255, 255, .62);
+  /* see-through frost (adapts to the sky: thin by day, thicker at night), a soft sheen top-left */
+  background: radial-gradient(70% 50% at 30% 8%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 70%), var(--frost);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
 .cloud-shadow { position: absolute; z-index: 0; inset: 0; filter: blur(18px); transform: translateY(18px) scale(.97); pointer-events: none; }
 .cloud-shadow i { position: absolute; inset: 0; clip-path: url(#clip-wide); background: rgba(38, 72, 125, .17); }
 /* the bright rim: the cloud outline drawn on top (half the stroke is clipped away, leaving a crisp inner edge) */
-.rim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: url(#rim-g); stroke-width: 3.5; }
+.rim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: url(#rim-g); stroke-width: 3.5; filter: drop-shadow(0 0 7px rgba(255, 255, 255, .65)); } /* the glow is the inner light of the glass */
 .rim.tall { display: none; }
 
 .eyebrow { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 #step-title, .step-title { margin: 0 0 4px; max-width: 15em; font-size: clamp(22px, 3.4vw, 31px); line-height: 1.18; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
 #step-title:focus, .step-title:focus { outline: none; }
-#step-title:focus-visible { outline: 3px solid var(--blue); }
+#step-title:focus-visible { outline: 3px solid var(--focus); }
 #step, .step-body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; width: 100%; }
 .hint { margin: 0; max-width: 28em; font-size: 15px; color: var(--ink-2); }
-.cloud .error { margin: 0; max-width: 28em; color: var(--band-crit); font-weight: 600; }
+.cloud .error { margin: 0; max-width: 28em; color: var(--band-crit-text); font-weight: 600; }
 
 /* inputs: one big pill field */
 .field {
   display: inline-flex; align-items: center; gap: 8px; width: min(320px, 100%); min-height: 58px; padding: 0 20px;
-  border-radius: var(--r-pill); background: rgba(255, 255, 255, .88); border: 1px solid rgba(27, 36, 48, .16);
-  box-shadow: inset 0 1px 3px rgba(38, 72, 125, .08);
+  border-radius: var(--r-pill); background: rgba(255, 255, 255, .6); border: 1px solid rgba(27, 36, 48, .18);
+  box-shadow: inset 0 1px 3px rgba(20, 45, 95, .1), inset 0 -1px 0 rgba(255, 255, 255, .7);
 }
-.field:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.field:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
 .field input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; outline: none; font: 600 22px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
 .field.select { padding: 0; }
 .field select {
@@ -84,7 +87,7 @@
 .stepper .field { width: 170px; }
 .step-btn {
   appearance: none; cursor: pointer; width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; padding: 0;
-  color: var(--blue);
+  color: var(--ink);
 }
 .i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -95,8 +98,11 @@
   font: 600 18px/1.2 var(--font); color: var(--ink);
 }
 .choice[aria-pressed="true"], label.chip input:checked + span {
-  color: #fff; background: linear-gradient(180deg, #0a72e2 0%, #0058b8 100%); border-color: rgba(255, 255, 255, .5);
-  box-shadow: 0 8px 22px rgba(0, 92, 200, .36), 0 2px 5px rgba(0, 50, 120, .26), inset 0 1.5px 1px rgba(255, 255, 255, .7), inset 0 -2px 4px rgba(120, 190, 255, .45);
+  /* selected = the primary glass of .btn (tokens.css) */
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 30, 80, .35);
+  background: radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 80%),
+              linear-gradient(180deg, rgba(0, 62, 160, .74), rgba(0, 62, 160, .84));
+  box-shadow: 0 8px 22px rgba(0, 60, 150, .28), 0 1px 3px rgba(0, 40, 110, .2), inset 0 0 14px rgba(160, 210, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
 .choice[aria-pressed="true"]::before, label.chip input:checked + span::before { content: "✓"; margin-right: 8px; } /* never colour alone */
 .choices.many .choice { min-width: 0; min-height: var(--tap); padding: 0 18px; font-size: 16px; }
@@ -110,16 +116,17 @@ label.chip span {
   display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 18px; border-radius: var(--r-pill);
   font: 600 16px/1.2 var(--font); color: var(--ink);
 }
-label.chip input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+label.chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 /* take-home pay pops out under the salary */
 .capsule {
   display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0 6px 0 20px; min-height: 52px; border-radius: var(--r-pill);
-  font-weight: 650; color: var(--ink); background: rgba(232, 242, 255, .9); border: 1px solid var(--blue-line);
+  font-weight: 650; color: var(--ink); background: rgba(235, 244, 255, .62); border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: 0 4px 14px rgba(20, 50, 110, .1), var(--glass-glow);
 }
-.capsule.error { color: var(--band-crit); padding-right: 20px; font-weight: 600; max-width: 30em; }
+.capsule.error { color: var(--band-crit-text); padding-right: 20px; font-weight: 600; max-width: 30em; }
 .link { appearance: none; cursor: pointer; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; font: 600 15px/1 var(--font); color: var(--blue-press); }
-.link:hover { background: rgba(10, 132, 255, .1); }
+.link:hover { background: var(--clear-hover); }
 @media (prefers-reduced-motion: no-preference) {
   .capsule:not([hidden]) { animation: pop-in .45s var(--spring) both; }
   @keyframes pop-in { from { opacity: 0; transform: scale(.85) translateY(-6px); } }
@@ -216,13 +223,16 @@ label.chip input:focus-visible + span { outline: 3px solid var(--blue); outline-
 /* ---------- fallbacks ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cloud { background: rgba(255, 255, 255, .93); } }
 @media (prefers-reduced-transparency: reduce) {
-  .cloud { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cloud, .portal { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .capsule, .field { background: #fff; }
   .perch:not(.front) { z-index: 2; } /* the cat cannot hide behind solid glass: it sits on the edge instead */
 }
 @media (prefers-contrast: more) {
   .cloud { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .rim { stroke: var(--ink); stroke-width: 4; }
-  .field, .choice, label.chip span, .step-btn { border-color: var(--ink); }
+  .field, .choice, label.chip span, .step-btn { border: 1px solid var(--ink); }
+  .portal { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .rim { filter: none; }
 }
 @media (forced-colors: active) {
   .cloud { clip-path: none; -webkit-mask-box-image: none; border: 2px solid CanvasText; border-radius: var(--r-lg); }

@@ -1,7 +1,7 @@
 /* Inside the result sections: inset grouped lists, disclosure rows, the what-if sliders, the ask form. */
 .cites { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 2px; font-size: 14px; overflow-wrap: anywhere; }
 .cites a { display: inline-block; padding: 12px 0; color: var(--blue-press); text-decoration: underline; text-underline-offset: 3px; }
-.error { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--band-crit); }
+.error { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--band-crit-text); }
 
 /* inset grouped list: numbered rows on one tinted plate, hairlines between */
 .r-group { list-style: none; padding: 0; border-radius: var(--r-md); background: rgba(27, 36, 48, .04); overflow: hidden; counter-reset: r; }
@@ -59,7 +59,8 @@ details[open] > .r-disclose .chev, .r-disclose[aria-expanded="true"] .chev, .act
 .wi-bar {
   position: sticky; top: 10px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 56px; margin: 0 0 8px; padding: 6px 6px 6px 20px; border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, .95); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+  background: rgba(255, 255, 255, .9); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow), var(--glass-glow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); /* sticky: text scrolls under it */
 }
 .wi-bar .r-text-btn { box-shadow: none; background: var(--blue-tint); border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 18px; }
 .wi-mini { display: grid; font-size: 14px; line-height: 1.3; color: var(--ink-3); }
@@ -91,13 +92,13 @@ details[open] > .r-disclose .chev, .r-disclose[aria-expanded="true"] .chev, .act
 .ask-label { display: block; margin: 16px 0 8px; font-weight: 600; }
 #ask-q {
   display: block; width: 100%; min-height: 96px; resize: vertical; padding: 14px 16px;
-  font: 17px/1.45 var(--font); color: var(--ink); background: rgba(255, 255, 255, .92);
+  font: 17px/1.45 var(--font); color: var(--ink); background: rgba(255, 255, 255, .7);
   border: 1px solid #7b8aa0; border-radius: var(--r-md);
 }
 #ask-q::placeholder { color: var(--ink-3); opacity: 1; }
 .ask-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .ask-bar .r-note { margin: 0; }
-.ask-bar .near { color: var(--band-high); font-weight: 600; }
+.ask-bar .near { color: var(--band-high-text); font-weight: 600; }
 #ask-text { margin-top: 16px; padding: 16px 18px; border-radius: var(--r-md); font-size: 17px; line-height: 1.6; background: rgba(10, 132, 255, .06); border: 1px solid var(--blue-line); }
 #ask-text:empty { display: none; }
 
@@ -111,6 +112,7 @@ details[open] > .r-disclose .chev, .r-disclose[aria-expanded="true"] .chev, .act
 @keyframes r-open { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes r-fill { from { transform: scaleX(0); } }
 
+@media (prefers-reduced-transparency: reduce) { .wi-bar, #ask-q { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) {
   .r-group, #ask-text, .wi-bar { border: 1px solid var(--ink); background: #fff; }
   .wi input[type="range"]::-webkit-slider-thumb { border-color: var(--ink); }

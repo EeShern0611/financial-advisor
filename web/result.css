@@ -6,15 +6,15 @@
   padding: clamp(14px, 4vw, 36px) clamp(12px, 4vw, 24px) calc(56px + env(safe-area-inset-bottom));
   --band: var(--blue); --band-ink: var(--band);
 }
-.r[data-band="Low"] { --band: var(--band-low); }
+.r[data-band="Low"] { --band: var(--band-low); --band-ink: var(--band-low-text); }
 .r[data-band="Moderate"] { --band: var(--band-mod); --band-ink: var(--band-mod-text); }
-.r[data-band="High"] { --band: var(--band-high); }
-.r[data-band="Critical"] { --band: var(--band-crit); }
+.r[data-band="High"] { --band: var(--band-high); --band-ink: var(--band-high-text); }
+.r[data-band="Critical"] { --band: var(--band-crit); --band-ink: var(--band-crit-text); }
 .r [hidden] { display: none !important; }
 :where(.r) :where(h2, h3, p, ol, ul) { margin: 0; } /* zero specificity, so each component's own margins win */
 .r-note { font-size: 15px; line-height: 1.45; color: var(--ink-3); margin-top: 10px; }
-.b-Low { color: var(--band-low); } .b-Moderate { color: var(--band-mod-text); }
-.b-High { color: var(--band-high); } .b-Critical { color: var(--band-crit); }
+.b-Low { color: var(--band-low-text); } .b-Moderate { color: var(--band-mod-text); }
+.b-High { color: var(--band-high-text); } .b-Critical { color: var(--band-crit-text); }
 .r .icon { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .r :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .r .btn:focus-visible, .r-text-btn:focus-visible { border-radius: var(--r-pill); } /* tokens.css squares a focused pill; keep it round */
@@ -24,16 +24,17 @@
 .r-bar { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: -22px; padding: 0 4px; }
 .r-bar #edit { align-self: flex-start; }
 .r-text-btn {
-  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap;
+  position: relative; appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap;
   min-height: 44px; padding: 0 16px 0 12px; border-radius: var(--r-pill);
-  font: 600 17px/1.2 var(--font); color: var(--blue-press); /* 7.1:1 on the white capsule */
-  background: rgba(255, 255, 255, .9); border: 1px solid var(--glass-edge);
-  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
-  box-shadow: 0 6px 18px rgba(30, 80, 150, .14), inset 0 1px 0 #fff;
+  font: 600 17px/1.2 var(--font); color: var(--blue-press);
+  /* on the bare sky: its own see-through frost that thickens as the sky darkens */
+  background: radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 80%), var(--frost);
+  border: 0; -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: 0 6px 18px rgba(20, 50, 110, .14), var(--glass-glow);
   transition: transform .6s cubic-bezier(.34, 1.75, .5, 1), background .2s;
 }
 .r-text-btn .chev { width: 14px; height: 14px; stroke-width: 2; }
-.r-text-btn:hover { background: #fff; }
+.r-text-btn:hover { background: rgb(255 255 255 / calc(var(--frost-a) + .2)); }
 .r-text-btn:active { transform: scale(.92); transition-duration: .12s, .2s; }
 .r-cat { display: flex; align-items: flex-end; gap: 10px; margin-left: auto; min-width: 0; }
 .r-cat-img { display: block; width: clamp(72px, 16vw, 104px); height: auto; filter: drop-shadow(0 6px 10px rgba(38, 72, 125, .18)); }
@@ -66,7 +67,7 @@
 .band {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: var(--r-pill);
   font-size: 18px; line-height: 1.2; font-weight: 700; color: var(--band-ink);
-  background: rgba(255, 255, 255, .94); border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .8); box-shadow: var(--glass-glow);
 }
 .band-mean { margin-top: 14px; font-size: 21px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
 
@@ -76,9 +77,18 @@
 .r-sec-sub { margin: 6px 0 18px; font-size: 15px; line-height: 1.45; color: var(--ink-3); }
 
 .r-foot { display: flex; justify-content: center; margin: 34px 0 6px; }
-.r .btn.ghost { min-width: 160px; color: var(--blue-press); background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .9)); } /* the clear token glass drops under 4.5:1 over the blue sky */
-.disclaimer { margin-top: 16px; text-align: center; font-size: 15px; color: var(--ink-2); } /* bottom of the sky is the palest: 6.6:1 or more */
-.sources { margin-top: 6px; text-align: center; font-size: 14px; color: var(--ink-2); }
+.r .btn.ghost { min-width: 160px; } /* on the bare sky: the clear glass gets the adaptive frost and its own blur */
+.r .btn.ghost, .disclaimer, .sources {
+  background: radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 80%), var(--frost);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+}
+.r .btn.ghost:hover { background: rgb(255 255 255 / calc(var(--frost-a) + .2)); }
+/* the disclaimer and the sources sit on the bare sky: each gets a small frosted plate */
+.disclaimer, .sources { width: fit-content; max-width: 100%; margin-inline: auto; padding: 8px 16px; border-radius: 16px; text-align: center; color: var(--ink-2); box-shadow: 0 4px 14px rgba(20, 45, 95, .1), var(--glass-glow); }
+.disclaimer { margin-top: 16px; font-size: 15px; }
+.sources { margin-top: 8px; padding-block: 0; font-size: 14px; }
+/* controls on the bare sky: a white halo inside the blue ring keeps the focus visible over a night sky too */
+.r-text-btn:focus-visible, .r .btn.ghost:focus-visible, .sources a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
 .sources a { display: inline-block; padding: 12px 6px; color: var(--blue-press); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 600px) {
@@ -111,9 +121,11 @@
 }
 @keyframes r-fade { from { opacity: 0; } }
 
-@media (prefers-reduced-transparency: reduce) { .r-text-btn { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .r-text-btn, .r .btn.ghost, .disclaimer, .sources, .band { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 @media (prefers-contrast: more) {
-  .band, .r-say, .r-text-btn { border-color: var(--ink); background: #fff; }
+  .band, .r-say, .r-text-btn, .disclaimer, .sources { border: 1px solid var(--ink); background: #fff; }
 }
 @media (forced-colors: active) {
   .dial .track { stroke: GrayText; } .dial .arc { stroke: Highlight; } .dial .ticks { stroke: CanvasText; opacity: 1; }

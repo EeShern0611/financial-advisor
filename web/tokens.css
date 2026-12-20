@@ -6,29 +6,40 @@
   --sky-1: #f7f9fc;
   --sky-2: #e8eef6;
   --sky-3: #dce6f3;
-  /* ink (on glass-strong / white) */
-  --ink: #1b2430;        /* 15:1 on white */
-  --ink-2: #44526a;      /* 7.6:1 on white */
-  --ink-3: #4f5e76;      /* 6.4:1 on white, captions */
-  /* blue accent (text and filled buttons with white text) */
-  --blue: #0066d6;       /* 5.4:1 on white; white text on it 5.4:1 */
-  --blue-press: #0055b3;
+  /* ink: dark enough to stay >= 4.5:1 on the thinnest frost over the darkest sky (see --frost-a) */
+  --ink: #1b2430;        /* 15.7:1 on white */
+  --ink-2: #333f52;      /* 10.6:1 on white */
+  --ink-3: #3a4659;      /* 9.5:1 on white, captions */
+  /* blue accent */
+  --blue: #0066d6;       /* fills, rings, slider; not small text on thin glass */
+  --blue-press: #00468f; /* blue TEXT on glass: 9.3:1 on white */
   --blue-bright: #3b97ff; /* decoration only: rings, glows, never small text */
   --blue-tint: rgba(10, 132, 255, .12);
   --blue-line: rgba(10, 132, 255, .35);
-  /* bands: every colour >= 4.5:1 on white; verify again if you change one */
+  /* bands: graphics use the bright colour, text the deep one (each >= 9:1 on white, >= 4.5:1 on any frost) */
   --band-low: #157347;
-  --band-mod: #d97500;   /* orange for rings and bars only (3.2:1 on white, fine for graphics); text uses --band-mod-text */
+  --band-mod: #d97500;
   --band-high: #cc3d0b;
   --band-crit: #b3261e;
-  --band-low-text: var(--band-low); --band-mod-text: var(--ink-2); --band-high-text: var(--band-high); --band-crit-text: var(--band-crit);
-  /* liquid glass */
-  --glass: rgba(255, 255, 255, .52);
-  --glass-strong: rgba(255, 255, 255, .80);   /* any area that holds reading text */
+  --band-low-text: #0f5232; --band-mod-text: var(--ink-2); --band-high-text: #832707; --band-crit-text: #8a1d17;
+  /* liquid glass. --sky-day (0 night .. 1 day) comes from sky.js; --sky-t only reaches "day" once the sky is
+     clearly bright, so a twilight that sky.js still calls .3 day gets the full night frost */
+  --sky-t: clamp(0, (var(--sky-day, 1) - .3) / .6, 1);
+  --frost-a: calc(.78 - .26 * var(--sky-t));          /* text cards: .52 by day .. .78 at night */
+  --frost: rgb(255 255 255 / var(--frost-a));
+  --frost-strong: rgb(255 255 255 / calc(var(--frost-a) + .08)); /* long reading (result cards) */
+  --clear: rgba(255, 255, 255, .2);                    /* controls that sit on a card that already frosts */
+  --clear-hover: rgba(255, 255, 255, .42);
+  --glass: var(--frost);
+  --glass-strong: var(--frost-strong);
   --glass-edge: rgba(255, 255, 255, .85);
   --glass-edge-dim: rgba(255, 255, 255, .35);
-  --glass-shadow: 0 10px 40px rgba(38, 72, 125, .14), 0 2px 8px rgba(38, 72, 125, .08);
-  --glass-blur: blur(22px) saturate(1.7);
+  /* the rim: bright at top-left and bottom-right, fading along the sides (drawn by .glass::after / control::after) */
+  --rim: linear-gradient(135deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .28) 26%, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .28) 74%, rgba(255, 255, 255, .85) 100%);
+  --glass-shadow: 0 10px 40px rgba(20, 45, 95, .16), 0 2px 8px rgba(20, 45, 95, .08);
+  --glass-glow: inset 0 0 22px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .55);
+  --glass-blur: blur(24px) saturate(1.8) brightness(1.04);
+  --focus: #0058c4;
   --hairline: rgba(27, 36, 48, .12);
   /* shape + type + motion */
   --r-lg: 32px;
@@ -53,70 +64,83 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* the glass material: use on floating/functional layers (cards, bars, pills, buttons) */
+/* the glass material for cards (lobby card, result cards, pop-outs): see-through frost, rim, inner glow */
 .glass {
-  background: var(--glass);
+  position: relative;
+  background: radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 60%), var(--glass);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-edge-dim);
+  border: 0;
+  box-shadow: var(--glass-shadow), var(--glass-glow);
   border-radius: var(--r-lg);
 }
-/* .glass.strong must come before the fallbacks so they can override it */
-.glass.strong { background: var(--glass-strong); }
+.glass.strong { background: radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 60%), var(--glass-strong); }
+/* the rim: a 1.5px gradient ring cut out with a mask so it follows any radius */
+.glass::after, .btn::after, .pill::after, .choice::after, .step-btn::after, label.chip span::after, .r-text-btn::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* fallbacks come after .glass.strong so they win */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass.strong { background: rgba(255, 255, 255, .92); }
+  :root { --frost-a: .93; --clear: rgba(255, 255, 255, .5); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass.strong { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-  :root { --ink-3: #3a465a; --blue: #004fb0; }
-  .glass, .glass.strong { border-color: var(--ink); background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root { --ink-2: #2a3445; --ink-3: #2e394b; --blue: #004fb0; }
+  .glass, .glass.strong { border: 1px solid var(--ink); background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* buttons: iOS-style liquid glass. Primary = tinted blue glass, secondary = clear frosted glass.
-   Press: squash to .9; release: spring back with an overshoot (flow.js plays the same bounce for quick taps and keyboard). */
+/* buttons: iOS-style liquid glass. Primary = blue-tinted see-through glass with white text; secondary = clear glass, dark ink.
+   Both: a specular streak along the top, a soft inner glow, the gradient rim (::after above).
+   Inner controls carry no backdrop-filter of their own: the card under them already blurs the sky (fewer blur layers).
+   Press: squash to .92; release: spring back with an overshoot (flow.js plays the same bounce for quick taps and keyboard). */
 .btn, .btn.ghost, .pill, .choice, .step-btn, label.chip span, .link {
   --bounce: cubic-bezier(.34, 1.75, .5, 1);
   transition: transform .6s var(--bounce), background .25s, box-shadow .25s, color .2s;
 }
 .btn:active, .pill:active, .choice:active, .step-btn:active, .link:active { transform: scale(.92); transition-duration: .12s, .25s, .25s, .2s; }
+.btn, .pill, .choice, .step-btn, label.chip span { position: relative; }
 .btn {
-  position: relative; isolation: isolate; appearance: none; border: 1px solid rgba(255, 255, 255, .5); cursor: pointer; font: 600 17px/1 var(--font);
+  isolation: isolate; appearance: none; border: 0; cursor: pointer; font: 600 17px/1 var(--font);
   min-height: var(--tap); padding: 0 26px; border-radius: var(--r-pill);
-  color: #fff; background: linear-gradient(180deg, #0a72e2 0%, #0058b8 100%);
-  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
-  box-shadow: 0 10px 26px rgba(0, 92, 200, .38), 0 2px 5px rgba(0, 50, 120, .28),
-              inset 0 1.5px 1px rgba(255, 255, 255, .75), inset 0 -2px 4px rgba(120, 190, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  --tint: 0, 62, 160; --tint-a: .78; /* the lowest tint that keeps white text >= 4.5:1 even over a white cloud */
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 30, 80, .35);
+  background:
+    radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 80%),   /* specular streak */
+    linear-gradient(180deg, rgba(var(--tint), calc(var(--tint-a) - .04)), rgba(var(--tint), calc(var(--tint-a) + .06)));
+  box-shadow: 0 8px 22px rgba(0, 60, 150, .28), 0 1px 3px rgba(0, 40, 110, .2),
+              inset 0 0 14px rgba(160, 210, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
-.btn::before { /* the glossy highlight that makes it read as glass */
-  content: ""; position: absolute; z-index: -1; left: 9%; right: 9%; top: 3px; height: 38%; border-radius: var(--r-pill);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0)); pointer-events: none;
-}
-.btn:hover { background: linear-gradient(180deg, #0a72e2 0%, #0058b8 100%); filter: brightness(1.08); }
+.btn:hover { --tint-a: .86; }
 .btn[disabled] { opacity: .5; cursor: default; }
 .btn.ghost, .pill, .choice, .step-btn, label.chip span {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .56));
-  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
-  border: 1px solid rgba(255, 255, 255, .95);
-  box-shadow: 0 8px 22px rgba(30, 80, 150, .16), 0 1px 3px rgba(30, 80, 150, .12),
-              inset 0 1.5px 0 #fff, inset 0 -1.5px 2px rgba(150, 200, 255, .35), inset 0 0 10px rgba(255, 255, 255, .4);
+  color: var(--ink); text-shadow: none; border: 0;
+  background:
+    radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 80%),
+    var(--clear);
+  box-shadow: 0 6px 18px rgba(20, 50, 110, .12), 0 1px 2px rgba(20, 50, 110, .1), var(--glass-glow);
 }
-.btn.ghost { color: var(--blue); }
-.btn.ghost:hover, .pill:hover, .choice:hover, .step-btn:hover, label.chip:hover span { background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .78)); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .btn.ghost, .pill, .choice, .step-btn, label.chip span { background: #fff; }
+.btn.ghost:hover, .pill:hover, .choice:hover, .step-btn:hover, label.chip:hover span {
+  background: radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 80%), var(--clear-hover);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .btn, .btn.ghost, .pill, .choice, .step-btn, label.chip span { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .btn.ghost, .pill, .choice, .step-btn, label.chip span { background: #fff; }
-  .btn { background: var(--blue); }
-  .btn::before { display: none; }
+  .btn, .btn.ghost, .pill, .choice, .step-btn, label.chip span { -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
+  .btn.ghost, .pill, .choice, .step-btn, label.chip span, .btn.ghost:hover, .pill:hover, .choice:hover, .step-btn:hover, label.chip:hover span { background: #fff; }
+  .btn, .btn:hover { background: var(--blue); }
 }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
-@media print { html, body { background: #fff; } .glass { box-shadow: none; background: #fff; border: 1px solid #999; } }
+@media (forced-colors: active) {
+  .glass::after, .btn::after, .pill::after, .choice::after, .step-btn::after, label.chip span::after, .r-text-btn::after { display: none; }
+}
+@media print {
+  html, body { background: #fff; } .glass { box-shadow: none; background: #fff; border: 1px solid #999; }
+  .glass::after, .btn::after, .pill::after, .choice::after, .step-btn::after, label.chip span::after, .r-text-btn::after { display: none; }
+}

@@ -1,33 +1,8 @@
 /* Lobby, the sky behind every screen, and the shared pills + pop-outs. Tokens and .glass/.btn come from tokens.css. */
 
-/* ---------- sky: a day sky (gradient on body) with a sun glow and soft cumulus drifting very slowly ---------- */
+/* the sky itself is sky.js / sky.css; this file keeps only the layer and the shared SVG defs */
 .sky-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.sun { position: absolute; left: -8vw; top: -14vw; width: 46vw; height: 46vw; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 252, 235, .55) 38%, rgba(255, 255, 255, 0) 100%); }
-/* a cloud is a row of overlapping puffs: bright on top, blue-grey underneath, then a soft drop shadow for the flat base */
-.sc { position: absolute; width: var(--w); aspect-ratio: 3 / 1; opacity: var(--o, 1);
-  --p: radial-gradient(closest-side at 50% 40%, #fff 0, #fff 34%, rgba(246, 250, 255, .92) 56%, rgba(226, 238, 250, .5) 78%, rgba(226, 238, 250, 0) 100%);
-  background:
-    var(--p) 2% 84% / 34% 70% no-repeat, var(--p) 16% 58% / 38% 96% no-repeat, var(--p) 38% 26% / 44% 112% no-repeat,
-    var(--p) 62% 46% / 40% 100% no-repeat, var(--p) 84% 66% / 36% 84% no-repeat, var(--p) 98% 86% / 30% 64% no-repeat,
-    var(--p) 50% 104% / 96% 58% no-repeat;
-  filter: blur(3px) drop-shadow(0 18px 16px rgba(58, 104, 170, .2)); }
-.c1 { --w: 58vw; left: -12vw; top: 9vh; }
-.c2 { --w: 44vw; right: -10vw; top: 31vh; --o: .9; }
-.c3 { --w: 70vw; left: 22vw; top: 64vh; --o: .85; }
-.c4 { --w: 30vw; left: 6vw; top: 48vh; --o: .7; }
-.c5 { --w: 36vw; right: 4vw; top: 6vh; --o: .75; }
-@media (prefers-reduced-motion: no-preference) {
-  .c1 { animation: sky-drift 150s ease-in-out infinite alternate; }
-  .c2 { animation: sky-drift 190s -70s ease-in-out infinite alternate-reverse; }
-  .c3 { animation: sky-drift 230s -40s ease-in-out infinite alternate; }
-  .c4 { animation: sky-drift 170s -90s ease-in-out infinite alternate-reverse; }
-  .c5 { animation: sky-drift 210s -20s ease-in-out infinite alternate; }
-  @keyframes sky-drift { to { transform: translateX(9vw); } }
-}
-/* the drifting sky re-blurs the glass behind it every frame: only the lobby (no big glass) keeps it moving */
-body:has(#form-view:not([hidden])) .sc, body:has(#result-view:not([hidden])) .sc { animation-play-state: paused; }
 .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
 
 main { position: relative; z-index: 1; }
@@ -38,7 +13,13 @@ main { position: relative; z-index: 1; }
 }
 .skip:focus { top: 12px; }
 .foot { position: relative; z-index: 1; margin: 0; padding: 8px 20px 24px; text-align: center; font-size: 14px; color: var(--ink-2); }
-.foot p { margin: 0; }
+/* it sits on the bare sky, so it gets its own small frosted plate (legible at sunset and night too) */
+.foot p {
+  display: inline-block; max-width: 46em; margin: 0; padding: 8px 16px; border-radius: 16px;
+  background: var(--frost); -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: 0 4px 14px rgba(20, 45, 95, .1), var(--glass-glow);
+}
+.foot p:empty { display: none; }
 
 /* ---------- lobby ---------- */
 .lobby { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 120px 20px 48px; }
@@ -59,21 +40,21 @@ main { position: relative; z-index: 1; }
 .pill {
   appearance: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: var(--tap); padding: 0 20px; border-radius: var(--r-pill);
-  font: 600 16px/1.2 var(--font); color: var(--blue-press); /* the deeper blue keeps 4.5:1 on tinted glass */
+  font: 600 16px/1.2 var(--font); color: var(--ink);
 }
-.pill[aria-expanded="true"] { background: #fff; box-shadow: 0 0 0 2px var(--blue-line), 0 8px 22px rgba(30, 80, 150, .16); }
+.pill[aria-expanded="true"] { background: rgba(255, 255, 255, .7); box-shadow: 0 0 0 2px var(--blue-line), 0 8px 22px rgba(30, 80, 150, .16), var(--glass-glow); }
 
 /* ---------- pop-outs: native popovers that grow out of the pill that opened them ---------- */
 .popout[popover] {
   position: fixed; inset: auto; margin: 0; padding: 20px;
   width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
   color: var(--ink); border-radius: var(--r-md); text-align: left;
-  --glass-strong: rgba(255, 255, 255, .93); /* it covers text, so keep that text from showing through */
+  --glass-strong: rgb(255 255 255 / calc(var(--frost-a) + .12)); /* it floats over other text: thicker frost so that text cannot show through */
 }
 .popout h2 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.01em; }
 .popout .muted { color: var(--ink-2); }
 .popout .small { font-size: 14px; }
-.popout a { color: var(--blue); }
+.popout a { color: var(--blue-press); }
 @media (prefers-reduced-motion: no-preference) {
   .popout[popover] {
     transition: opacity .28s var(--ease), transform .4s var(--spring), overlay .4s allow-discrete, display .4s allow-discrete;
@@ -90,14 +71,19 @@ main { position: relative; z-index: 1; }
 .persona-list { display: grid; gap: 8px; }
 .persona-list .chip {
   appearance: none; cursor: pointer; min-height: 52px; padding: 0 18px; border-radius: var(--r-pill); text-align: left;
-  font: 600 17px/1.2 var(--font); color: var(--ink); background: rgba(255, 255, 255, .8); border: 1px solid var(--hairline);
+  font: 600 17px/1.2 var(--font); color: var(--ink); background: rgba(255, 255, 255, .45); border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 2px 8px rgba(20, 45, 95, .08), var(--glass-glow);
   transition: transform .3s var(--spring), background .2s;
 }
-.persona-list .chip:hover { background: #fff; transform: translateX(2px); }
-.persona-list .chip::after { content: "›"; float: right; color: var(--blue); font-size: 22px; line-height: .9; }
+.persona-list .chip:hover { background: rgba(255, 255, 255, .75); transform: translateX(2px); }
+.persona-list .chip::after { content: "›"; float: right; color: var(--blue-press); font-size: 22px; line-height: .9; }
 .how ol { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 6px; }
 .how .privacy { margin: 0; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 15px; color: var(--ink-2); }
 
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .foot p, .persona-list .chip, .pill[aria-expanded="true"] { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) { .foot p { border: 1px solid var(--ink); } }
 @media (forced-colors: active) {
   .sky-bg, .lobby-cat { display: none; }
   .pill, .persona-list .chip { border: 1px solid ButtonText; }
