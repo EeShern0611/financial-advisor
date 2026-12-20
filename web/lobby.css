@@ -42,14 +42,14 @@ main { position: relative; z-index: 1; }
   min-height: var(--tap); padding: 0 20px; border-radius: var(--r-pill);
   font: 600 16px/1.2 var(--font); color: var(--ink);
 }
-.pill[aria-expanded="true"] { background: rgba(255, 255, 255, .7); box-shadow: 0 0 0 2px var(--blue-line), 0 8px 22px rgba(30, 80, 150, .16), var(--glass-glow); }
+.pill[aria-expanded="true"] { background: rgba(255, 255, 255, .32); box-shadow: 0 0 0 2px var(--blue-line), 0 8px 22px rgba(30, 80, 150, .16), var(--glass-glow); }
 
 /* ---------- pop-outs: native popovers that grow out of the pill that opened them ---------- */
 .popout[popover] {
   position: fixed; inset: auto; margin: 0; padding: 20px;
   width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
   color: var(--ink); border-radius: var(--r-md); text-align: left;
-  --glass-strong: rgb(255 255 255 / calc(var(--frost-a) + .12)); /* it floats over other text: thicker frost so that text cannot show through */
+  --glass-strong: rgb(255 255 255 / calc(var(--frost-a) + .3)); /* it floats over other text: thicker frost so that text cannot show through */
 }
 .popout h2 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.01em; }
 .popout .muted { color: var(--ink-2); }

@@ -43,13 +43,16 @@
   padding: 15% 13% 7.5%; text-align: center;
   clip-path: url(#clip-wide);
   /* see-through frost (adapts to the sky: thin by day, thicker at night), a soft sheen top-left */
-  background: radial-gradient(70% 50% at 30% 8%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 70%), var(--frost);
+  /* feathered: the sky-tinted frost is full strength under the text and thins towards the puffs, so the edge melts into the sky */
+  background: radial-gradient(70% 50% at 30% 8%, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 70%),
+              radial-gradient(62% 58% at 50% 54%, rgb(var(--st-r) var(--st-g) var(--st-b) / calc(var(--frost-a) + .04)) 55%,
+                                                  rgb(var(--st-r) var(--st-g) var(--st-b) / calc(var(--frost-a) * .35)) 100%);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
 .cloud-shadow { position: absolute; z-index: 0; inset: 0; filter: blur(18px); transform: translateY(18px) scale(.97); pointer-events: none; }
-.cloud-shadow i { position: absolute; inset: 0; clip-path: url(#clip-wide); background: rgba(38, 72, 125, .17); }
+.cloud-shadow i { position: absolute; inset: 0; clip-path: url(#clip-wide); background: rgba(38, 72, 125, .08); }
 /* the bright rim: the cloud outline drawn on top (half the stroke is clipped away, leaving a crisp inner edge) */
-.rim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: url(#rim-g); stroke-width: 3.5; filter: drop-shadow(0 0 7px rgba(255, 255, 255, .65)); } /* the glow is the inner light of the glass */
+.rim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: url(#rim-g); stroke-width: 3.5; opacity: .5; filter: drop-shadow(0 0 9px rgba(255, 255, 255, .5)); } /* soft, so the cloud is not a pasted cut-out */ /* the glow is the inner light of the glass */
 .rim.tall { display: none; }
 
 .eyebrow { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -63,9 +66,11 @@
 /* inputs: one big pill field */
 .field {
   display: inline-flex; align-items: center; gap: 8px; width: min(320px, 100%); min-height: 58px; padding: 0 20px;
-  border-radius: var(--r-pill); background: rgba(255, 255, 255, .6); border: 1px solid rgba(27, 36, 48, .18);
-  box-shadow: inset 0 1px 3px rgba(20, 45, 95, .1), inset 0 -1px 0 rgba(255, 255, 255, .7);
+  /* a clear recessed well: shadow pressed in along the top, light caught along the bottom edge */
+  border-radius: var(--r-pill); background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: inset 0 2px 5px rgba(20, 45, 95, .16), inset 0 -1.5px 1px rgba(255, 255, 255, .75), 0 1px 0 rgba(255, 255, 255, .35);
 }
+.field:focus-within { background: rgba(255, 255, 255, .22); }
 .field:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
 .field input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; outline: none; font: 600 22px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
 .field.select { padding: 0; }
@@ -99,10 +104,11 @@
 }
 .choice[aria-pressed="true"], label.chip input:checked + span {
   /* selected = the primary glass of .btn (tokens.css) */
-  color: #fff; text-shadow: 0 1px 2px rgba(0, 30, 80, .35);
-  background: radial-gradient(70% 55% at 50% -12%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 80%),
-              linear-gradient(180deg, rgba(0, 62, 160, .74), rgba(0, 62, 160, .84));
-  box-shadow: 0 8px 22px rgba(0, 60, 150, .28), 0 1px 3px rgba(0, 40, 110, .2), inset 0 0 14px rgba(160, 210, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 25, 70, .55), 0 0 8px rgba(0, 25, 70, .3);
+  background: radial-gradient(56% 30% at 50% 0%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 100%),
+              linear-gradient(180deg, rgba(0, 34, 108, .62), rgba(0, 34, 108, .76));
+  box-shadow: 0 8px 22px rgba(0, 50, 140, .24), 0 1px 3px rgba(0, 40, 110, .18),
+              inset 0 1.5px 1px rgba(255, 255, 255, .8), inset 0 -2px 4px rgba(140, 200, 255, .55), inset 0 0 12px rgba(150, 205, 255, .45);
 }
 .choice[aria-pressed="true"]::before, label.chip input:checked + span::before { content: "✓"; margin-right: 8px; } /* never colour alone */
 .choices.many .choice { min-width: 0; min-height: var(--tap); padding: 0 18px; font-size: 16px; }
@@ -121,8 +127,8 @@ label.chip input:focus-visible + span { outline: 3px solid var(--focus); outline
 /* take-home pay pops out under the salary */
 .capsule {
   display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0 6px 0 20px; min-height: 52px; border-radius: var(--r-pill);
-  font-weight: 650; color: var(--ink); background: rgba(235, 244, 255, .62); border: 1px solid rgba(255, 255, 255, .8);
-  box-shadow: 0 4px 14px rgba(20, 50, 110, .1), var(--glass-glow);
+  font-weight: 650; color: var(--ink); background: rgba(235, 244, 255, .16); border: 0;
+  box-shadow: 0 4px 14px rgba(20, 50, 110, .1), var(--lens);
 }
 .capsule.error { color: var(--band-crit-text); padding-right: 20px; font-weight: 600; max-width: 30em; }
 .link { appearance: none; cursor: pointer; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; font: 600 15px/1 var(--font); color: var(--blue-press); }
@@ -188,6 +194,7 @@ label.chip input:focus-visible + span { outline: 3px solid var(--focus); outline
   .stage { padding-top: 112px; }
   .cloud { clip-path: url(#clip-tall); aspect-ratio: 1000 / 1100; padding: 34% 11% 11%; gap: 12px; } /* flow.js fitCloud() refines the top and bottom padding */
   .cloud-shadow i { clip-path: url(#clip-tall); }
+  .cloud { background-size: 100% 100%, 150% 120%; background-position: 0 0, 50% 50%; } /* the tall cloud fills with text: feather only the outer edge */
   .rim.wide { display: none; }
   .rim.tall { display: block; }
   .cloud-bob { --cat-size: clamp(58px, 20cqi, 84px); }
@@ -216,20 +223,27 @@ label.chip input:focus-visible + span { outline: 3px solid var(--focus); outline
 }
 :root {
   --cloud-9: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M2 100C2 78 10 62 26 56C26 30 56 14 84 26C92 30 97 32 100 32C112 12 132 0 150 0C168 0 188 12 200 32C203 32 208 30 216 26C244 14 274 30 274 56C290 62 298 78 298 100C298 125 290 140 278 150C290 160 298 175 298 200C298 240 290 270 270 284C250 296 220 296 200 296L100 296C80 296 50 296 30 284C10 270 2 240 2 200C2 175 10 160 22 150C10 140 2 125 2 100Z'/%3E%3C/svg%3E");
-  --cloud-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M2 100C2 78 10 62 26 56C26 30 56 14 84 26C92 30 97 32 100 32C112 12 132 0 150 0C168 0 188 12 200 32C203 32 208 30 216 26C244 14 274 30 274 56C290 62 298 78 298 100C298 125 290 140 278 150C290 160 298 175 298 200C298 240 290 270 270 284C250 296 220 296 200 296L100 296C80 296 50 296 30 284C10 270 2 240 2 200C2 175 10 160 22 150C10 140 2 125 2 100Z' fill='none' stroke='%23fff' stroke-opacity='.95' stroke-width='5'/%3E%3C/svg%3E");
+  --cloud-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M2 100C2 78 10 62 26 56C26 30 56 14 84 26C92 30 97 32 100 32C112 12 132 0 150 0C168 0 188 12 200 32C203 32 208 30 216 26C244 14 274 30 274 56C290 62 298 78 298 100C298 125 290 140 278 150C290 160 298 175 298 200C298 240 290 270 270 284C250 296 220 296 200 296L100 296C80 296 50 296 30 284C10 270 2 240 2 200C2 175 10 160 22 150C10 140 2 125 2 100Z' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='5'/%3E%3C/svg%3E");
 }
 @media (prefers-contrast: more) { :root { --cloud-rim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cpath d='M2 100C2 78 10 62 26 56C26 30 56 14 84 26C92 30 97 32 100 32C112 12 132 0 150 0C168 0 188 12 200 32C203 32 208 30 216 26C244 14 274 30 274 56C290 62 298 78 298 100C298 125 290 140 278 150C290 160 298 175 298 200C298 240 290 270 270 284C250 296 220 296 200 296L100 296C80 296 50 296 30 284C10 270 2 240 2 200C2 175 10 160 22 150C10 140 2 125 2 100Z' fill='none' stroke='%231b2430' stroke-width='8'/%3E%3C/svg%3E"); } }
 
 /* ---------- fallbacks ---------- */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cloud { background: rgba(255, 255, 255, .93); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cloud { background: rgba(255, 255, 255, .93); }
+  .choice[aria-pressed="true"], label.chip input:checked + span { background: rgba(0, 44, 128, .84); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .choice[aria-pressed="true"], label.chip input:checked + span { background: var(--blue); text-shadow: none; }
+}
 @media (prefers-reduced-transparency: reduce) {
   .cloud, .portal { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .capsule, .field { background: #fff; }
+  .capsule, .field, .field:focus-within { background: #fff; }
+  .field { border-color: rgba(27, 36, 48, .18); }
   .perch:not(.front) { z-index: 2; } /* the cat cannot hide behind solid glass: it sits on the edge instead */
 }
 @media (prefers-contrast: more) {
   .cloud { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .rim { stroke: var(--ink); stroke-width: 4; }
+  .rim { stroke: var(--ink); stroke-width: 4; opacity: 1; }
   .field, .choice, label.chip span, .step-btn { border: 1px solid var(--ink); }
   .portal { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .rim { filter: none; }
