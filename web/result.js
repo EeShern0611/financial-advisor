@@ -2,8 +2,10 @@
 // ---------- result ----------
 // Result-screen text kept next to the code that uses it (core.js holds the shared strings).
 Object.assign(STRINGS, {
-  'r.pillDrivers': "See what's driving it", 'r.pillPlan': 'What to do first', 'r.pillWi': 'Try what-ifs', 'r.pillAsk': 'Ask a question',
-  'r.more': 'Also on your list', 'r.moreSliders': 'More to adjust', 'r.startOver': 'Start over',
+  'r.edit': 'Edit answers', 'r.driversTitle': "What's driving your score", 'r.planTitle': 'What to do first',
+  'r.planSub': 'Best value first. Open a step to see what it changes.', 'r.wiTitle': 'Try it yourself',
+  'r.showMore': 'Show {n} more', 'r.showLess': 'Show fewer', 'r.calm': 'No danger found in: {list}.',
+  'r.moreSliders': 'More to adjust', 'r.startOver': 'Start over', 'r.from': 'Your score would go from {a} to {b}.',
   'r.catLow': 'Looking steady. Keep it up!', 'r.catMod': 'A few things need care.',
   'r.catHigh': "Under pressure. Let's fix it.", 'r.catCrit': 'Serious, but fixable. Start small.',
   'r.catBetter': 'That cuts {n} points of danger.', 'r.catWorse': 'That adds {n} points of danger.'
@@ -29,7 +31,8 @@ function setResultCat(band, line) {
 function renderResult(fresh = false) {
   $('dial-card').classList.remove('loading');
   $('ask-card').hidden = !askAvailable;
-  if (fresh) closeAllPops();
+  if (fresh) { $('more-wrap').open = false; openActs.clear(); }
+  $('wi-reset').hidden = !Object.keys(wi).length;
   const sc = current.score;
   const glyph = (BANDS[sc.band] || BANDS.Moderate)[2];
   $('result-view').dataset.band = sc.band;
@@ -54,15 +57,6 @@ function renderResult(fresh = false) {
   delta.hidden = current === base;
   if (current !== base) delta.textContent = t('was', { n: Math.round(base.score.total) });
 
-  $('subs').replaceChildren(...SUBS.map((k) => {
-    const v = Math.round(sc.subscores[k] ?? 0);
-    const b = bandOf(v);
-    return h('li', { class: 'sub' },
-      h('span', { class: 'sub-label', text: t('sub.' + k) }),
-      h('span', { class: 'sub-val b-' + b }, bandIcon(BANDS[b][2]), h('strong', { text: String(v) }), h('span', { class: 'sub-band', text: t('bandShort.' + b) })),
-      h('div', { class: 'meter', 'aria-hidden': 'true' }, h('i', { style: `--v:${v / 100}` })));
-  }));
-
   // the cat sums up the result, or the what-if change
   let line = t(CAT_LINE[sc.band] || 'r.catMod');
   if (current !== base) {
@@ -73,25 +67,45 @@ function renderResult(fresh = false) {
   setResultCat(sc.band, line);
 
   const ex = current === base ? explain : null; // the explain text describes the real answers, not a what-if
-  const probs = sc.problems.map((p) => {
-    const ai = ex?.problems?.find((x) => x.code === p.code)?.text;
-    return h('li', null, h('span', { class: 'row-title', text: t('sub.' + p.code) }), h('span', { class: 'row-text', text: ai || problemText(p) }));
-  });
-  // only the three biggest show on the score card; the rest wait behind "See what's driving it"
-  $('problems').replaceChildren(...(probs.length ? probs.slice(0, 3) : [h('li', { class: 'empty', text: t('noProblems') })]));
-  $('problems-more').replaceChildren(...probs.slice(3));
-  $('more-wrap').hidden = probs.length <= 3;
+  // drivers: ranked problems, each with its area score as a number, a band word and a bar (never colour alone);
+  // areas with some danger but no problem entry follow, areas at 0 are named in one calm line, so all six stay visible
+  const row = (code, text) => {
+    const v = Math.round(sc.subscores[code] ?? 0), b = bandOf(v);
+    return h('li', { class: 'drv' },
+      h('div', { class: 'drv-head' },
+        h('span', { class: 'row-title', text: t('sub.' + code) }),
+        h('span', { class: 'sub-val b-' + b }, bandIcon(BANDS[b][2]), h('span', { text: t('bandShort.' + b) }), h('strong', { text: String(v) }))),
+      h('div', { class: 'meter b-' + b, 'aria-hidden': 'true' }, h('i', { style: `--v:${v / 100}` })),
+      text ? h('p', { class: 'row-text', text }) : null);
+  };
+  const listed = new Set(sc.problems.map((p) => p.code));
+  const rows = [
+    ...sc.problems.map((p) => row(p.code, ex?.problems?.find((x) => x.code === p.code)?.text || problemText(p))),
+    ...SUBS.filter((k) => !listed.has(k) && Math.round(sc.subscores[k] ?? 0) > 0).map((k) => row(k, null))];
+  const calm = SUBS.filter((k) => !listed.has(k) && Math.round(sc.subscores[k] ?? 0) === 0).map((k) => t('sub.' + k));
+  // the three biggest show; the rest wait behind one disclosure row
+  $('problems').replaceChildren(...(rows.length ? rows.slice(0, 3) : [h('li', { class: 'empty', text: t('noProblems') })]));
+  $('problems-more').replaceChildren(...rows.slice(3));
+  $('more-wrap').hidden = rows.length <= 3;
+  $('more-label').textContent = $('more-wrap').open ? t('r.showLess') : t('r.showMore', { n: rows.length - 3 });
+  $('calm').hidden = !calm.length;
+  $('calm').textContent = t('r.calm', { list: calm.join(', ') });
 
+  // plan: one row per step with its score change; the detail opens in place (state kept across what-if re-renders)
   const acts = current.actions.map((a) => {
     const ai = ex?.plan?.find((x) => x.code === a.code)?.text;
     const key = 'a.' + a.code + (a.params?.count != null && STRINGS['a.' + a.code + '_n'] ? '_n' : '');
     // the 51 floor can hide every score change: then the action is shown by the RM it takes off the monthly shortfall
     const cut = a.delta <= 0 && a.shortfall_reduction > 0 ? fmt(a.shortfall_reduction) : null;
-    const text = ai || t(key, a.params) + (cut ? t('sentSep') + t('shortfallLine', { n: cut }) : '');
-    return h('li', null,
-      h('div', { class: 'act-head' }, h('span', { class: 'act-text', text }),
-        h('span', { class: 'pts', text: cut ? t('shortfallPill', { n: cut }) : t('points', { n: Math.round(a.delta * 10) / 10 }) })),
-      h('div', { class: 'act-meta', text: t('after', { n: Math.round(a.score_after) }) + ' · ' + t('effort', { e: t('effort.' + a.effort) }) }));
+    const d = h('details', { class: 'act', 'data-code': a.code, open: openActs.has(a.code) },
+      h('summary', { class: 'act-head' },
+        h('span', { class: 'act-text', text: ai || t(key, a.params) }),
+        h('span', { class: 'pts', text: cut ? t('shortfallPill', { n: cut }) : t('points', { n: Math.round(a.delta * 10) / 10 }) }),
+        chev()),
+      h('div', { class: 'act-meta' },
+        cut ? h('p', { text: t('shortfallLine', { n: cut }) }) : null,
+        h('p', { text: t('after', { n: Math.round(a.score_after) }) + ' · ' + t('effort', { e: t('effort.' + a.effort) }) })));
+    return h('li', null, d);
   });
   // Empty plan: either nothing to fix, or the score is floored (e.g. missed payments) so no single change helps.
   $('actions').replaceChildren(...(acts.length ? acts : [h('li', { class: 'empty', text: t(sc.total <= 25 ? 'noActionsLow' : 'noActionsHigh') })]));
@@ -116,52 +130,21 @@ function problemText(p) {
   return s === k ? p.code : s;
 }
 
-// ---------- pop-out sections: the detail opens from a pill with a spring pop ----------
-const POPS = { 'pill-drivers': 'pop-drivers', 'pill-plan': 'pop-plan', 'pill-wi': 'whatif-card', 'pill-ask': 'ask-card' };
-const pillOf = (popId) => $(Object.keys(POPS).find((k) => POPS[k] === popId));
-
-function closePop(popId, instant) {
-  const el = $(popId);
-  if (!el.classList.contains('open')) return;
-  pillOf(popId).setAttribute('aria-expanded', 'false');
-  const tok = el._tok = (el._tok || 0) + 1;
-  if (instant || !motionOK()) { el.classList.remove('open', 'out'); return; }
-  el.classList.add('out'); // short fade-out; the timer (not animationend) guarantees no stuck half-state
-  setTimeout(() => { if (el._tok === tok) el.classList.remove('open', 'out'); }, 180);
+// ---------- disclosure rows (native <details>): no pills, the detail opens in place ----------
+const openActs = new Set(); // plan steps the person opened, kept while what-if re-renders the list
+function chev() {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  s.setAttribute('viewBox', '0 0 12 12'); s.setAttribute('class', 'chev'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  p.setAttribute('d', 'M2.5 4.5L6 8l3.5-3.5'); s.append(p);
+  return s;
 }
-function closeAllPops() { Object.values(POPS).forEach((id) => closePop(id, true)); }
-function openPop(popId) {
-  Object.values(POPS).forEach((id) => { if (id !== popId) closePop(id, true); });
-  const el = $(popId), pill = pillOf(popId);
-  el._tok = (el._tok || 0) + 1;
-  el.classList.remove('out');
-  el.classList.add('open');
-  pill.setAttribute('aria-expanded', 'true');
-  const pr = pill.getBoundingClientRect(), er = el.getBoundingClientRect();
-  el.style.setProperty('--ox', Math.max(0, Math.min(er.width, pr.left + pr.width / 2 - er.left)) + 'px'); // the pop grows from its pill
-  const over = er.bottom - innerHeight;
-  if (over > 0) scrollBy({ top: Math.min(over + 24, Math.max(0, er.top - 88)), behavior: motionOK() ? 'smooth' : 'auto' });
-}
-document.querySelector('.r-pills').addEventListener('click', (e) => {
-  const pill = e.target.closest('.r-pill');
-  if (!pill) return;
-  const id = POPS[pill.id];
-  if ($(id).classList.contains('open') && !$(id).classList.contains('out')) closePop(id); else openPop(id);
+$('actions').addEventListener('toggle', (e) => {
+  const d = e.target, c = d.dataset?.code;
+  if (c) (d.open ? openActs.add(c) : openActs.delete(c));
+}, true); // toggle does not bubble
+$('more-wrap').addEventListener('toggle', () => {
+  $('more-label').textContent = $('more-wrap').open ? t('r.showLess') : t('r.showMore', { n: $('problems-more').children.length });
 });
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || $('result-view').hidden) return;
-  const id = Object.values(POPS).find((p) => $(p).classList.contains('open'));
-  if (!id) return;
-  const inside = $(id).contains(document.activeElement);
-  closePop(id);
-  if (inside) pillOf(id).focus();
-});
-document.addEventListener('pointerdown', (e) => { // pointerdown, so a click on something that re-renders still counts as inside
-  if ($('result-view').hidden || e.target.closest('.pop, .r-pills')) return;
-  closeAllPops();
-});
-// no AI key: core.js hides #ask-card, so its pill goes too
-new MutationObserver(() => { $('pill-ask').hidden = $('ask-card').hidden; }).observe($('ask-card'), { attributes: true, attributeFilter: ['hidden'] });
 
 $('start-over').addEventListener('click', startOver); // blank answers, back to the lobby
 
@@ -218,8 +201,8 @@ function renderWhatIf() {
   const main = rows.filter(([p]) => p === 'income.net_monthly' || p === 'savings.monthly_saving').map((r) => r[1]);
   const rest = rows.filter(([p]) => p !== 'income.net_monthly' && p !== 'savings.monthly_saving').map((r) => r[1]);
   const restBox = h('div', { class: 'wi-rest', id: 'wi-rest', hidden: !wiMore }, rest);
-  const btn = h('button', { type: 'button', class: 'r-pill wi-more', 'aria-expanded': String(wiMore), 'aria-controls': 'wi-rest' },
-    h('span', { text: t('r.moreSliders') }), $('pill-drivers').querySelector('.chev').cloneNode(true));
+  const btn = h('button', { type: 'button', class: 'r-disclose wi-more', 'aria-expanded': String(wiMore), 'aria-controls': 'wi-rest' },
+    h('span', { text: t('r.moreSliders') }), chev());
   $('wi-list').replaceChildren(...main, btn, restBox);
 }
 
@@ -264,6 +247,7 @@ async function runWhatIf() {
 $('wi-reset').addEventListener('click', () => {
   wi = {}; wiSeq++; clearTimeout(wiTimer);
   current = base; setWiError(null); renderResult(); renderWhatIf();
+  $('wi-list').querySelector('input').focus(); // the Reset button just hid itself
 });
 
 applyStatic();

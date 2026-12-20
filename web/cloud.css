@@ -50,10 +50,10 @@
 .rim.tall { display: none; }
 
 .eyebrow { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-#step-title { margin: 0 0 4px; max-width: 15em; font-size: clamp(22px, 3.4vw, 31px); line-height: 1.18; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
-#step-title:focus { outline: none; }
+#step-title, .step-title { margin: 0 0 4px; max-width: 15em; font-size: clamp(22px, 3.4vw, 31px); line-height: 1.18; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+#step-title:focus, .step-title:focus { outline: none; }
 #step-title:focus-visible { outline: 3px solid var(--blue); }
-#step { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; width: 100%; }
+#step, .step-body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; width: 100%; }
 .hint { margin: 0; max-width: 28em; font-size: 15px; color: var(--ink-2); }
 .cloud .error { margin: 0; max-width: 28em; color: var(--band-crit); font-weight: 600; }
 
@@ -65,6 +65,16 @@
 }
 .field:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
 .field input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; outline: none; font: 600 22px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.field.select { padding: 0; }
+.field select {
+  flex: 1; min-width: 0; height: 56px; padding: 0 52px 0 22px; border: 0; border-radius: var(--r-pill); outline: none; cursor: pointer;
+  font: 600 21px/1 var(--font); color: var(--ink); background: transparent; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%2344526a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 22px center;
+}
+.field select optgroup { font-weight: 700; color: var(--ink-2); }
+.field select option { font-weight: 500; color: var(--ink); }
+#city-other[hidden] { display: none; }
 .field input::placeholder { color: var(--ink-3); }
 .field input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .field input::-webkit-inner-spin-button, .field input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -74,24 +84,19 @@
 .stepper .field { width: 170px; }
 .step-btn {
   appearance: none; cursor: pointer; width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; padding: 0;
-  color: var(--blue); background: rgba(255, 255, 255, .85); border: 1px solid rgba(27, 36, 48, .12);
-  transition: transform .3s var(--spring), background .2s;
+  color: var(--blue);
 }
-.step-btn:hover { background: #fff; }
-.step-btn:active { transform: scale(.9); }
 .i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* single choice: two to four big pills (more get smaller) */
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 540px; }
 .choice {
   appearance: none; cursor: pointer; min-height: 56px; min-width: 124px; padding: 0 24px; border-radius: var(--r-pill);
-  font: 600 18px/1.2 var(--font); color: var(--ink); background: rgba(255, 255, 255, .8); border: 1px solid rgba(27, 36, 48, .12);
-  transition: transform .3s var(--spring), background .2s, color .2s, box-shadow .2s;
+  font: 600 18px/1.2 var(--font); color: var(--ink);
 }
-.choice:hover { background: #fff; transform: translateY(-1px); }
-.choice:active { transform: scale(.96); }
 .choice[aria-pressed="true"], label.chip input:checked + span {
-  color: #fff; background: var(--blue); border-color: transparent; box-shadow: 0 6px 18px rgba(0, 102, 214, .3);
+  color: #fff; background: linear-gradient(180deg, #0a72e2 0%, #0058b8 100%); border-color: rgba(255, 255, 255, .5);
+  box-shadow: 0 8px 22px rgba(0, 92, 200, .36), 0 2px 5px rgba(0, 50, 120, .26), inset 0 1.5px 1px rgba(255, 255, 255, .7), inset 0 -2px 4px rgba(120, 190, 255, .45);
 }
 .choice[aria-pressed="true"]::before, label.chip input:checked + span::before { content: "✓"; margin-right: 8px; } /* never colour alone */
 .choices.many .choice { min-width: 0; min-height: var(--tap); padding: 0 18px; font-size: 16px; }
@@ -103,10 +108,8 @@ label.chip { position: relative; display: inline-flex; }
 label.chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 label.chip span {
   display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 18px; border-radius: var(--r-pill);
-  font: 600 16px/1.2 var(--font); background: rgba(255, 255, 255, .8); border: 1px solid rgba(27, 36, 48, .12);
-  transition: background .2s, color .2s, transform .3s var(--spring);
+  font: 600 16px/1.2 var(--font); color: var(--ink);
 }
-label.chip:hover span { background: #fff; }
 label.chip input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* take-home pay pops out under the salary */
@@ -146,8 +149,8 @@ label.chip input:focus-visible + span { outline: 3px solid var(--blue); outline-
 #next-label:empty { display: none; }
 .pill.back { color: var(--ink-2); }
 
-/* ---------- the cat: peeks over the cloud edge (behind the glass), pops out to react ---------- */
-.perch { position: absolute; z-index: 0; right: 23%; top: 6.5%; width: var(--cat-size); transform: translateY(calc(-100% + var(--cat-size) * .3)); }
+/* ---------- the cat: sits ON the cloud (in front of the glass, feet on its top edge), pops up to react ---------- */
+.perch { position: absolute; z-index: 2; right: 23%; top: 6.5%; width: var(--cat-size); transform: translateY(calc(-100% + var(--cat-size) * .1)); }
 .perch.front { z-index: 2; height: 0; transform: none; pointer-events: none; }
 .cat { display: block; width: 100%; height: auto; transform-origin: 50% 100%; user-select: none; -webkit-user-drag: none; }
 .bubble {

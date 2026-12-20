@@ -1,8 +1,9 @@
-/* Result screen: the score card, the cat, the pills that pop the detail open, the footer.
-   Liquid glass on the sky. Tokens and .glass/.btn come from tokens.css; the pop-out panels are in panels.css. */
+/* Result screen: a calm vertical scroll of glass cards on the sky.
+   One hero (the score ring is the signature), then titled sections; detail opens in place (panels.css).
+   Tokens and .glass/.btn come from tokens.css. */
 .r {
-  max-width: 760px; margin: 0 auto;
-  padding: clamp(20px, 5vw, 48px) clamp(14px, 4vw, 24px) calc(72px + env(safe-area-inset-bottom));
+  max-width: 720px; margin: 0 auto;
+  padding: clamp(14px, 4vw, 36px) clamp(12px, 4vw, 24px) calc(56px + env(safe-area-inset-bottom));
   --band: var(--blue); --band-ink: var(--band);
 }
 .r[data-band="Low"] { --band: var(--band-low); }
@@ -10,23 +11,34 @@
 .r[data-band="High"] { --band: var(--band-high); }
 .r[data-band="Critical"] { --band: var(--band-crit); }
 .r [hidden] { display: none !important; }
-.r h2, .r h3, .r p, .r ol, .r ul { margin: 0; }
-.r h3 { font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; margin-bottom: 12px; }
+:where(.r) :where(h2, h3, p, ol, ul) { margin: 0; } /* zero specificity, so each component's own margins win */
 .r-note { font-size: 15px; line-height: 1.45; color: var(--ink-3); margin-top: 10px; }
 .b-Low { color: var(--band-low); } .b-Moderate { color: var(--band-mod-text); }
 .b-High { color: var(--band-high); } .b-Critical { color: var(--band-crit); }
 .r .icon { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .r :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-.r .btn:focus-visible, .r-pill:focus-visible { border-radius: var(--r-pill); } /* tokens.css squares a focused pill; keep it round */
+.r .btn:focus-visible, .r-text-btn:focus-visible { border-radius: var(--r-pill); } /* tokens.css squares a focused pill; keep it round */
+.r .chev { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* the title row: the cat sits on the top edge of the score card, its line beside it */
-.r-head { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: -20px; padding: 0 6px; }
-.r-head h2 { font-size: clamp(26px, 5vw, 34px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; padding-bottom: 30px; }
-.r-head h2:focus { outline: none; }
-.r-cat { display: flex; align-items: flex-end; gap: 12px; margin-left: auto; }
+/* the one quiet top-bar action, and the cat perched on the hero's top edge */
+.r-bar { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: -22px; padding: 0 4px; }
+.r-bar #edit { align-self: flex-start; }
+.r-text-btn {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap;
+  min-height: 44px; padding: 0 16px 0 12px; border-radius: var(--r-pill);
+  font: 600 17px/1.2 var(--font); color: var(--blue-press); /* 7.1:1 on the white capsule */
+  background: rgba(255, 255, 255, .9); border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: 0 6px 18px rgba(30, 80, 150, .14), inset 0 1px 0 #fff;
+  transition: transform .6s cubic-bezier(.34, 1.75, .5, 1), background .2s;
+}
+.r-text-btn .chev { width: 14px; height: 14px; stroke-width: 2; }
+.r-text-btn:hover { background: #fff; }
+.r-text-btn:active { transform: scale(.92); transition-duration: .12s, .2s; }
+.r-cat { display: flex; align-items: flex-end; gap: 10px; margin-left: auto; min-width: 0; }
 .r-cat-img { display: block; width: clamp(72px, 16vw, 104px); height: auto; filter: drop-shadow(0 6px 10px rgba(38, 72, 125, .18)); }
 .r-say {
-  position: relative; max-width: 16em; margin-bottom: 34px; padding: 9px 14px;
+  position: relative; max-width: 15em; margin-bottom: 34px; padding: 9px 14px;
   font-size: 15px; line-height: 1.3; font-weight: 600; color: var(--ink);
   background: rgba(255, 255, 255, .94); border: 1px solid var(--glass-edge); border-radius: 18px; box-shadow: var(--glass-shadow);
 }
@@ -36,78 +48,61 @@
   background: rgba(255, 255, 255, .94); border-top: 1px solid var(--glass-edge); border-right: 1px solid var(--glass-edge); transform: rotate(45deg);
 }
 
-/* the score card: only the ring, the band and the three biggest problems */
-.r-score { position: relative; display: grid; grid-template-columns: 216px 1fr; gap: 14px 34px; align-items: center; padding: clamp(22px, 4vw, 34px); }
-.dial { position: relative; width: 216px; aspect-ratio: 1; justify-self: center; }
+/* hero: the big number, its band in words, one sentence */
+.r-hero { position: relative; display: grid; grid-template-columns: 232px 1fr; gap: 18px 36px; align-items: center; padding: clamp(24px, 5vw, 40px); }
+.r-hero h2 { grid-column: 1 / -1; font-size: clamp(28px, 5vw, 34px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+.r-hero h2:focus { outline: none; }
+.dial { position: relative; width: 232px; aspect-ratio: 1; justify-self: center; }
 .dial svg { display: block; width: 100%; height: 100%; }
 .dial circle { fill: none; stroke-width: 14; transform: rotate(-90deg); transform-origin: 100px 100px; }
 .dial .track { stroke: rgba(27, 36, 48, .09); }
 .dial .arc { stroke: var(--band); stroke-linecap: round; }
 .dial .ticks { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; opacity: .55; }
 .dial-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.score { font-size: 68px; line-height: 1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.of { margin-top: 4px; font-size: 14px; color: var(--ink-3); }
-.r-score.loading .dial-text { opacity: .55; }
+.score { font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.of { margin-top: 4px; font-size: 15px; color: var(--ink-3); }
+.r-hero.loading .dial-text { opacity: .55; }
 .dial-copy { min-width: 0; }
 .band {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border-radius: var(--r-pill);
   font-size: 18px; line-height: 1.2; font-weight: 700; color: var(--band-ink);
-  background: rgba(255, 255, 255, .72); border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, .94); border: 1px solid var(--hairline);
 }
-.band-mean { margin-top: 14px; font-size: 19px; line-height: 1.4; }
-.r-top3 { grid-column: 1 / -1; margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--hairline); }
+.band-mean { margin-top: 14px; font-size: 21px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
 
-/* ranked lists (top three here, the rest and the plan in panels.css) */
-.r-list { list-style: none; padding: 0; display: grid; gap: 10px; counter-reset: r; }
-.r-list > li { position: relative; counter-increment: r; display: grid; gap: 3px; padding: 14px 16px 14px 56px; border-radius: var(--r-md); background: rgba(27, 36, 48, .04); }
-.r-list > li::before {
-  content: counter(r); position: absolute; left: 14px; top: 14px; width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--blue-press); background: var(--blue-tint);
-}
-.r-list > li.empty { padding-left: 16px; color: var(--ink-2); }
-.r-list > li.empty::before { display: none; }
-.row-title { font-weight: 650; }
-.row-text { font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+/* sections: a large title inside each glass card (the sky behind is too blue for small dark text) */
+.r-sec { margin-top: 18px; padding: clamp(20px, 4vw, 30px); }
+.r-sec-title { font-size: clamp(22px, 4vw, 26px); line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.r-sec-sub { margin: 6px 0 18px; font-size: 15px; line-height: 1.45; color: var(--ink-3); }
 
-/* the pills that pop the detail open */
-.r-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 4px; }
-.r-pill {
-  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
-  min-height: var(--tap); padding: 0 17px; border-radius: var(--r-pill);
-  font: 600 16px/1.2 var(--font); color: var(--blue);
-  background: rgba(255, 255, 255, .8); border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge);
-  transition: background .2s, color .2s, box-shadow .2s;
-}
-.r-pill:hover { background: #fff; }
-.r-pill .chev { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--spring); }
-.r-pill[aria-expanded="true"] { color: #fff; background: var(--blue); border-color: var(--blue); }
-.r-pill[aria-expanded="true"]:hover { background: var(--blue-press); }
-.r-pill[aria-expanded="true"] .chev { transform: rotate(180deg); }
-
-.r-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 30px 0 6px; }
-.r .btn.ghost { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .72); } /* keep the backdrop-filter layers few */
-.r .btn.ghost:hover { background: #fff; }
-.disclaimer { margin-top: 18px; text-align: center; font-size: 15px; color: var(--ink-2); } /* bare sky behind: ink-2 keeps 4.5:1 at the darkest edge */
+.r-foot { display: flex; justify-content: center; margin: 34px 0 6px; }
+.r .btn.ghost { min-width: 160px; color: var(--blue-press); background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .9)); } /* the clear token glass drops under 4.5:1 over the blue sky */
+.disclaimer { margin-top: 16px; text-align: center; font-size: 15px; color: var(--ink-2); } /* bottom of the sky is the palest: 6.6:1 or more */
 .sources { margin-top: 6px; text-align: center; font-size: 14px; color: var(--ink-2); }
-.sources a { display: inline-block; padding: 10px 6px; color: var(--blue-press); text-decoration: underline; text-underline-offset: 3px; }
+.sources a { display: inline-block; padding: 12px 6px; color: var(--blue-press); text-decoration: underline; text-underline-offset: 3px; }
 
-@media (max-width: 560px) {
-  .r-score { grid-template-columns: 1fr; text-align: center; gap: 12px; }
-  .dial { width: min(216px, 62vw); }
-  .score { font-size: 60px; }
-  .r-list { text-align: left; }
-  .r-head { margin-bottom: -16px; }
-  .r-head h2 { flex: 1 1 100%; padding-bottom: 8px; }
-  .r-say { margin-bottom: 24px; }
+@media (max-width: 600px) {
+  .r-hero { grid-template-columns: 1fr; text-align: center; gap: 14px; }
+  .dial { width: min(220px, 64vw); }
+  .score { font-size: 64px; }
+  .band-mean { font-size: 19px; }
+  .r-bar { margin-bottom: -16px; }
+  .r-say { margin-bottom: 24px; font-size: 14px; padding: 8px 12px; }}
+@media (max-width: 360px) {
+  .r-text-btn { padding: 0 12px 0 8px; font-size: 16px; }
+  .r-sec { padding: 18px 12px; }
+  .r-sec-title, .r-sec-sub, .r-sec > .r-note { padding: 0 4px; }
+  .r-cat-img { width: 64px; }
 }
 
 /* motion: compositor properties only (transform/opacity); the ring is the one SVG transition */
 @media (prefers-reduced-motion: no-preference) {
-  .r:not([hidden]) { animation: r-rise .6s var(--ease) backwards; }
+  .r:not([hidden]) > * { animation: r-rise .6s var(--ease) backwards; }
+  .r:not([hidden]) > .r-hero { animation-delay: .04s; }
+  .r:not([hidden]) > #drivers-card { animation-delay: .12s; }
+  .r:not([hidden]) > #plan-card { animation-delay: .18s; }
+  .r:not([hidden]) > :nth-child(n + 5) { animation-delay: .24s; }
   .dial .arc { transition: stroke-dashoffset 1.1s var(--ease); }
-  .r-pill { transition: background .2s, color .2s, box-shadow .2s, transform .3s var(--spring); }
-  .r-pill:active { transform: scale(.96); }
   .dial-text { transition: opacity .2s; }
 }
 @keyframes r-rise { from { opacity: 0; transform: translateY(18px); } }
@@ -116,20 +111,18 @@
 }
 @keyframes r-fade { from { opacity: 0; } }
 
+@media (prefers-reduced-transparency: reduce) { .r-text-btn { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) {
-  .r-pill { border-color: var(--ink); background: #fff; box-shadow: none; }
-  .band, .r-say { border-color: var(--ink); background: #fff; }
-  .r-list > li { border: 1px solid var(--ink-3); }
+  .band, .r-say, .r-text-btn { border-color: var(--ink); background: #fff; }
 }
 @media (forced-colors: active) {
   .dial .track { stroke: GrayText; } .dial .arc { stroke: Highlight; } .dial .ticks { stroke: CanvasText; opacity: 1; }
-  .band, .r-pill, .r-say, .r-list > li { border: 1px solid CanvasText; }
-  .r-pill[aria-expanded="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .band, .r-say, .r-text-btn { border: 1px solid CanvasText; }
 }
 @media print {
-  .r-pills, .r-foot { display: none; }
-  .r-head { margin-bottom: 8px; }
+  .r-bar #edit, .r-foot { display: none; }
+  .r-bar { margin-bottom: 8px; }
 }
 
-/* the result card already ends with the disclaimer, so the page footer does not repeat it */
+/* the result screen already ends with the disclaimer, so the page footer does not repeat it */
 body:has(#result-view:not([hidden])) .foot { display: none; }

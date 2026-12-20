@@ -9,7 +9,7 @@
   /* ink (on glass-strong / white) */
   --ink: #1b2430;        /* 15:1 on white */
   --ink-2: #44526a;      /* 7.6:1 on white */
-  --ink-3: #5b6a82;      /* 5.4:1 on white, captions */
+  --ink-3: #4f5e76;      /* 6.4:1 on white, captions */
   /* blue accent (text and filled buttons with white text) */
   --blue: #0066d6;       /* 5.4:1 on white; white text on it 5.4:1 */
   --blue-press: #0055b3;
@@ -42,12 +42,13 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--sky-2); }
+html { background: #6eb0f0; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
   font: 17px/1.45 var(--font); color: var(--ink);
-  background: radial-gradient(1200px 800px at 15% -10%, #fff 0%, transparent 60%),
-              linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%);
+  /* a day sky: deeper blue overhead fading to a pale haze at the horizon, with a soft sun glow top-left */
+  background: radial-gradient(900px 560px at 12% -4%, rgba(255, 255, 255, .6), transparent 66%),
+              linear-gradient(180deg, #3b8be6 0%, #62a8ee 28%, #9ccbf6 58%, #d3e8fa 84%, #eaf4fc 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -73,23 +74,45 @@ body {
   .glass, .glass.strong { border-color: var(--ink); background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* buttons: filled blue (primary) and glass pill (secondary) */
+/* buttons: iOS-style liquid glass. Primary = tinted blue glass, secondary = clear frosted glass.
+   Press: squash to .9; release: spring back with an overshoot (flow.js plays the same bounce for quick taps and keyboard). */
+.btn, .btn.ghost, .pill, .choice, .step-btn, label.chip span, .link {
+  --bounce: cubic-bezier(.34, 1.75, .5, 1);
+  transition: transform .6s var(--bounce), background .25s, box-shadow .25s, color .2s;
+}
+.btn:active, .pill:active, .choice:active, .step-btn:active, .link:active { transform: scale(.92); transition-duration: .12s, .25s, .25s, .2s; }
 .btn {
-  appearance: none; border: 0; cursor: pointer; font: 600 17px/1 var(--font);
+  position: relative; isolation: isolate; appearance: none; border: 1px solid rgba(255, 255, 255, .5); cursor: pointer; font: 600 17px/1 var(--font);
   min-height: var(--tap); padding: 0 26px; border-radius: var(--r-pill);
-  color: #fff; background: var(--blue);
-  box-shadow: 0 6px 18px rgba(0, 102, 214, .30), inset 0 1px 0 rgba(255, 255, 255, .35);
-  transition: transform .25s var(--ease), background .2s, box-shadow .25s;
+  color: #fff; background: linear-gradient(180deg, #0a72e2 0%, #0058b8 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: 0 10px 26px rgba(0, 92, 200, .38), 0 2px 5px rgba(0, 50, 120, .28),
+              inset 0 1.5px 1px rgba(255, 255, 255, .75), inset 0 -2px 4px rgba(120, 190, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .12);
 }
-.btn:hover { background: var(--blue-press); transform: translateY(-1px); }
-.btn:active { transform: scale(.97); }
-.btn[disabled] { opacity: .5; cursor: default; transform: none; }
-.btn.ghost {
-  color: var(--blue); background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge);
+.btn::before { /* the glossy highlight that makes it read as glass */
+  content: ""; position: absolute; z-index: -1; left: 9%; right: 9%; top: 3px; height: 38%; border-radius: var(--r-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0)); pointer-events: none;
 }
-.btn.ghost:hover { background: var(--glass-strong); }
+.btn:hover { background: linear-gradient(180deg, #0a72e2 0%, #0058b8 100%); filter: brightness(1.08); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.btn.ghost, .pill, .choice, .step-btn, label.chip span {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .56));
+  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 8px 22px rgba(30, 80, 150, .16), 0 1px 3px rgba(30, 80, 150, .12),
+              inset 0 1.5px 0 #fff, inset 0 -1.5px 2px rgba(150, 200, 255, .35), inset 0 0 10px rgba(255, 255, 255, .4);
+}
+.btn.ghost { color: var(--blue); }
+.btn.ghost:hover, .pill:hover, .choice:hover, .step-btn:hover, label.chip:hover span { background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .78)); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .btn.ghost, .pill, .choice, .step-btn, label.chip span { background: #fff; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .btn, .btn.ghost, .pill, .choice, .step-btn, label.chip span { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .btn.ghost, .pill, .choice, .step-btn, label.chip span { background: #fff; }
+  .btn { background: var(--blue); }
+  .btn::before { display: none; }
+}
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

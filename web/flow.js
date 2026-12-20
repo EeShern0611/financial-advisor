@@ -8,7 +8,7 @@ Object.assign(STRINGS, {
   'how.2': 'Get a danger score from 0 to 100.',
   'how.3': 'See a plan with the biggest wins first.',
   qOf: '{n} of {m}', progress: 'Question {n} of {m}', yes: 'Yes', no: 'No', less: 'Less', more: 'More', done: 'Done',
-  'q.city': 'Which city do you live in?',
+  'q.city': 'Which city do you live in?', 'city.other': 'Other (type it)', 'city.type': 'Type your town or city',
   'q.months': 'How many months since you graduated?',
   'q.living': 'Where do you live right now?',
   'q.dependants': 'How many people depend on you for money?',
@@ -42,33 +42,12 @@ Object.assign(STRINGS, {
   'hint.pick': 'Pick any that apply, or none.',
   'x.helpPill': 'Not sure? Help me work it out',
   'inc.takeHome': 'Take-home {n} a month', 'inc.details': 'See the breakdown',
-  'inc.onlyNet': 'I only know my take-home', 'inc.fromGross': 'Work it out from my salary',
-  // the cat: at most six words, one line per answer rule
-  'c.hello': 'Nice to meet you!', 'c.fresh': 'Fresh start, exciting!', 'c.gotIt': 'Got it, thanks!', 'c.noted': 'Noted!',
-  'c.family': 'Living with family, nice savings!', 'c.rent': 'Renting, noted.', 'c.own': 'A homeowner already? Wow!',
-  'c.solo': 'Just you, got it.', 'c.carer': 'Big heart, noted.', 'c.manyCarer': 'That is a lot of people!',
-  'c.payday': 'Payday! Nice.', 'c.bigPay': 'Wow, that is a big salary!', 'c.noPay': 'No pay yet? Okay.',
-  'c.side': 'Extra cash, love it!', 'c.noSide': 'No side gig, fine.',
-  'c.expZero': 'Nothing there, nice!', 'c.expOk': 'Okay, still within budget.',
-  'c.expTight': 'Spending is getting tight!', 'c.expOver': 'That is more than you earn!', 'c.expBig': 'That is a big slice!',
-  'c.debtNone': 'No debts? Nice and light!', 'c.debtYes': 'Okay, let us list them.',
-  'c.ptptn': 'PTPTN, like most grads.', 'c.bigBal': 'That is a big balance!',
-  'c.rateHigh': 'Ouch, that rate is high!', 'c.rateLow': 'Low rate, good.',
-  'c.debtBad': 'Debt eats too much pay!', 'c.debtTight': 'Debt takes a big share.', 'c.debtOk': 'Manageable payments!',
-  'c.missed': 'Missed payments hurt a lot!', 'c.neverMissed': 'Never missed one, great!',
-  'c.moreDebt': 'Okay, next one.', 'c.allDebts': 'All debts listed.',
-  'c.cushion': 'A great cushion!', 'c.noCash': 'No cash cushion yet!', 'c.someCash': 'A start, keep building.',
-  'c.saveGood': 'Great saving habit!', 'c.saveNone': 'Try saving a little monthly.', 'c.saveSome': 'Every bit helps!',
-  'c.epfYes': 'EPF sorted, nice!', 'c.epfNo': 'No EPF? Fix that soon!',
-  'c.filedYes': 'Tax filed, well done!', 'c.filedNo': 'Remember to file your tax!',
-  'c.reliefs': 'Smart, reliefs cut your tax!', 'c.noReliefs': 'Worth checking your reliefs.',
-  'c.covered': 'Covered, nice!', 'c.noMedical': 'One hospital bill hurts.', 'c.noAccident': 'Accidents happen, get covered.',
-  'c.goals': 'Great goals! Let us see.', 'c.working': 'Working out your score...'
+  'inc.onlyNet': 'I only know my take-home', 'inc.fromGross': 'Work it out from my salary'
 });
 
 const CAT = (pose) => 'cats/cat-' + pose + '.png';
 const POSES = ['tongue', 'angry', 'sleep', 'cheer', 'shock', 'cookie'];
-const EMOJI = { cheer: ['🎉', '✨', '🥳', '💙', '🎊'], angry: ['💢', '🔥', '😾', '💸'], shock: ['😮', '❗', '💸', '✨'],
+const EMOJI = { cheer: ['🎉', '✨', '🥳', '💙', '🎊'], angry: ['💢', '🔥', '💸'], shock: ['😮', '❗', '💸', '✨'],
   cookie: ['🍪', '☕', '✨', '💙'], tongue: ['😛', '✨', '💙', '🌤️'] };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const newDebt = () => ({ kind: 'ptptn', balance: 0, monthly_payment: 0, annual_rate: 0, missed_payments: 0 });
@@ -245,7 +224,15 @@ function renderControl(q) {
     opts.map((o) => h('button', { type: 'button', class: 'choice', 'data-choice': o, 'aria-pressed': String(o === cur), text: label(o) })));
   switch (q.kind) {
     case 'text':
-      return [h('span', { class: 'field' }, h('input', { id: 'q-in', type: 'text', 'data-p': q.p, 'data-t': 'text', value: v, list: 'cities', autocomplete: 'off', maxlength: 60, ...labelled }))];
+    { // a drop-down of every state's main cities, plus "Other" to type any other town
+      const known = CITIES.some(([, cs]) => cs.includes(v));
+      return [h('span', { class: 'field select' },
+        h('select', { id: 'q-in', 'data-t': 'city', ...labelled },
+          CITIES.map(([state, cs]) => h('optgroup', { label: state }, cs.map((c) => h('option', { value: c, selected: c === v, text: c })))),
+          h('option', { value: '__other', selected: !known, text: t('city.other') }))),
+      h('span', { class: 'field', id: 'city-other', hidden: known },
+        h('input', { id: 'city-in', type: 'text', 'data-p': q.p, 'data-t': 'text', value: known ? '' : v, autocomplete: 'off', maxlength: 60, placeholder: t('city.type'), 'aria-label': t('city.type') }))];
+    }
     case 'money': return [moneyBox(numInput('money', q.p, v))];
     case 'rate': return [h('span', { class: 'field' }, numInput('rate', q.p, v), h('span', { class: 'affix', 'aria-hidden': 'true', text: '%' }))];
     case 'count': {
@@ -327,7 +314,7 @@ function layers(wrap) { return wrap.querySelectorAll('.cloud, .cloud-shadow, .pe
 function flowIn(dir = 1, delay = 0) {
   const wrap = $('cloud-wrap');
   unrun(wrap, ...layers(wrap));
-  if (reduced()) { layers(wrap).forEach((l) => run(l, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay })); return; }
+  if (reduced()) { layers(wrap).forEach((l) => run(l, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay, easing: 'ease-out' })); return; }
   const p = $('portal').getBoundingClientRect(), c = wrap.getBoundingClientRect();
   const from = dir > 0
     ? `translate(${p.left + p.width / 2 - (c.left + c.width / 2)}px, ${p.top + p.height / 2 - (c.top + c.height / 2)}px) scale(.15)`
@@ -339,29 +326,59 @@ function flowIn(dir = 1, delay = 0) {
 }
 function driftOff(dir = 1) { // a frozen copy of the leaving cloud floats away while the live one is re-filled
   const wrap = $('cloud-wrap');
-  if (reduced() || $('form-view').hidden) return;
+  if ($('form-view').hidden) return;
   const g = wrap.cloneNode(true);
   g.classList.add('ghost'); g.inert = true; g.setAttribute('aria-hidden', 'true');
-  g.querySelectorAll('.perch, [popover]').forEach((e) => e.remove());
+  g.querySelectorAll('[popover]').forEach((e) => e.remove());
+  g.querySelector('#step-title')?.classList.add('step-title'); g.querySelector('#step')?.classList.add('step-body'); // keep their styling once the ids are stripped
   g.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
   g.removeAttribute('id');
   const bob = g.querySelector('.cloud-bob'); // freeze the bob where it is, so the copy does not jump
   bob.style.transform = getComputedStyle(wrap.querySelector('.cloud-bob')).transform; bob.style.animation = 'none';
+  const gc = g.querySelector('.cat'); if (gc) gc.style.transform = getComputedStyle($('cat')).transform; // the cat leaves in the pose it reacted with
   wrap.after(g);
+  if (reduced()) { // reduced motion: no travel, just a soft crossfade
+    const f = run(g, [{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'both' });
+    f.finished.then(() => g.remove(), () => g.remove());
+    return;
+  }
   const p = $('portal').getBoundingClientRect(), c = wrap.getBoundingClientRect();
   const to = dir > 0 ? 'translate(55vw, -3vh) scale(.9)'
     : `translate(${p.left + p.width / 2 - (c.left + c.width / 2)}px, ${p.top + p.height / 2 - (c.top + c.height / 2)}px) scale(.15)`;
-  const a = run(g, [{ transform: 'none' }, { transform: to }], { duration: 1000, easing: 'cubic-bezier(.5, 0, .75, .4)', fill: 'both' });
-  g.querySelectorAll('.cloud, .cloud-shadow').forEach((l) => run(l, [{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.3, 0, .5, 1)', fill: 'both' }));
+  const a = run(g, [{ transform: 'none' }, { transform: to }], { duration: 1100, easing: 'cubic-bezier(.45, 0, .3, 1)', fill: 'both' });
+  g.querySelectorAll('.cloud, .cloud-shadow, .perch').forEach((l) => run(l, [{ opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: 1100, easing: 'ease-in-out', fill: 'both' }));
   a.finished.then(() => g.remove(), () => g.remove());
 }
+// iOS-style press: squash on touch, spring back with an overshoot on release (quick taps and the keyboard get the same bounce)
+const PRESSABLE = '.btn, .pill, .choice, .step-btn, label.chip span, .link';
+let held = null;
+const bounce = (el, from = 1) => el.animate(
+  [{ transform: `scale(${from})` }, { transform: 'scale(1.08)', offset: .4 }, { transform: 'scale(.985)', offset: .72 }, { transform: 'scale(1)' }],
+  { duration: 520, easing: 'ease-out' });
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest?.(PRESSABLE);
+  if (!el || el.disabled || reduced()) return;
+  held?.a.cancel();
+  held = { el, a: el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.9)' }], { duration: 130, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'forwards' }) };
+}, true);
+['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => {
+  if (!held) return;
+  const { el, a } = held; held = null;
+  const s = new DOMMatrix(getComputedStyle(el).transform).a || 1;
+  a.cancel(); bounce(el, s);
+}, true));
+document.addEventListener('click', (e) => { // keyboard activation (Enter / Space) has no pointer events
+  const el = e.target.closest?.(PRESSABLE);
+  if (el && e.detail === 0 && !reduced()) bounce(el);
+}, true);
+
 function go(dir) {
   stopMotion();
+  driftOff(dir); // clone first, so the old cloud leaves with the cat's reaction still on it
   catRest();
-  driftOff(dir);
   step += dir;
   renderStep();
-  flowIn(dir, dir > 0 ? 120 : 0);
+  flowIn(dir, 380); // the old cloud is already drifting away when the new one starts to flow out
   focusQ();
   idle();
 }
@@ -370,14 +387,14 @@ function go(dir) {
 let TH = null;
 api('/api/thresholds').then((j) => { TH = j; }, () => {});
 const sumOf = (o) => Object.values(o).reduce((a, b) => a + (Number(b) || 0), 0);
-function mood(q) { // [pose, line] from the person's own numbers and the app's thresholds (data/rules.json)
+function mood(q) { // [pose, lines key, placeholder values] from the person's own numbers and the app's thresholds (data/rules.json); null = nothing honest to say
   const pay = profile.income.net_monthly + profile.income.side_monthly;
   const spend = sumOf(profile.expenses), debtPay = profile.debts.reduce((a, d) => a + (Number(d.monthly_payment) || 0), 0);
   const v = q.p ? get(profile, q.p) : null, d = profile.debts[q.n];
   switch (q.kind === 'expense' ? 'expense' : q.p?.replace(/^debts\.\d+\./, 'debt.') || q.kind) {
     case 'about.city': return ['tongue', 'c.hello'];
     case 'about.months_since_graduation': return v <= 12 ? ['cheer', 'c.fresh'] : ['tongue', 'c.gotIt'];
-    case 'about.living': return { family: ['cheer', 'c.family'], rent: ['cookie', 'c.rent'], own: ['shock', 'c.own'] }[v];
+    case 'about.living': return { family: ['cheer', 'c.family'], rent: ['cookie', 'c.rent'], own: ['shock', 'c.own'] }[v] || null;
     case 'about.dependants': return v === 0 ? ['tongue', 'c.solo'] : v >= 3 ? ['shock', 'c.manyCarer'] : ['cookie', 'c.carer'];
     case 'income': return !(profile.income.net_monthly > 0 || (inc.mode === 'gross' && inc.gross > 0)) ? ['cookie', 'c.noPay'] : profile.income.net_monthly >= 10000 ? ['shock', 'c.bigPay'] : ['cheer', 'c.payday'];
     case 'income.side_monthly': return v > 0 ? ['cheer', 'c.side'] : ['tongue', 'c.noSide'];
@@ -394,11 +411,26 @@ function mood(q) { // [pose, line] from the person's own numbers and the app's t
     case 'gate': return profile.debts.length ? ['cookie', 'c.debtYes'] : ['cheer', 'c.debtNone'];
     case 'debt.kind': return v === 'ptptn' ? ['tongue', 'c.ptptn'] : ['cookie', 'c.noted'];
     case 'debt.balance': return v >= 50000 ? ['shock', 'c.bigBal'] : ['cookie', 'c.gotIt'];
-    case 'debt.annual_rate': return v >= 0.15 ? ['angry', 'c.rateHigh'] : ['tongue', 'c.rateLow'];
+    case 'debt.annual_rate': { // honest remarks only: 11% is never "low"
+      const bal = Number(d?.balance) || 0, yearly = bal > 0 ? bal * v : null;
+      if (v >= 0.15) return ['angry', 'c.rateHigh', { interest: yearly }];
+      if (v >= 0.08) return ['shock', 'c.rateMid', { interest: yearly }];
+      return ['ptptn', 'car_loan'].includes(d?.kind) ? ['cheer', 'c.rateCheap'] : null;
+    }
     case 'debt.monthly_payment': {
-      if (!(pay > 0) || !TH) return ['cookie', 'c.noted'];
-      const r = debtPay / pay;
-      return r >= TH.debt_to_income.critical ? ['angry', 'c.debtBad'] : r >= TH.debt_to_income.safe ? ['shock', 'c.debtTight'] : ['cheer', 'c.debtOk'];
+      const B = Number(d?.balance) || 0, P = Number(d?.monthly_payment) || 0, rt = Number(d?.annual_rate) || 0;
+      if (!(B > 0)) return ['tongue', 'c.noted'];
+      if (!(P > 0)) return ['angry', 'c.payZero'];
+      const mi = B * rt / 12; // interest added every month
+      if (P <= mi) return ['angry', 'c.payBelowInterest', { pay: P, interest: mi }]; // the balance never shrinks
+      const n = rt === 0 ? B / P : -Math.log(1 - (rt / 12) * B / P) / Math.log(1 + rt / 12); // months to clear
+      if (n > 120 && d.kind !== 'ptptn') return ['shock', 'c.payTiny', { pay: P, years: Math.round(n / 12) }];
+      if (pay > 0 && TH) {
+        const r = debtPay / pay;
+        if (r >= TH.debt_to_income.critical) return ['angry', 'c.debtBad'];
+        if (r >= TH.debt_to_income.safe) return ['shock', 'c.debtTight'];
+      }
+      return n <= 60 ? ['cheer', 'c.debtOk'] : ['tongue', 'c.noted'];
     }
     case 'debt.missed_payments': return v > 0 ? ['angry', 'c.missed'] : ['cheer', 'c.neverMissed'];
     case 'more': return q.n < profile.debts.length - 1 ? ['cookie', 'c.moreDebt'] : ['tongue', 'c.allDebts'];
@@ -420,6 +452,43 @@ function mood(q) { // [pose, line] from the person's own numbers and the app's t
   return d ? ['cookie', 'c.noted'] : ['tongue', 'c.gotIt'];
 }
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.codePointAt(0)) >>> 0, 7);
+// ---------- the cat: always there, but reacts to about one answer in three (surprising ones first) ----------
+const lines = (key) => (typeof LINES === 'undefined' ? null : LINES[key]) || [];
+const fill = (str, vars = {}) => { // null when a {placeholder} has no value
+  let ok = true;
+  const out = str.replace(/\{(\w+)\}/g, (m, k) => (vars[k] == null || Number.isNaN(vars[k]) ? (ok = false, m) : k === 'years' ? vars[k] : fmt(vars[k])));
+  return ok ? out : null;
+};
+const lineText = (key) => fill(lines(key)[0] || '') ?? ''; // a fixed line, like the "working out" one
+const catMem = new Map(); // question key -> 0 no reaction yet, 1 calm reaction, 2 surprised reaction
+const usedLines = new Set(); // the cat never says the same thing twice in one run
+const resetCat = () => { catMem.clear(); usedLines.clear(); };
+const qKey = (q) => q.p || q.kind + ':' + (q.n ?? '');
+function pickLine(key, vars, start) { // first variant not said yet, rotating by hash
+  const vs = lines(key);
+  for (let i = 0; i < vs.length; i++) {
+    const text = fill(vs[(start + i) % vs.length], vars);
+    if (text && !usedLines.has(text)) return text;
+  }
+  return null;
+}
+function decide(q) { // {pose, text, hv} or null (no reaction)
+  const key = qKey(q), before = catMem.get(key);
+  if (before > 0) return null; // already reacted to this question: Back then Next stays quiet
+  const others = [...catMem].filter(([k]) => k !== key).map(([, v]) => v);
+  const rate = others.filter(Boolean).length / (others.length + 1); // reacted so far over answered, counting this one
+  catMem.set(key, 0); // seen, so far without a reaction
+  const m = mood(q);
+  if (!m) return null;
+  const [pose, lineKey, vars] = m, surprising = pose === 'shock' || pose === 'angry';
+  const hv = hash(qText(q) + '|' + JSON.stringify(q.p ? get(profile, q.p) : q.kind === 'expense' ? profile.expenses[q.cat] : profile.debts.length));
+  const last = others.slice(-2), streak = last.length === 2 && last.every((v) => v > 0) && (!surprising || last.includes(1));
+  if (streak || !(surprising ? rate <= 0.4 : hv % 3 === 0 && rate <= 1 / 3)) return null;
+  const text = pickLine(lineKey, vars, hv);
+  if (!text) return null; // every variant used (or no lines): stay silent rather than repeat
+  usedLines.add(text); catMem.set(key, surprising ? 2 : 1);
+  return { pose, text, hv };
+}
 let catAnim = null, sayTimer = 0, idleTimer = 0;
 function setCat(pose) { const img = $('cat'); if (img.dataset.pose !== pose) { img.src = CAT(pose); img.dataset.pose = pose; } }
 function say(text) {
@@ -433,22 +502,20 @@ function catRest() { // back to peeking behind the cloud, bubble and emoji gone
   $('cat-fx').replaceChildren();
   setCat('tongue');
 }
-function react(q) {
-  const [pose, key] = mood(q) || ['tongue', 'c.gotIt'];
-  setCat(pose);
-  say(t(key));
+function react(q) { // true when the cat reacted
+  const r = decide(q);
+  if (!r) { catRest(); return false; }
+  setCat(r.pose);
+  say(r.text);
   catAnim?.cancel();
   if (!reduced()) {
-    catAnim = $('cat').animate([{ transform: 'none' }, { transform: 'translateY(-34%) scale(1.14)', offset: .55 }, { transform: 'translateY(-26%) scale(1.08)' }],
-      { duration: 560, easing: 'cubic-bezier(.34, 1.56, .64, 1)', fill: 'forwards' });
+    catAnim = $('cat').animate([{ transform: 'none' }, { transform: 'translateY(-34%) scale(1.14)', offset: .4 }, { transform: 'none' }], // a hop that lands back on the cloud
+      { duration: 720, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
   }
-  // about one answer in three gets a few emoji, chosen from the answer itself so the same answer always does the same
-  const hv = hash(qText(q) + '|' + JSON.stringify(q.p ? get(profile, q.p) : q.kind === 'expense' ? profile.expenses[q.cat] : profile.debts.length));
-  if (hv % 3 === 0) {
-    const pool = EMOJI[pose] || EMOJI.tongue, count = 3 + (hv >>> 3) % 3;
-    $('cat-fx').replaceChildren(...Array.from({ length: count }, (_, i) =>
-      h('span', { style: `--i:${i};--x:${((hv >>> (i + 4)) % 7) - 3}`, text: pool[(hv + i) % pool.length] })));
-  } else $('cat-fx').replaceChildren();
+  const pool = EMOJI[r.pose] || EMOJI.tongue, count = 3 + (r.hv >>> 3) % 3; // a few emoji, chosen from the answer itself
+  $('cat-fx').replaceChildren(...Array.from({ length: count }, (_, i) =>
+    h('span', { style: `--i:${i};--x:${((r.hv >>> (i + 4)) % 7) - 3}`, text: pool[(r.hv + i) % pool.length] })));
+  return true;
 }
 function idle() { // no answer for 20 s: the cat falls asleep; any key or tap wakes it
   clearTimeout(idleTimer);
@@ -465,12 +532,12 @@ function next() {
   if (beat) { clearTimeout(beat); beat = 0; advance(); return; } // Next or Enter again skips the cat's moment
   closePops();
   const q = qs[step];
-  react(q);
-  beat = setTimeout(() => { beat = 0; advance(); }, 1300);
+  const reacted = react(q);
+  beat = setTimeout(() => { beat = 0; advance(); }, reacted ? 1600 : 450); // the cat's moment; no reaction, no wait
 }
 function advance() {
   qs = buildQs();
-  if (step >= qs.length - 1) { setCat('cookie'); say(t('c.working')); submitProfile(); return; }
+  if (step >= qs.length - 1) { setCat('cookie'); say(lineText('c.working')); submitProfile(); return; }
   go(1);
 }
 function back() {
@@ -480,8 +547,18 @@ function back() {
 }
 
 const form = $('form');
+form.addEventListener('keydown', (e) => { // Enter on the city drop-down moves on, like every other question
+  if (e.key === 'Enter' && e.target.tagName === 'SELECT') { e.preventDefault(); next(); }
+});
 form.addEventListener('input', (e) => {
   const el = e.target, p = el.dataset.p;
+  if (el.dataset.t === 'city') { // the city drop-down
+    const other = el.value === '__other';
+    $('city-other').hidden = !other;
+    if (other) { $('city-in').focus(); set(profile, 'about.city', $('city-in').value.trim() || 'Other'); }
+    else set(profile, 'about.city', el.value);
+    return;
+  }
   if (el.dataset.g) { // guided expense answer: the total fills the main amount as you go
     const [cat, k] = el.dataset.g.split('.'), s = expState(cat);
     s.mode = 'help';
@@ -509,7 +586,7 @@ form.addEventListener('input', (e) => {
     const i = list.indexOf(el.value);
     if (el.checked && i < 0) list.push(el.value);
     if (!el.checked && i >= 0) list.splice(i, 1);
-  } else if (ty === 'text') set(profile, p, el.value);
+  } else if (ty === 'text') set(profile, p, el.value.trim() || 'Other');
   else {
     let n = Math.min(Number(el.max) || Infinity, Math.max(0, Number(el.value) || 0));
     if (ty === 'int') n = Math.floor(n);
@@ -569,7 +646,7 @@ document.addEventListener('toggle', (e) => {
 // ---------- lobby -> questions -> result ----------
 function showOnly(id) { for (const v of ['lobby', 'form-view', 'result-view']) $(v).hidden = v !== id; }
 function startFlow() {
-  preload();
+  preload(); resetCat();
   stopMotion(); catRest();
   const go2 = () => { unrun($('lobby-card')); showOnly('form-view'); step = 0; renderStep(); flowIn(1, reduced() ? 0 : 380); focusQ(); idle(); };
   if (reduced() || document.hidden) return go2(); // hidden tabs run no frames, so the fade would never finish
@@ -592,7 +669,7 @@ function editAnswers() { // from the result back to the first cloud
 function startOver() { // a clean profile and the lobby
   profile = blankProfile(); ui.exp = {}; Object.assign(inc, { mode: 'gross', gross: 0, deducts: true, res: null, failed: false }); inc.seq++;
   submitSeq++; explainSeq++; base = current = explain = null; // drop anything still in flight
-  stopMotion(); catRest(); clearTimeout(idleTimer); unrun($('lobby-card'), $('cloud-wrap'));
+  resetCat(); stopMotion(); catRest(); clearTimeout(idleTimer); unrun($('lobby-card'), $('cloud-wrap'));
   showOnly('lobby'); step = 0; renderStep();
   $('start').focus(); window.scrollTo(0, 0);
 }

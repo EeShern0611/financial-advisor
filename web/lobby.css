@@ -1,18 +1,33 @@
 /* Lobby, the sky behind every screen, and the shared pills + pop-outs. Tokens and .glass/.btn come from tokens.css. */
 
-/* ---------- sky: two or three big soft clouds drifting very slowly ---------- */
+/* ---------- sky: a day sky (gradient on body) with a sun glow and soft cumulus drifting very slowly ---------- */
 .sky-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.bgc { position: absolute; fill: url(#sky-g); stroke: url(#sky-s); stroke-width: 1.5; } /* both fade out downwards: no hard bottom edge */
-.b1 { width: 64vw; height: 38vw; left: -16vw; top: 4vh; }
-.b2 { width: 46vw; height: 28vw; right: -14vw; top: 40vh; opacity: .75; }
-.b3 { width: 72vw; height: 43vw; left: 16vw; bottom: -26vw; opacity: .65; }
+.sun { position: absolute; left: -8vw; top: -14vw; width: 46vw; height: 46vw; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(255, 252, 235, .55) 38%, rgba(255, 255, 255, 0) 100%); }
+/* a cloud is a row of overlapping puffs: bright on top, blue-grey underneath, then a soft drop shadow for the flat base */
+.sc { position: absolute; width: var(--w); aspect-ratio: 3 / 1; opacity: var(--o, 1);
+  --p: radial-gradient(closest-side at 50% 40%, #fff 0, #fff 34%, rgba(246, 250, 255, .92) 56%, rgba(226, 238, 250, .5) 78%, rgba(226, 238, 250, 0) 100%);
+  background:
+    var(--p) 2% 84% / 34% 70% no-repeat, var(--p) 16% 58% / 38% 96% no-repeat, var(--p) 38% 26% / 44% 112% no-repeat,
+    var(--p) 62% 46% / 40% 100% no-repeat, var(--p) 84% 66% / 36% 84% no-repeat, var(--p) 98% 86% / 30% 64% no-repeat,
+    var(--p) 50% 104% / 96% 58% no-repeat;
+  filter: blur(3px) drop-shadow(0 18px 16px rgba(58, 104, 170, .2)); }
+.c1 { --w: 58vw; left: -12vw; top: 9vh; }
+.c2 { --w: 44vw; right: -10vw; top: 31vh; --o: .9; }
+.c3 { --w: 70vw; left: 22vw; top: 64vh; --o: .85; }
+.c4 { --w: 30vw; left: 6vw; top: 48vh; --o: .7; }
+.c5 { --w: 36vw; right: 4vw; top: 6vh; --o: .75; }
 @media (prefers-reduced-motion: no-preference) {
-  .b1 { animation: sky-drift 150s ease-in-out infinite alternate; }
-  .b2 { animation: sky-drift 190s -70s ease-in-out infinite alternate-reverse; }
-  .b3 { animation: sky-drift 230s -40s ease-in-out infinite alternate; }
+  .c1 { animation: sky-drift 150s ease-in-out infinite alternate; }
+  .c2 { animation: sky-drift 190s -70s ease-in-out infinite alternate-reverse; }
+  .c3 { animation: sky-drift 230s -40s ease-in-out infinite alternate; }
+  .c4 { animation: sky-drift 170s -90s ease-in-out infinite alternate-reverse; }
+  .c5 { animation: sky-drift 210s -20s ease-in-out infinite alternate; }
   @keyframes sky-drift { to { transform: translateX(9vw); } }
 }
+/* the drifting sky re-blurs the glass behind it every frame: only the lobby (no big glass) keeps it moving */
+body:has(#form-view:not([hidden])) .sc, body:has(#result-view:not([hidden])) .sc { animation-play-state: paused; }
 .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
 
 main { position: relative; z-index: 1; }
@@ -28,8 +43,8 @@ main { position: relative; z-index: 1; }
 /* ---------- lobby ---------- */
 .lobby { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 120px 20px 48px; }
 .lobby-stack { position: relative; width: min(520px, 100%); }
-/* the cat peeks over the top edge, from behind the frosted card */
-.lobby-cat { position: absolute; z-index: 0; right: 13%; top: 0; width: clamp(104px, 28%, 140px); height: auto; transform: translateY(-62%); clip-path: inset(0 0 38% 0); user-select: none; }
+/* the cat sits on the top edge of the frosted card, in front of it */
+.lobby-cat { position: absolute; z-index: 2; right: 13%; top: 0; width: clamp(96px, 26%, 128px); height: auto; transform: translateY(-92%); user-select: none; pointer-events: none; }
 .lobby-card {
   position: relative; z-index: 1; display: grid; justify-items: center; gap: 16px;
   padding: 52px clamp(22px, 7vw, 44px) 32px; text-align: center;
@@ -45,13 +60,8 @@ main { position: relative; z-index: 1; }
   appearance: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: var(--tap); padding: 0 20px; border-radius: var(--r-pill);
   font: 600 16px/1.2 var(--font); color: var(--blue-press); /* the deeper blue keeps 4.5:1 on tinted glass */
-  background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .95);
-  box-shadow: 0 2px 10px rgba(38, 72, 125, .08), inset 0 1px 0 #fff;
-  transition: transform .3s var(--spring), background .2s;
 }
-.pill:hover { background: #fff; transform: translateY(-1px); }
-.pill:active { transform: scale(.96); }
-.pill[aria-expanded="true"] { background: #fff; box-shadow: 0 0 0 2px var(--blue-line); }
+.pill[aria-expanded="true"] { background: #fff; box-shadow: 0 0 0 2px var(--blue-line), 0 8px 22px rgba(30, 80, 150, .16); }
 
 /* ---------- pop-outs: native popovers that grow out of the pill that opened them ---------- */
 .popout[popover] {

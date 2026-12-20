@@ -27,9 +27,8 @@
   </defs>
 </svg>
 <div class="sky-bg" aria-hidden="true">
-  <svg class="bgc b1" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false"><use href="#cd-wide"/></svg>
-  <svg class="bgc b2" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false"><use href="#cd-wide"/></svg>
-  <svg class="bgc b3" viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false"><use href="#cd-wide"/></svg>
+  <i class="sun"></i>
+  <i class="sc c1"></i><i class="sc c2"></i><i class="sc c3"></i><i class="sc c4"></i><i class="sc c5"></i>
 </div>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
@@ -94,15 +93,17 @@
   </section>
 
   <section id="result-view" class="r" hidden aria-labelledby="result-title">
-    <div class="r-head">
-      <h2 id="result-title" tabindex="-1" data-i18n="resultTitle">Your result</h2>
+    <div class="r-bar">
+      <button type="button" id="edit" class="r-text-btn"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg><span data-i18n="r.edit">Edit answers</span></button>
       <div class="r-cat">
         <p class="r-say" id="r-say"></p>
         <img class="r-cat-img" id="r-cat-img" alt="" width="104" height="104" decoding="async" draggable="false" hidden>
       </div>
     </div>
 
-    <article class="glass strong r-score" id="dial-card">
+    <!-- hero: one number, its band in words, one sentence -->
+    <article class="glass strong r-hero" id="dial-card" aria-labelledby="result-title">
+      <h2 id="result-title" tabindex="-1" data-i18n="resultTitle">Your result</h2>
       <div class="dial" id="dial" role="meter" aria-valuemin="0" aria-valuemax="100">
         <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
           <circle class="track" cx="100" cy="100" r="84"/>
@@ -122,54 +123,46 @@
         <p class="r-note" data-i18n="scoreHint">Higher means more danger.</p>
       </div>
       <span class="sr-only" id="score-live" aria-live="polite"></span>
-      <div class="r-top3">
-        <h3 data-i18n="problems">What is hurting your score</h3>
-        <ol class="r-list" id="problems"></ol>
-      </div>
     </article>
 
-    <div class="r-pills" role="group" aria-label="More detail">
-      <button type="button" class="r-pill" id="pill-drivers" aria-expanded="false" aria-controls="pop-drivers"><span data-i18n="r.pillDrivers">See what's driving it</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-      <button type="button" class="r-pill" id="pill-plan" aria-expanded="false" aria-controls="pop-plan"><span data-i18n="r.pillPlan">What to do first</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-      <button type="button" class="r-pill" id="pill-wi" aria-expanded="false" aria-controls="whatif-card"><span data-i18n="r.pillWi">Try what-ifs</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-      <button type="button" class="r-pill" id="pill-ask" aria-expanded="false" aria-controls="ask-card"><span data-i18n="r.pillAsk">Ask a question</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
-    </div>
-
-    <section class="glass strong pop" id="pop-drivers" aria-labelledby="pill-drivers">
-      <article class="r-explain" id="explain" hidden>
-        <h3 data-i18n="summary">In plain words</h3>
-        <p id="explain-summary"></p>
-        <p class="r-note" id="explain-source"></p>
-        <ul class="cites" id="explain-cites"></ul>
-      </article>
-      <h3 data-i18n="subscores">Where the score comes from</h3>
-      <ul class="subs" id="subs"></ul>
-      <p class="r-note" data-i18n="subsHint">Each bar shows how much danger comes from that area, out of 100. A longer bar means more danger.</p>
-      <div id="more-wrap" hidden>
-        <h3 data-i18n="r.more">Also on your list</h3>
-        <ol class="r-list" id="problems-more"></ol>
-      </div>
+    <section class="glass strong r-sec" id="drivers-card" aria-labelledby="drivers-title">
+      <h3 class="r-sec-title" id="drivers-title" data-i18n="r.driversTitle">What's driving your score</h3>
+      <p class="r-sec-sub" data-i18n="subsHint">Each bar shows how much danger comes from that area, out of 100. A longer bar means more danger.</p>
+      <ol class="r-group r-drivers" id="problems"></ol>
+      <details class="r-more" id="more-wrap" hidden>
+        <summary class="r-disclose"><span id="more-label"></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+        <ol class="r-group r-drivers" id="problems-more"></ol>
+      </details>
+      <p class="r-calm" id="calm" hidden></p>
     </section>
 
-    <section class="glass strong pop" id="pop-plan" aria-labelledby="plan-title">
-      <h3 id="plan-title" data-i18n="actions">Your plan, best value first</h3>
-      <ol class="r-list" id="actions"></ol>
+    <section class="glass strong r-sec" id="plan-card" aria-labelledby="plan-title">
+      <h3 class="r-sec-title" id="plan-title" data-i18n="r.planTitle">What to do first</h3>
+      <p class="r-sec-sub" data-i18n="r.planSub">Best value first. Open a step to see what it changes.</p>
+      <ol class="r-group r-acts" id="actions"></ol>
     </section>
 
-    <section class="glass strong pop" id="whatif-card" aria-labelledby="wi-title">
-      <h3 id="wi-title" data-i18n="whatif">What if...?</h3>
-      <p class="r-note" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
-      <p class="r-note" data-i18n="whatifNote">Changing income also changes how much you save, in the same share, so your savings rate stays the same.</p>
+    <section class="glass strong r-sec" id="whatif-card" aria-labelledby="wi-title">
+      <h3 class="r-sec-title" id="wi-title" data-i18n="r.wiTitle">Try it yourself</h3>
+      <p class="r-sec-sub" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
       <div class="wi-bar">
         <p class="wi-mini" id="wi-mini"></p>
-        <button type="button" id="wi-reset" class="btn ghost" data-i18n="reset">Reset</button>
+        <button type="button" id="wi-reset" class="r-text-btn" data-i18n="reset" hidden>Reset</button>
       </div>
       <p id="wi-error" class="error" role="alert" hidden></p>
       <div id="wi-list" class="wi-list"></div>
+      <p class="r-note" data-i18n="whatifNote">Changing income also changes how much you save, in the same share, so your savings rate stays the same.</p>
     </section>
 
-    <section class="glass strong pop" id="ask-card" aria-labelledby="ask-title">
-      <h3 id="ask-title" data-i18n="askTitle">Ask about your result</h3>
+    <article class="glass strong r-sec r-explain" id="explain" aria-labelledby="explain-title" hidden>
+      <h3 class="r-sec-title" id="explain-title" data-i18n="summary">In plain words</h3>
+      <p id="explain-summary"></p>
+      <p class="r-note" id="explain-source"></p>
+      <ul class="cites" id="explain-cites"></ul>
+    </article>
+
+    <section class="glass strong r-sec" id="ask-card" aria-labelledby="ask-title">
+      <h3 class="r-sec-title" id="ask-title" data-i18n="askTitle">Ask about your result</h3>
       <p class="r-note" data-i18n="askHint">Ask about your score, your plan or a "what if". Answers use only your numbers and official sources. Please do not type personal details.</p>
       <form id="ask-form" novalidate>
         <label for="ask-q" class="ask-label" data-i18n="askLabel">Your question</label>
@@ -187,7 +180,6 @@
     </section>
 
     <div class="r-foot">
-      <button type="button" id="edit" class="btn ghost" data-i18n="edit">Edit my answers</button>
       <button type="button" id="start-over" class="btn ghost" data-i18n="r.startOver">Start over</button>
     </div>
     <p class="disclaimer" id="disclaimer"></p>
@@ -205,13 +197,8 @@
 
 <footer class="foot"><p id="foot-disclaimer"></p></footer>
 
-<datalist id="cities">
-  <option value="Kuala Lumpur"></option><option value="Petaling Jaya"></option><option value="Shah Alam"></option>
-  <option value="Johor Bahru"></option><option value="George Town"></option><option value="Ipoh"></option>
-  <option value="Kuching"></option><option value="Kota Kinabalu"></option><option value="Melaka"></option>
-</datalist>
-
 <script src="core.js"></script>
+<script src="lines.js"></script>
 <script src="flow.js"></script>
 <script src="result.js"></script>
 </body>

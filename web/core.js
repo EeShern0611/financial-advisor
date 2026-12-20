@@ -150,6 +150,24 @@ let submitSeq = 0; // same idea for evaluate and explain: only the latest reques
 let explainSeq = 0;
 let askAvailable = true; // false when the server has no AI key
 
+// where people live: every state and federal territory, grouped (the city is only shown back to the person, it never changes the score)
+const CITIES = [
+  ['Kuala Lumpur', ['Kuala Lumpur']], ['Putrajaya', ['Putrajaya']], ['Labuan', ['Labuan']],
+  ['Selangor', ['Shah Alam', 'Petaling Jaya', 'Subang Jaya', 'Klang', 'Kajang', 'Puchong', 'Cyberjaya', 'Ampang', 'Rawang', 'Seri Kembangan', 'Bangi']],
+  ['Johor', ['Johor Bahru', 'Iskandar Puteri', 'Skudai', 'Kulai', 'Batu Pahat', 'Muar', 'Kluang', 'Segamat', 'Pontian']],
+  ['Penang', ['George Town', 'Bayan Lepas', 'Butterworth', 'Bukit Mertajam', 'Seberang Jaya', 'Batu Kawan']],
+  ['Perak', ['Ipoh', 'Taiping', 'Teluk Intan', 'Sitiawan', 'Kampar', 'Lumut']],
+  ['Negeri Sembilan', ['Seremban', 'Nilai', 'Port Dickson']],
+  ['Melaka', ['Melaka City', 'Ayer Keroh', 'Alor Gajah']],
+  ['Pahang', ['Kuantan', 'Temerloh', 'Bentong', 'Cameron Highlands']],
+  ['Terengganu', ['Kuala Terengganu', 'Kemaman', 'Dungun']],
+  ['Kelantan', ['Kota Bharu', 'Pasir Mas', 'Gua Musang']],
+  ['Kedah', ['Alor Setar', 'Sungai Petani', 'Kulim', 'Langkawi']],
+  ['Perlis', ['Kangar']],
+  ['Sabah', ['Kota Kinabalu', 'Sandakan', 'Tawau', 'Lahad Datu', 'Keningau']],
+  ['Sarawak', ['Kuching', 'Miri', 'Sibu', 'Bintulu', 'Sri Aman']]
+];
+
 const $ = (id) => document.getElementById(id);
 const t = (k, vars) => {
   let s = STRINGS[k] ?? k;
