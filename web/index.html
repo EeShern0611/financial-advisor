@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="result.css">
 <link rel="stylesheet" href="panels.css">
 <link rel="stylesheet" href="cat.css">
+<link rel="stylesheet" href="sound.css">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -197,10 +198,15 @@
   </section>
 </main>
 
+<button type="button" id="sound-toggle" class="sound-toggle" aria-label="Sound on/off" aria-pressed="true">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="slash" d="M4.5 4.5l15 15"/></svg>
+</button>
+
 <footer class="foot"><p id="foot-disclaimer"></p></footer>
 
 <script src="core.js"></script>
 <script src="lines.js"></script>
+<script src="sound.js"></script>
 <script src="cat.js"></script>
 <script src="flow.js"></script>
 <script src="result.js"></script>

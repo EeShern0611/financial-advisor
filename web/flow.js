@@ -506,6 +506,7 @@ function react(q) { // true when the cat reacted
   const r = decide(q);
   if (!r) { catRest(); return false; }
   setCat(CatArt.forReaction(r.pose));
+  window.Sfx?.cat(CatArt.forReaction(r.pose));
   say(r.text);
   catAnim.forEach((a) => a.cancel()); catAnim = [];
   if (!reduced()) { // a hop that lands back on the cloud with a little squash; the shadow shrinks while it is in the air
@@ -523,7 +524,7 @@ function react(q) { // true when the cat reacted
 function idle() { // no answer for 20 s: the cat falls asleep; any key or tap wakes it
   clearTimeout(idleTimer);
   if ($('cat').dataset.pose === 'sleep') setCat(CatArt.forQuestion(qs[step]));
-  if (!$('form-view').hidden) idleTimer = setTimeout(() => { if (!beat && !busy) { say(''); setCat('sleep'); } }, 20000);
+  if (!$('form-view').hidden) idleTimer = setTimeout(() => { if (!beat && !busy) { say(''); setCat('sleep'); window.Sfx?.cat('sleep'); } }, 20000);
 }
 ['keydown', 'pointerdown', 'input'].forEach((ev) => document.addEventListener(ev, () => { if (!$('form-view').hidden) idle(); }, true));
 
@@ -673,7 +674,7 @@ function startOver() { // a clean profile and the lobby
   profile = blankProfile(); ui.exp = {}; Object.assign(inc, { mode: 'gross', gross: 0, deducts: true, res: null, failed: false }); inc.seq++;
   submitSeq++; explainSeq++; base = current = explain = null; // drop anything still in flight
   resetCat(); stopMotion(); catRest(); clearTimeout(idleTimer); unrun($('lobby-card'), $('cloud-wrap'));
-  showOnly('lobby'); step = 0; renderStep(); fitLobbyCat();
+  showOnly('lobby'); step = 0; renderStep(); fitLobbyCat(); window.Sfx?.cat('peek');
   $('start').focus(); window.scrollTo(0, 0);
 }
 $('edit')?.addEventListener('click', editAnswers);
@@ -712,7 +713,8 @@ async function submitProfile() {
     const msg = err.status === 422 ? invalidMessage(err.detail) : t('errServer');
     const box = $(fromLobby ? 'lobby-error' : 'form-error');
     box.textContent = msg; box.hidden = false;
-    if (!fromLobby) { setCat('shock'); say(''); }
+    window.Sfx?.play('error');
+    if (!fromLobby) { setCat('shock'); window.Sfx?.cat('shock'); say(''); }
     return;
   }
   if (seq !== submitSeq) return; // a newer submission superseded this one

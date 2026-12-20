@@ -19,6 +19,7 @@ function setResultCat(band, line) {
   const box = $('r-cat-img'), look = CatArt.forBand(band), changed = box.dataset.pose !== look;
   box.hidden = false;
   mountCat(box, look);
+  if (changed) window.Sfx?.cat(look);
   $('r-say').textContent = line;
   fitResultCat();
   if (changed && motionOK()) box.animate([{ transform: 'translateY(22px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
