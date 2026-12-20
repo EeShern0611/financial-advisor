@@ -169,6 +169,7 @@ The glass look needs `backdrop-filter` (all current browsers). It follows your s
 ## Credits
 
 - **Cat artwork:** original SVG drawn for this project (`web/cat.js`).
+- **Click sound:** 'Button click' by denielcz (file 463065, Pixabay Content License), supplied by the project owner (`web/sfx/click.mp3`). It is the only sound in the app.
 - Everything else, including the cloud shapes, glass styling and the speech lines, was written for this project.
 
 ## Privacy
