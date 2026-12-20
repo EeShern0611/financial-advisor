@@ -10,9 +10,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%23cfe0f5' stroke-width='4'/%3E%3Cpath d='M14 4a10 10 0 1 1-9.51 6.93' fill='none' stroke='%230066d6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="lobby.css">
+<link rel="stylesheet" href="sky.css">
 <link rel="stylesheet" href="cloud.css">
 <link rel="stylesheet" href="result.css">
 <link rel="stylesheet" href="panels.css">
+<link rel="stylesheet" href="cat.css">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -23,19 +25,19 @@
     <clipPath id="clip-tall" clipPathUnits="objectBoundingBox"><use href="#cd-tall" transform="scale(.001 .00090909)"/></clipPath>
     <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".7" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <linearGradient id="sky-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".6"/><stop offset=".95" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="rim-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+    <linearGradient id="rim-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset=".65" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
   </defs>
 </svg>
 <div class="sky-bg" aria-hidden="true">
-  <i class="sun"></i>
-  <i class="sc c1"></i><i class="sc c2"></i><i class="sc c3"></i><i class="sc c4"></i><i class="sc c5"></i>
+  <canvas class="sky-gl"></canvas>
+  <div class="sky-fb"><i></i><i></i><i></i><i></i></div>
 </div>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
 <main id="main" tabindex="-1">
   <section id="lobby" class="lobby" aria-labelledby="lobby-title">
     <div class="lobby-stack" id="lobby-card">
-      <img class="lobby-cat" src="cats/cat-tongue.png" alt="" draggable="false">
+      <div class="lobby-cat" id="lobby-cat" aria-hidden="true"></div>
       <div class="lobby-card glass">
       <h1 id="lobby-title" data-i18n="title">Grad Money Check</h1>
       <p class="promise" data-i18n="subtitle">How safe is your money in your first years of work?</p>
@@ -69,7 +71,7 @@
     <div class="cloud-stage">
       <div class="cloud-wrap" id="cloud-wrap">
         <div class="cloud-bob">
-          <div class="perch"><img id="cat" class="cat" src="cats/cat-tongue.png" data-pose="tongue" alt="" draggable="false"></div>
+          <div class="perch" aria-hidden="true"><span class="cat-shadow"></span><div id="cat" class="cat"></div></div>
           <div class="cloud-shadow" aria-hidden="true"><i></i></div>
           <form id="form" class="cloud" novalidate>
             <svg class="rim wide" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#cd-wide"/></svg>
@@ -97,7 +99,7 @@
       <button type="button" id="edit" class="r-text-btn"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg><span data-i18n="r.edit">Edit answers</span></button>
       <div class="r-cat">
         <p class="r-say" id="r-say"></p>
-        <img class="r-cat-img" id="r-cat-img" alt="" width="104" height="104" decoding="async" draggable="false" hidden>
+        <div class="r-cat-img" id="r-cat-img" aria-hidden="true" hidden></div>
       </div>
     </div>
 
@@ -199,7 +201,9 @@
 
 <script src="core.js"></script>
 <script src="lines.js"></script>
+<script src="cat.js"></script>
 <script src="flow.js"></script>
 <script src="result.js"></script>
+<script src="sky.js"></script>
 </body>
 </html>

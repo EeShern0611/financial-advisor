@@ -11,22 +11,20 @@ Object.assign(STRINGS, {
   'r.catBetter': 'That cuts {n} points of danger.', 'r.catWorse': 'That adds {n} points of danger.'
 });
 
-// the cat that sits on the score card: cheer = Low, cookie = Moderate, angry = High, puddle = Critical
-const CAT_BY_BAND = { Low: 'cat-cheer', Moderate: 'cat-cookie', High: 'cat-angry', Critical: 'cat-puddle' };
-const catFor = (band) => 'cats/' + (CAT_BY_BAND[band] || 'cat-cookie') + '.png';
+// the drawn cat that sits on the score card (cat.js): cheer = Low, cookie = Moderate, angry = High, puddle = Critical
 const CAT_LINE = { Low: 'r.catLow', Moderate: 'r.catMod', High: 'r.catHigh', Critical: 'r.catCrit' };
 const motionOK = () => matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 function setResultCat(band, line) {
-  const img = $('r-cat-img'), src = catFor(band);
-  if (img.getAttribute('src') !== src) {
-    img.hidden = true; // stays hidden until the bitmap loads, so a missing file leaves no broken-image box
-    img.onload = () => { img.hidden = false; if (motionOK()) img.animate([{ transform: 'translateY(22px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' }); };
-    img.onerror = () => { img.hidden = true; };
-    img.src = src;
-  }
+  const box = $('r-cat-img'), look = CatArt.forBand(band), changed = box.dataset.pose !== look;
+  box.hidden = false;
+  mountCat(box, look);
   $('r-say').textContent = line;
+  fitResultCat();
+  if (changed && motionOK()) box.animate([{ transform: 'translateY(22px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
 }
+const fitResultCat = () => { if (!$('result-view').hidden) CatArt.fitOnEdge($('r-cat-img'), $('dial-card')); }; // feet on the hero's top edge
+addEventListener('resize', fitResultCat);
 
 function renderResult(fresh = false) {
   $('dial-card').classList.remove('loading');

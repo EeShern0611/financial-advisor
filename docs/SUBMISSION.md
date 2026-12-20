@@ -50,7 +50,7 @@ Use the lobby, a few real questions, then the "Grad in crisis" demo persona for 
 |---|---|---|
 | 0:00 to 0:15 | Title card, then the **lobby**: glass card, the cat peeking over it | "You just graduated. PTPTN, a credit card, rent. Are you actually OK? Most of us don't know." Name the app and who it is for. |
 | 0:15 to 0:30 | Click **How it works** (it pops out), close it, then press **Start** | "Short questions, one at a time. No accounts, nothing stored." Show the privacy line. |
-| 0:30 to 1:05 | A cloud flows out of the circle with the first question; type an answer and press Enter; the **cat pops out** with a line (and emoji if you are lucky); the next cloud flows in. Do three or four questions: city, living situation, then the salary question with its take-home pop-out | "One question per cloud. The cat reacts to what you type. If you only know your salary before deductions, the app works out your take-home." Keep Enter-only, it is fast. |
+| 0:30 to 1:05 | A cloud flows out of the circle with the first question; type an answer and press Enter; the **cat on top of the cloud** sometimes hops and says a line, with a few drawn marks; the next cloud flows in. Do three or four questions: city, living situation, then the salary question with its take-home pop-out | "One question per cloud. The cat reacts to what you type. If you only know your salary before deductions, the app works out your take-home." Keep Enter-only, it is fast. |
 | 1:05 to 1:15 | Back to the lobby (reload), **Try an example**, pick **Grad in crisis** | "To save time, here is a demo person." |
 | 1:15 to 1:40 | Result: the ring fills to 85, band "Critical danger", the puddle cat, the top three problems | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score. It says what is wrong in plain words, worst first." |
 | 1:40 to 2:00 | Click **See what's driving it** (six sub-scores, with the PIDM source) then **What to do first** (points badges such as "-9 points") | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
@@ -62,7 +62,6 @@ Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a
 
 ## Before you submit: checklist for the owner
 
-- [ ] **Cat pictures: confirm permission or replace them.** The seven 2D cats in `web/cats/` were supplied by the project owner from Pinterest; the original artists are unknown and the licence is not verified (`web/cats/SOURCE.md`). Do not publish the repository or the demo video until you have permission from the artists or have swapped in images you own or that are licensed for this use.
 - [ ] **Deploy** the app (Render or similar, from the `Dockerfile`) and open the live URL. `GET /api/health` must return `{"status":"ok"}`. Run the full demo on it.
 - [ ] **Docker was not built here** (no Docker on the dev machine). Run `docker build` once before relying on it.
 - [ ] Set `ANTHROPIC_API_KEY` as a **secret** on the host, then run **one live check**: open a persona, confirm the explanation says it was AI-written (not the template line), and ask a question. The live Claude path has never run against the real API. If it falls back to the template, the validator may be rejecting the output; that is safe but worth knowing before you record.

@@ -45,10 +45,6 @@ Object.assign(STRINGS, {
   'inc.onlyNet': 'I only know my take-home', 'inc.fromGross': 'Work it out from my salary'
 });
 
-const CAT = (pose) => 'cats/cat-' + pose + '.png';
-const POSES = ['tongue', 'angry', 'sleep', 'cheer', 'shock', 'cookie'];
-const EMOJI = { cheer: ['🎉', '✨', '🥳', '💙', '🎊'], angry: ['💢', '🔥', '💸'], shock: ['😮', '❗', '💸', '✨'],
-  cookie: ['🍪', '☕', '✨', '💙'], tongue: ['😛', '✨', '💙', '🌤️'] };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const newDebt = () => ({ kind: 'ptptn', balance: 0, monthly_payment: 0, annual_rate: 0, missed_payments: 0 });
 
@@ -293,6 +289,7 @@ function renderStep() {
   portal.setAttribute('aria-valuemax', m); portal.setAttribute('aria-valuenow', n);
   portal.setAttribute('aria-label', t('progress', { n, m }));
   portal.style.setProperty('--p', step / m);
+  setCat(CatArt.forQuestion(q)); fitCat();
 }
 function focusQ() {
   const s = $('step');
@@ -489,41 +486,46 @@ function decide(q) { // {pose, text, hv} or null (no reaction)
   usedLines.add(text); catMem.set(key, surprising ? 2 : 1);
   return { pose, text, hv };
 }
-let catAnim = null, sayTimer = 0, idleTimer = 0;
-function setCat(pose) { const img = $('cat'); if (img.dataset.pose !== pose) { img.src = CAT(pose); img.dataset.pose = pose; } }
+let catAnim = [], sayTimer = 0, idleTimer = 0;
+// the drawn cat (cat.js): one idle look per question, a reaction look when it reacts; it sits on the cloud's top edge
+const setCat = (look) => mountCat($('cat'), look);
+const fitCat = () => { if (!$('form-view').hidden) CatArt.fitPerch($('cat').closest('.cloud-bob')); };
 function say(text) {
   clearTimeout(sayTimer);
   $('cat-say').textContent = text;
   $('cat-bubble').classList.toggle('on', !!text);
+  if (text) CatArt.placeBubble($('cat').closest('.cloud-bob'));
 }
-function catRest() { // back to peeking behind the cloud, bubble and emoji gone
-  catAnim?.cancel(); catAnim = null;
+function catRest() { // back to the question's own look, bubble and marks gone
+  catAnim.forEach((a) => a.cancel()); catAnim = [];
   say('');
   $('cat-fx').replaceChildren();
-  setCat('tongue');
+  setCat(CatArt.forQuestion(qs[step]));
 }
 function react(q) { // true when the cat reacted
   const r = decide(q);
   if (!r) { catRest(); return false; }
-  setCat(r.pose);
+  setCat(CatArt.forReaction(r.pose));
   say(r.text);
-  catAnim?.cancel();
-  if (!reduced()) {
-    catAnim = $('cat').animate([{ transform: 'none' }, { transform: 'translateY(-34%) scale(1.14)', offset: .4 }, { transform: 'none' }], // a hop that lands back on the cloud
-      { duration: 720, easing: 'cubic-bezier(.34, 1.56, .64, 1)' });
+  catAnim.forEach((a) => a.cancel()); catAnim = [];
+  if (!reduced()) { // a hop that lands back on the cloud with a little squash; the shadow shrinks while it is in the air
+    const t = { duration: 760, easing: 'ease-out' };
+    catAnim = [$('cat').animate([{ transform: 'none' }, { transform: 'translateY(-22%) scale(1.04)', offset: .38, easing: 'cubic-bezier(.4, 0, .7, 1)' },
+      { transform: 'scale(1.09, .88)', offset: .66 }, { transform: 'scale(.97, 1.03)', offset: .84 }, { transform: 'none' }], t),
+    $('cat').previousElementSibling.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.6)', opacity: .4, offset: .38 },
+      { transform: 'scale(1.12, 1)', opacity: 1, offset: .66 }, { transform: 'none', opacity: 1 }], t)];
   }
-  const pool = EMOJI[r.pose] || EMOJI.tongue, count = 3 + (r.hv >>> 3) % 3; // a few emoji, chosen from the answer itself
-  $('cat-fx').replaceChildren(...Array.from({ length: count }, (_, i) =>
-    h('span', { style: `--i:${i};--x:${((r.hv >>> (i + 4)) % 7) - 3}`, text: pool[(r.hv + i) % pool.length] })));
+  // a few drawn marks, each in its own fixed slot beside the head (never emoji), chosen from the answer itself
+  $('cat-fx').replaceChildren(...CatArt.fxMarks(r.pose, r.hv, 3 + ((r.hv >>> 3) % 2)).map((m, i) =>
+    h('span', { style: `--i:${i};--sx:${CatArt.SLOTS[i][0]};--sy:${CatArt.SLOTS[i][1]}` }, CatArt.markSvg(m))));
   return true;
 }
 function idle() { // no answer for 20 s: the cat falls asleep; any key or tap wakes it
   clearTimeout(idleTimer);
-  if ($('cat').dataset.pose === 'sleep') setCat('tongue');
+  if ($('cat').dataset.pose === 'sleep') setCat(CatArt.forQuestion(qs[step]));
   if (!$('form-view').hidden) idleTimer = setTimeout(() => { if (!beat && !busy) { say(''); setCat('sleep'); } }, 20000);
 }
 ['keydown', 'pointerdown', 'input'].forEach((ev) => document.addEventListener(ev, () => { if (!$('form-view').hidden) idle(); }, true));
-const preload = () => POSES.forEach((p) => { new Image().src = CAT(p); });
 
 // ---------- answering ----------
 let beat = 0, busy = false;
@@ -531,6 +533,7 @@ function next() {
   if (busy) return;
   if (beat) { clearTimeout(beat); beat = 0; advance(); return; } // Next or Enter again skips the cat's moment
   closePops();
+  if (document.activeElement?.tagName === 'SELECT') document.activeElement.blur(); // never carry an open list into the next question
   const q = qs[step];
   const reacted = react(q);
   beat = setTimeout(() => { beat = 0; advance(); }, reacted ? 1600 : 450); // the cat's moment; no reaction, no wait
@@ -547,9 +550,6 @@ function back() {
 }
 
 const form = $('form');
-form.addEventListener('keydown', (e) => { // Enter on the city drop-down moves on, like every other question
-  if (e.key === 'Enter' && e.target.tagName === 'SELECT') { e.preventDefault(); next(); }
-});
 form.addEventListener('input', (e) => {
   const el = e.target, p = el.dataset.p;
   if (el.dataset.t === 'city') { // the city drop-down
@@ -646,7 +646,7 @@ document.addEventListener('toggle', (e) => {
 // ---------- lobby -> questions -> result ----------
 function showOnly(id) { for (const v of ['lobby', 'form-view', 'result-view']) $(v).hidden = v !== id; }
 function startFlow() {
-  preload(); resetCat();
+  resetCat();
   stopMotion(); catRest();
   const go2 = () => { unrun($('lobby-card')); showOnly('form-view'); step = 0; renderStep(); flowIn(1, reduced() ? 0 : 380); focusQ(); idle(); };
   if (reduced() || document.hidden) return go2(); // hidden tabs run no frames, so the fade would never finish
@@ -654,6 +654,9 @@ function startFlow() {
     .finished.then(go2, go2);
 }
 $('start').addEventListener('click', startFlow);
+const fitLobbyCat = () => { if (!$('lobby').hidden) CatArt.fitOnEdge($('lobby-cat'), $('lobby-card').querySelector('.lobby-card')); };
+mountCat($('lobby-cat'), 'peek'); fitLobbyCat();
+addEventListener('resize', fitLobbyCat); document.fonts?.ready.then(fitLobbyCat);
 
 function syncUi() { // answers may have changed in the result view or come from a demo: amounts become "I know the amount"
   for (const k of EXPENSES) { const s = ui.exp[k]; if (!s || (s.mode === 'help' ? Math.round(guideTotal(k, s.a)) : s.direct) !== profile.expenses[k]) ui.exp[k] = { mode: 'direct', a: {}, direct: profile.expenses[k] }; }
@@ -670,7 +673,7 @@ function startOver() { // a clean profile and the lobby
   profile = blankProfile(); ui.exp = {}; Object.assign(inc, { mode: 'gross', gross: 0, deducts: true, res: null, failed: false }); inc.seq++;
   submitSeq++; explainSeq++; base = current = explain = null; // drop anything still in flight
   resetCat(); stopMotion(); catRest(); clearTimeout(idleTimer); unrun($('lobby-card'), $('cloud-wrap'));
-  showOnly('lobby'); step = 0; renderStep();
+  showOnly('lobby'); step = 0; renderStep(); fitLobbyCat();
   $('start').focus(); window.scrollTo(0, 0);
 }
 $('edit')?.addEventListener('click', editAnswers);
@@ -747,6 +750,8 @@ function fitCloud() {
   const c = nav.offsetTop + nav.offsetHeight - top.offsetTop, H = Math.max(f.offsetWidth * 1.1, c / (1 - .34 - .1));
   s.paddingTop = Math.round(H * .34) + 'px'; s.paddingBottom = Math.round(H * .1) + 'px';
 }
-new ResizeObserver(fitCloud).observe($('form'));
+new ResizeObserver(() => { fitCloud(); fitCat(); }).observe($('form'));
+addEventListener('resize', fitCat);
+document.fonts?.ready.then(fitCat);
 narrow.addEventListener('change', fitCloud);
 document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.hidden));

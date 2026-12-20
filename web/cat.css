@@ -1,0 +1,57 @@
+/* The drawn cat (cat.js): where it sits, its contact shadow, the speech bubble and the drawn reaction marks.
+   Loaded last so it overrides the older .perch / .cat / .bubble / .cat-fx / .lobby-cat / .r-cat-img rules. */
+
+.cat-svg { display: block; width: 100%; height: auto; overflow: visible; forced-color-adjust: none; user-select: none; }
+.cat, .r-cat-img { position: relative; } /* .lobby-cat stays absolute (lobby.css) */
+.cat-old { position: absolute; inset: 0; }
+/* a soft contact shadow on the surface, under the feet (the feet sink 8% of the cat's height into it) */
+.cat-shadow, .lobby-cat::before, .r-cat-img::before {
+  content: ""; position: absolute; left: 11%; width: 78%; top: 88.5%; height: 11%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(38, 72, 125, .26), rgba(38, 72, 125, .12) 55%, rgba(38, 72, 125, 0));
+}
+
+/* ---------- question cloud: cat.js fitPerch() sets --cat-l / --cat-t / --cat-s (px, relative to .cloud-bob) ---------- */
+.cloud-bob > .perch { left: var(--cat-l, 62%); top: var(--cat-t, 0px); right: auto; transform: none; }
+.cloud-bob > .perch:not(.front) { width: var(--cat-s, var(--cat-size)); }
+.cloud-bob > .perch.front { width: var(--cat-s, var(--cat-size)); height: var(--cat-s, var(--cat-size)); z-index: 3; }
+.cat { width: 100%; height: auto; aspect-ratio: 1; transform-origin: 50% 96.75%; }
+
+/* the bubble sits beside the head, on the side away from the marks; it grows upward and never covers the face */
+.cloud-bob > .perch.front .bubble {
+  right: calc(100% - var(--cat-s, 80px) * .06); left: auto; bottom: calc(100% - var(--cat-s, 80px) * .42 - var(--bub-dy, 0px));
+  max-width: var(--bub-max, 220px); border-radius: 20px 20px 6px 20px; transform-origin: 100% 100%;
+}
+.cloud-bob[data-fx-side="left"] > .perch.front .bubble {
+  left: calc(100% - var(--cat-s, 80px) * .06); right: auto; border-radius: 20px 20px 20px 6px; transform-origin: 0 100%;
+}
+
+/* drawn marks: each owns one fixed slot beside the head (cat.js SLOTS), so they never overlap */
+.cloud-bob > .perch.front .cat-fx { position: absolute; inset: 0; left: 0; bottom: auto; }
+.cat-fx span {
+  --m: calc(var(--cat-s, 80px) * .21);
+  position: absolute; width: var(--m); height: var(--m); font-size: 0; opacity: 0;
+  left: calc(50% + var(--fx-side, 1) * var(--sx) * var(--cat-s, 80px) - var(--m) / 2);
+  top: calc(var(--sy) * var(--cat-s, 80px) - var(--m) / 2);
+}
+/* a pale pencil halo keeps the dark ink marks readable on the midnight sky; on a day sky it barely shows */
+.cat-fx svg { display: block; width: 100%; height: 100%; overflow: visible; forced-color-adjust: none; filter: drop-shadow(0 0 1px rgba(255, 255, 255, .95)) drop-shadow(0 0 2.5px rgba(255, 255, 255, .7)); }
+@media (prefers-reduced-motion: no-preference) {
+  .cat-fx span { animation: cat-mark 1.5s cubic-bezier(.2, .8, .3, 1) calc(var(--i) * 90ms) both; }
+  @keyframes cat-mark {
+    0% { opacity: 0; transform: scale(.2) rotate(-12deg); }
+    22% { opacity: 1; transform: scale(1.15) rotate(4deg); }
+    36% { transform: scale(1) rotate(0); }
+    75% { opacity: 1; transform: translateY(-3px); }
+    100% { opacity: 0; transform: translateY(-6px); }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .cat-fx span { opacity: 1; animation: none; transform: none; } }
+
+/* ---------- lobby: the cat peeks over the card's straight top edge (cat.js fitOnEdge() sets its translate) ---------- */
+.lobby-stack > .lobby-cat { height: auto; aspect-ratio: 1; clip-path: none; transform: none; translate: 0 -88.75%; }
+
+/* ---------- result: cat.js fitOnEdge() nudges it (translate) so its feet rest on the hero card ---------- */
+.r-cat-img { height: auto; aspect-ratio: 1; flex: none; }
+.r-cat-img[hidden] { display: none; }
+
+@media print { .lobby-cat, .r-cat-img, .cat-shadow { display: none; } }

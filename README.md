@@ -8,10 +8,10 @@ Built for the ForgeHacks hackathon, Open Innovation track.
 
 Live demo: _add URL after deploy_
 
-[![The lobby: a glass card on a white-grey sky, with the tongue-out cat peeking over it](docs/screenshots/1-lobby.png)](docs/screenshots/1-lobby.png)
+[![The lobby: a glass card on a white-grey sky, with the cat peeking over it](docs/screenshots/1-lobby.png)](docs/screenshots/1-lobby.png)
 [![Try an example pops the three demo personas out of its pill](docs/screenshots/6-lobby-popout.png)](docs/screenshots/6-lobby-popout.png)
 
-[![One question in one glass cloud; the cat has popped out with a speech bubble and a few emoji](docs/screenshots/4-question-cat.png)](docs/screenshots/4-question-cat.png)
+[![One question in one glass cloud; the cat on top has reacted with a speech bubble](docs/screenshots/4-question-cat.png)](docs/screenshots/4-question-cat.png)
 
 [![Danger score ring and the top three problems on the glass sky](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
 [![See what's driving it opened: plain-words explanation and the six sub-scores](docs/screenshots/8-result-popout.png)](docs/screenshots/8-result-popout.png)
@@ -26,8 +26,7 @@ Live demo: _add URL after deploy_
 
 In order: the lobby, the "Try an example" pop-out, a question cloud with the cat's reaction (the answer here is a RM850 food bill), the result for the "Stretched grad" example (score 59 = 58.8, High; the other two examples score 6.0 Low and 84.9 Critical), the "See what's driving it" pop-out, the what-if sliders (income RM 3,800, rent RM 700, transport RM 300 take the same example from 58.8 to 39.9, shown as 59 and 40), the Ask card, the result on a 375 px phone, and the solid fallback you get when the device asks for reduced transparency and motion. Click an image for the full file.
 
-The screenshots come from the real app running locally, in the full Liquid Glass look (a browser with no reduced-transparency or reduced-motion setting), except the last one. They were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. The Ask screenshot was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); nothing was sent to Claude and no real key was used. The cat pictures were supplied by the owner and their licence is not verified (see Credits).
-
+The screenshots come from the real app running locally, in the full Liquid Glass look (a browser with no reduced-transparency or reduced-motion setting), except the last one. They were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. The Ask screenshot was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); nothing was sent to Claude and no real key was used.
 ## The problem and who it is for
 
 Fresh graduates in Malaysia start work with PTPTN repayments, credit cards or buy-now-pay-later, thin savings, and little idea whether their numbers are normal or dangerous. EPF, tax reliefs and medical cover are easy to ignore in the first one or two years of work.
@@ -150,7 +149,7 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 ## Features
 
 - **A calm lobby and one question per cloud.** Press Start and a glass cloud flows slowly out of a circle at the edge of the sky and drifts to the middle. One short question sits inside it, with one big answer control, a round Next arrow and a small Back. About 22 questions, more if you list several debts. The circle is the progress ring. Extra help (the pay calculator, the expense helper) pops out of a pill only when you ask for it, so at most a few things are on screen at a time.
-- **A cat on every cloud.** After each answer a small 2D cat pops out of the cloud's upper right corner, takes a pose that fits the answer (cheering, shouting, shocked, eating a cookie, tongue out, asleep if you wait), says a few words in a speech bubble, and now and then a few emoji float up. The poses and lines are fixed rules, not AI. Enter skips the little show.
+- **A cat on every cloud.** A small pencil-drawn cat sits on top of each question cloud, with its own look for each question (holding a map pin for the city, a coin for income, a piggy bank for savings, and so on). About one answer in three, preferring surprising ones, it hops and takes a pose that fits (cheering, shouting, shocked, eating a cookie, tongue out; asleep if you wait), says a few words in a speech bubble, and a few small drawn marks pop beside it. The looks, poses and lines are fixed rules, not AI. Enter skips the little show.
 - 22 questions with validation, a danger score from 0 to 100 with band, a ring gauge, and a bar for each area. Three demo personas (stable, stretched, in crisis) are one tap away in the lobby under "Try an example".
 - Problems ranked worst first; each comes with a concrete action in the plan. The result shows the score and the top three problems first; "See what's driving it", "What to do first", "Try what-ifs" and "Ask a question" pop open the rest.
 - Ranked plan with the score change of every action, computed by the engine.
@@ -169,7 +168,7 @@ The glass look needs `backdrop-filter` (all current browsers). It follows your s
 
 ## Credits
 
-- **Cat pictures:** the seven 2D cat images in `web/cats/` were supplied by the project owner, collected from Pinterest. The original artists are unknown and **the licence has not been verified**. Confirm permission or replace them before publishing the repository or the demo video (see `web/cats/SOURCE.md`). The cats are only displayed, never redrawn or altered beyond cropping, a transparent background and one removed speech bubble.
+- **Cat artwork:** original SVG drawn for this project (`web/cat.js`).
 - Everything else, including the cloud shapes, glass styling and the speech lines, was written for this project.
 
 ## Privacy
