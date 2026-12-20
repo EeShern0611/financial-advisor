@@ -15,14 +15,16 @@ Object.assign(STRINGS, {
 const CAT_LINE = { Low: 'r.catLow', Moderate: 'r.catMod', High: 'r.catHigh', Critical: 'r.catCrit' };
 const motionOK = () => matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
-function setResultCat(band, line) {
+function setResultCat(band, line, fresh) {
   const box = $('r-cat-img'), look = CatArt.forBand(band), changed = box.dataset.pose !== look;
+  const bonk = fresh && (band === 'High' || band === 'Critical'); // a bad new result: the bat bonks the cat, once
   box.hidden = false;
   mountCat(box, look);
-  if (changed) window.Sfx?.cat(look);
+  if (changed && !bonk) window.Sfx?.cat(look);
   $('r-say').textContent = line;
   fitResultCat();
   if (changed && motionOK()) box.animate([{ transform: 'translateY(22px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  if (bonk) CatArt.bonk(box, look, () => window.Sfx?.cat('bonk'));
 }
 const fitResultCat = () => { if (!$('result-view').hidden) CatArt.fitOnEdge($('r-cat-img'), $('dial-card')); }; // feet on the hero's top edge
 addEventListener('resize', fitResultCat);
@@ -63,7 +65,7 @@ function renderResult(fresh = false) {
     if (d > 0) line = t('r.catBetter', { n: d });
     else if (d < 0) line = t('r.catWorse', { n: -d });
   }
-  setResultCat(sc.band, line);
+  setResultCat(sc.band, line, fresh);
 
   const ex = current === base ? explain : null; // the explain text describes the real answers, not a what-if
   // drivers: ranked problems, each with its area score as a number, a band word and a bar (never colour alone);

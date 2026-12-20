@@ -29,7 +29,7 @@ const STRINGS = {
   'f.protection.has_medical': 'I have medical cover', 'f.protection.has_accident': 'I have accident cover',
   'f.goals': 'What do you want to work towards?',
   'o.emergency_fund': 'Build an emergency fund', 'o.clear_debt': 'Clear my debts', 'o.buy_home': 'Buy a home',
-  'o.further_study': 'Study further', 'o.travel': 'Travel', 'o.support_family': 'Support my family',
+  'o.further_study': 'Study further', 'o.travel': 'Travel', 'o.support_family': 'Support my family', 'o.retire': 'Retire comfortably',
   resultTitle: 'Your result', edit: 'Edit my answers', scoreHint: 'Higher means more danger.',
   subscores: 'Where the score comes from', summary: 'In plain words',
   problems: 'What is hurting your score', actions: 'Your plan, best value first',
@@ -119,7 +119,7 @@ const bandIcon = (d) => {
 const EXPENSES = ['rent', 'food', 'transport', 'phone_internet', 'subscriptions', 'family_support', 'other'];
 const DEBT_KINDS = ['ptptn', 'credit_card', 'bnpl', 'personal_loan', 'car_loan', 'other'];
 const RELIEFS = ['lifestyle', 'medical', 'education', 'parents', 'epf_insurance'];
-const GOALS = ['emergency_fund', 'clear_debt', 'buy_home', 'further_study', 'travel', 'support_family'];
+const GOALS = ['emergency_fund', 'clear_debt', 'buy_home', 'further_study', 'travel', 'support_family', 'retire'];
 const SUBS = ['cashflow', 'debt', 'emergency', 'savings_rate', 'protection', 'tax_epf'];
 
 const MAX_MONEY = 10000000; // same cap as the server

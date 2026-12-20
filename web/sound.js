@@ -107,12 +107,20 @@ const V = {
   puddle(c, o, t) { // a sad, falling meow
     return meow(c, o, t, { f: 480, dur: 0.95, pk: 0.9, p: [1.05, 1.3, 1.0, 0.7, 0.55], f1: [800, 760, 700, 620, 560], f2: [2100, 1900, 1500, 1200, 950], att: 0.09, vib: 5.5, vd: 0.04, breath: 0.2 }); },
   peek(c, o, t) { // a small curious "mew"
-    return meow(c, o, t, { f: 760, dur: 0.3, pk: 0.8, p: [0.9, 1.25, 1.1, 0.95], f1: [800, 950, 900, 820], f2: [1900, 2800, 2500, 2100], att: 0.04, vib: 6.5, vd: 0.02, breath: 0.12 }); }
+    return meow(c, o, t, { f: 760, dur: 0.3, pk: 0.8, p: [0.9, 1.25, 1.1, 0.95], f1: [800, 950, 900, 820], f2: [1900, 2800, 2500, 2100], att: 0.04, vib: 6.5, vd: 0.02, breath: 0.12 }); },
+  bonk(c, o, t) { // cartoon bat on the head: a wooden "tok", a low thump, then a small wobbly rising "boing"
+    const p = rnd();
+    hiss(c, o, t, 0.001, 0.035, 0.8, 'bandpass', 1900 * p, 4); tone(c, o, t, 'triangle', 1100 * p, 760 * p, 0.002, 0.05, 0.5);
+    tone(c, o, t, 'sine', 170, 52, 0.003, 0.2, 0.9);
+    const b = t + 0.09, os = c.createOscillator(), g = env(c, b, 0.02, 0.35, 0.32), lfo = c.createOscillator(), ld = c.createGain();
+    os.type = 'sine'; os.frequency.setValueAtTime(260 * p, b); os.frequency.exponentialRampToValueAtTime(620 * p, b + 0.36);
+    lfo.frequency.value = 16; ld.gain.value = 40; lfo.connect(ld).connect(os.frequency);
+    os.connect(g).connect(o); [os, lfo].forEach((n) => { n.start(b); n.stop(b + 0.4); }); return 0.5; }
 };
 // loudness balance per sound (measured with _render): ticks sit around 0.13 peak, cat voices 0.15-0.3, the sleep breath stays near 0.06
-const TRIM = { click: 2.6, next: 2.6, back: 2.6, toggle: 2.3, error: 1, cheer: 1, angry: 0.52, shock: 0.55, cookie: 0.7, tongue: 1.4, sleep: 1, puddle: 0.8, peek: 0.75 };
+const TRIM = { click: 2.6, next: 2.6, back: 2.6, toggle: 2.3, error: 1, cheer: 1, angry: 0.52, shock: 0.55, cookie: 0.7, tongue: 1.4, sleep: 1, puddle: 0.8, peek: 0.75, bonk: 1.4 };
 const voice = (c, bus, name, t) => { const g = c.createGain(); g.gain.value = TRIM[name]; g.connect(bus); return V[name](c, g, t); };
-const CATS = ['cheer', 'angry', 'shock', 'cookie', 'tongue', 'sleep', 'puddle', 'peek'];
+const CATS = ['cheer', 'angry', 'shock', 'cookie', 'tongue', 'sleep', 'puddle', 'peek', 'bonk'];
 
 // ---------- the output chain ----------
 function makeChain(c) {

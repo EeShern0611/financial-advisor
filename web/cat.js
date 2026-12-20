@@ -1,66 +1,68 @@
 'use strict';
-// ---------- CatArt: an original pencil-drawn cat, built from parts (pose, eyes, mouth, cheeks, marks, prop) ----------
-// Drawn for this project. Every look shares one 120 x 120 box with the feet on the same line (y 114),
+// ---------- CatArt: an original cute cat in soft colour, built from parts (pose, eyes, mouth, cheeks, marks, prop) ----------
+// Drawn for this project: a cream ginger-tabby blob with a thin warm outline and a tiny dark face.
+// Every look shares one 120 x 120 box with the feet on the same line (y 114),
 // so where the cat sits never depends on the look. fit*() put it physically on the cloud / card edge.
 (() => {
-const INK = '#2a2a2e', GREY = '#9ba1ad', PINK = '#f6a6b8', SVGNS = 'http://www.w3.org/2000/svg';
-const FOOT = (114 + 2.1) / 120; // lowest outline pixel, as a share of the cat's height
+const INK = '#3d302b', OUT = '#a27f6e', CREAM = '#fffaf2', GINGER = '#f4b46c', TINT = '#f6e6d4', PINK = '#f7a6b7', SVGNS = 'http://www.w3.org/2000/svg';
+const LINE = 2.8; // the body outline, in 120-box units (about 1 px at phone size)
+const FOOT = (114 + LINE / 2) / 120; // lowest outline pixel, as a share of the cat's height
 const OVERLAP = 0.08; // the feet sink this share of the cat's height into the surface it sits on
 
-// one shared pencil wobble filter and hatching pattern (outside every cloud, so cloned clouds keep working)
+// a hidden svg to measure cloud outlines in (outside every cloud, so cloned clouds keep working)
 const defs = document.createElementNS(SVGNS, 'svg');
 defs.setAttribute('aria-hidden', 'true'); defs.setAttribute('focusable', 'false');
 defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
-defs.innerHTML = '<defs><filter id="cat-pencil" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">'
-  + '<feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="11" result="n"/>'
-  + '<feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/></filter>'
-  + `<pattern id="cat-hatch" width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V3.4" stroke="${GREY}" stroke-width="1.05"/></pattern></defs>`;
 document.body.prepend(defs);
 
 const p = (d, a = '') => `<path d="${d}" ${a}/>`;
 const at = (x, y, s) => `<g transform="translate(${x} ${y})">${s}</g>`;
 const dot = (x, y, r, fill = INK) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="none"/>`;
-const tube = (d, w = 11.5) => p(d, `stroke-width="${w}"`) + p(d, `stroke="#fff" stroke-width="${w - 7.4}"`); // an outlined limb
-const oval = (x, y, rx, ry, fill = '#fff', sw = 3.4) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke-width="${sw}"/>`;
-const hatch = (s) => `<g fill="url(#cat-hatch)" stroke="none" opacity=".75">${s}</g>`;
+const tube = (d, w = 10, fill = CREAM) => p(d, `stroke-width="${w}"`) + p(d, `stroke="${fill}" stroke-width="${w - 4.6}"`); // an outlined limb
+const oval = (x, y, rx, ry, fill = CREAM, sw = 2.4) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke-width="${sw}"/>`;
+const hatch = (s) => `<g fill="${TINT}" stroke="none">${s}</g>`; // soft shading, flat colour
+const thin = (s) => s.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * 0.7).toFixed(2)}"`); // props and marks: lighter lines
+// pink inner ear, from the ear tip; s mirrors it for the right ear
+const ear = (x, y, s) => p(`M${x} ${y + 4}L${x + 9.5 * s} ${y + 11.5}L${x - 1.2 * s} ${y + 14}Z`, `fill="${PINK}" stroke="none"`);
 
 // ---------- poses: silhouette + where the face, head and holding paws are ----------
 const SIT = 'M24 74C20 60 24 48 33 43L35 29Q36 24 40 27L52 38C57 36 63 36 68 38L80 27Q84 24 85 29L87 43C96 48 100 60 96 74C94 80 91 83 88 85C95 93 97 104 95 114L25 114C23 104 25 93 32 85C29 83 26 80 24 74Z';
 const sitParts = {
-  d: SIT, face: [60, 64, 13], head: [24, 96, 26], stripes: [60, 41],
-  behind: tube('M92 109C105 112 112 101 108 92C106 88 102 88 101 91', 10.5),
-  front: p('M44 114C44 107.5 54 107.5 54 114M66 114C66 107.5 76 107.5 76 114', 'stroke-width="3.2"'),
+  d: SIT, face: [60, 64, 13], head: [24, 96, 26], stripes: [60, 41], ears: [37.5, 27, 82.5, 27],
+  behind: tube('M92 109C105 112 112 101 108 92C106 88 102 88 101 91', 10, GINGER),
+  front: p('M44 114C44 108 54 108 54 114M66 114C66 108 76 108 76 114', 'stroke-width="2.4"'),
   shade: hatch('<ellipse cx="60" cy="110" rx="24" ry="4.2"/>' + p('M36 84C46 92 74 92 84 84C74 88.5 46 88.5 36 84Z')),
   hold: [60, 98]
 };
 const POSES = {
   sit: sitParts,
-  cheer: { ...sitParts, arms: tube('M34 88C27 80 21 70 18 61') + tube('M86 88C93 80 99 70 102 61'), poms: true },
+  cheer: { ...sitParts, arms: tube('M34 88C27 80 21 70 18 61', 9.5) + tube('M86 88C93 80 99 70 102 61', 9.5), poms: true },
   jump: { ...sitParts, dy: -5, feet: oval(46, 110.6, 7.2, 3.4) + oval(74, 110.6, 7.2, 3.4),
-    arms: tube('M31 89C22 86 15 79 11 70') + tube('M89 89C98 86 105 79 109 70') },
+    arms: tube('M31 89C22 86 15 79 11 70', 9.5) + tube('M89 89C98 86 105 79 109 70', 9.5) },
   lie: {
     d: 'M28 86C24 74 28 64 36 59L38 45Q39 40 43 43L54 53C58 52 62 52 66 53L77 43Q81 40 82 45L84 59C92 64 96 74 92 86C102 90 110 100 110 108C110 112 108 114 104 114L16 114C12 114 10 112 10 108C10 100 18 90 28 86Z',
-    face: [60, 74, 12], head: [28, 92, 40], stripes: [60, 55],
-    behind: tube('M104 101C113 96 114 87 109 83', 10),
-    front: p('M18 114V109.5M24 114V109.5M96 114V109.5M102 114V109.5', 'stroke-width="2.8"'),
+    face: [60, 74, 12], head: [28, 92, 40], stripes: [60, 55], ears: [40, 43, 80, 43],
+    behind: tube('M104 101C113 96 114 87 109 83', 9.5, GINGER),
+    front: p('M18 114V110M24 114V110M96 114V110M102 114V110', 'stroke-width="2.2"'),
     shade: hatch('<ellipse cx="60" cy="110.5" rx="34" ry="3.6"/>' + p('M40 93C50 99 70 99 80 93C70 96.5 50 96.5 40 93Z'))
   },
   sleep: {
     d: 'M16 108C10 94 16 80 29 74L31 60Q32 55 36 58L46 67C50 66 54 66 58 67L67 58Q71 55 72 60L74 72C86 68 100 72 106 86C111 98 108 112 98 114L22 114C19 114 17 112 16 108Z',
-    face: [44, 90, 9], head: [14, 74, 55], stripes: [44, 70], oneWhisker: true,
-    front: p('M101 112C92 104.5 74 104 61 110.5', 'stroke-width="3.4"'),
+    face: [44, 90, 9], head: [14, 74, 55], stripes: [44, 70], oneWhisker: true, ears: [33.5, 58, 69.5, 58],
+    behind: tube('M100 112C108 112 112 106 110 100', 9.5, GINGER),
+    front: p('M101 112C92 104.5 74 104 61 110.5', 'stroke-width="2.4"'),
     shade: hatch('<ellipse cx="66" cy="110.5" rx="30" ry="3.4"/>')
   },
   puddle: {
-    under: p('M7 107.5C7 100 30 98 60 98C92 98 113 100 113 107.5C113 113.6 98 114 60 114C22 114 7 113.6 7 107.5Z', 'fill="#d4ecf9" stroke="#6fb3dc" stroke-width="2.6"')
+    under: p('M7 107.5C7 100 30 98 60 98C92 98 113 100 113 107.5C113 113.6 98 114 60 114C22 114 7 113.6 7 107.5Z', 'fill="#bfe3fa" stroke="#8cc8ec" stroke-width="2"')
       + p('M18 104Q30 101.5 42 102', 'stroke="#fff" stroke-width="2.4"'),
     d: 'M22 106C18 100 24 96 32 95C31 86 34 78 41 74L43 63Q44 59 48 62L56 69C60 68 64 68 68 69L76 62Q80 59 81 63L83 74C90 78 93 86 92 95C100 96 106 100 102 106C96 110 30 110 22 106Z',
-    face: [62, 86, 11], head: [34, 92, 59], stripes: [62, 72]
+    face: [62, 86, 11], head: [34, 92, 59], stripes: [62, 72], ears: [45.5, 61, 78.5, 61]
   },
   peek: {
     d: 'M24 92C20 78 24 66 33 61L35 47Q36 42 40 45L52 56C57 54 63 54 68 56L80 45Q84 42 85 47L87 61C96 66 100 78 96 92C93 102 80 106 60 106C40 106 27 102 24 92Z',
-    face: [60, 82, 13], head: [24, 96, 44], stripes: [60, 59],
-    front: oval(40, 109.4, 9.5, 4.7) + oval(80, 109.4, 9.5, 4.7) + p('M37 114V111M43 114V111M77 114V111M83 114V111', 'stroke-width="2.2"')
+    face: [60, 82, 13], head: [24, 96, 44], stripes: [60, 59], ears: [37.5, 45, 82.5, 45],
+    front: oval(40, 109.4, 9.5, 4.7) + oval(80, 109.4, 9.5, 4.7) + p('M38 114V111.5M42 114V111.5M78 114V111.5M82 114V111.5', 'stroke-width="1.8"')
   }
 };
 
@@ -88,22 +90,23 @@ const MOUTHS = {
   wavy: () => p('M-7 1.5Q-5.2 -1 -3.5 1.5T0 1.5T3.5 1.5T7 1.5', 'stroke-width="2.6"')
 };
 
-// ---------- marks: drawn scribbles, centred on 0 0, about 15 units across ----------
+// ---------- marks: flat coloured shapes, centred on 0 0, about 15 units across (no dark ink) ----------
+const RED = '#ef5d63', GOLD = '#ffd04a', GOLD_D = '#eaa92a', BLUE = '#79a6de';
 const MARKS = {
-  vein: p('M-6.5 -2Q-2 -2 -2 -6.5M2 -6.5Q2 -2 6.5 -2M6.5 2Q2 2 2 6.5M-2 6.5Q-2 2 -6.5 2', 'stroke="#e5484d" stroke-width="2.8"'),
-  sweat: p('M0 -7.5C3 -2.5 5.2 .6 5.2 3A5.2 5.2 0 0 1 -5.2 3C-5.2 .6 -3 -2.5 0 -7.5Z', 'fill="#cfeaff" stroke="#2f7fd0" stroke-width="2"'),
-  heart: p('M0 6.5C-8.5 .5 -8.5 -6.5 -4 -6.5C-2 -6.5 -.6 -5.2 0 -3.4C.6 -5.2 2 -6.5 4 -6.5C8.5 -6.5 8.5 .5 0 6.5Z', 'fill="#f58aa5" stroke-width="2.2"'),
-  sparkle: p('M0 -7.5Q1 -1 7.5 0Q1 1 0 7.5Q-1 1 -7.5 0Q-1 -1 0 -7.5Z', 'fill="#ffd84d" stroke-width="1.9"'),
-  star: p('M0 -7.5L2.2 -2.4L7.4 -2.3L3.4 1.1L4.7 6.3L0 3.4L-4.7 6.3L-3.4 1.1L-7.4 -2.3L-2.2 -2.4Z', 'fill="#ffd84d" stroke-width="1.9"'),
-  glint: p('M0 -7Q.8 -.8 7 0Q.8 .8 0 7Q-.8 .8 -7 0Q-.8 -.8 0 -7Z', 'fill="#fff6c2" stroke-width="1.7"') + dot(5.5, -5.5, 1.3),
-  zzz: p('M-7.5 -7.5H-1.5L-7.5 -1.5H-1.5M1.5 .5H7L1.5 6H7', 'stroke-width="2.4"'),
-  excl: p('M0 -7.5V1.8', 'stroke="#e5484d" stroke-width="3.4"') + dot(0, 6.2, 2, '#e5484d'),
-  question: p('M-3.6 -4.2Q-3.6 -8.2 0 -8.2Q4 -8.2 4 -4.6Q4 -1.8 0 -.4V2', 'stroke-width="2.8"') + dot(0, 6.4, 1.8),
-  note: p('M-2.5 4.5V-6.5L5.5 -8.5V2.5', 'stroke-width="2.2"') + `<ellipse cx="-4.6" cy="4.8" rx="2.7" ry="2.1" fill="${INK}" stroke="none"/><ellipse cx="3.4" cy="2.8" rx="2.7" ry="2.1" fill="${INK}" stroke="none"/>`,
-  lines: p('M-6.5 -2L-2.5 1.5M0 -7V-1.5M6.5 -2L2.5 1.5', 'stroke-width="2.6"'),
-  puff: p('M-7 4A3.2 3.2 0 0 1 -5 -1.6A4 4 0 0 1 2.6 -3.4A3.4 3.4 0 0 1 7 4Z', 'fill="#eef1f6" stroke-width="2"'),
-  zap: p('M1.5 -7.5L-4.5 1H.8L-1.5 7.5L4.8 -1.2H-.4Z', 'fill="#ffd84d" stroke-width="1.8"'),
-  crumb: '<circle cx="-3.6" cy="2.4" r="2.4" fill="#e2b06c" stroke-width="1.6"/><circle cx="3.4" cy="-2.6" r="2" fill="#e2b06c" stroke-width="1.6"/><circle cx="2.6" cy="5" r="1.5" fill="#e2b06c" stroke-width="1.4"/>'
+  vein: p('M-6.5 -2Q-2 -2 -2 -6.5M2 -6.5Q2 -2 6.5 -2M6.5 2Q2 2 2 6.5M-2 6.5Q-2 2 -6.5 2', `stroke="${RED}" stroke-width="3.6"`),
+  sweat: p('M0 -7.5C3 -2.5 5.2 .6 5.2 3A5.2 5.2 0 0 1 -5.2 3C-5.2 .6 -3 -2.5 0 -7.5Z', 'fill="#8fcaf7" stroke="none"') + '<ellipse cx="-1.8" cy="2.6" rx="1.3" ry="2" fill="#fff" stroke="none"/>',
+  heart: p('M0 6.5C-8.5 .5 -8.5 -6.5 -4 -6.5C-2 -6.5 -.6 -5.2 0 -3.4C.6 -5.2 2 -6.5 4 -6.5C8.5 -6.5 8.5 .5 0 6.5Z', 'fill="#ff8aa8" stroke="none"'),
+  sparkle: p('M0 -7.5Q1 -1 7.5 0Q1 1 0 7.5Q-1 1 -7.5 0Q-1 -1 0 -7.5Z', `fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.2"`),
+  star: p('M0 -7.5L2.2 -2.4L7.4 -2.3L3.4 1.1L4.7 6.3L0 3.4L-4.7 6.3L-3.4 1.1L-7.4 -2.3L-2.2 -2.4Z', `fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.2"`),
+  glint: p('M0 -7Q.8 -.8 7 0Q.8 .8 0 7Q-.8 .8 -7 0Q-.8 -.8 0 -7Z', `fill="#fff3b0" stroke="${GOLD_D}" stroke-width="1.2"`) + dot(5.5, -5.5, 1.5, GOLD),
+  zzz: p('M-7.5 -7.5H-1.5L-7.5 -1.5H-1.5M1.5 .5H7L1.5 6H7', `stroke="${BLUE}" stroke-width="2.8"`),
+  excl: p('M0 -7.5V1.8', `stroke="${RED}" stroke-width="3.6"`) + dot(0, 6.2, 2.1, RED),
+  question: p('M-3.6 -4.2Q-3.6 -8.2 0 -8.2Q4 -8.2 4 -4.6Q4 -1.8 0 -.4V2', `stroke="${BLUE}" stroke-width="3"`) + dot(0, 6.4, 1.9, BLUE),
+  note: p('M-2.5 4.5V-6.5L5.5 -8.5V2.5', 'stroke="#a58be0" stroke-width="2.4"') + '<ellipse cx="-4.6" cy="4.8" rx="2.8" ry="2.2" fill="#a58be0" stroke="none"/><ellipse cx="3.4" cy="2.8" rx="2.8" ry="2.2" fill="#a58be0" stroke="none"/>',
+  lines: p('M-6.5 -2L-2.5 1.5M0 -7V-1.5M6.5 -2L2.5 1.5', `stroke="${RED}" stroke-width="2.8"`),
+  puff: p('M-7 4A3.2 3.2 0 0 1 -5 -1.6A4 4 0 0 1 2.6 -3.4A3.4 3.4 0 0 1 7 4Z', 'fill="#e9eef6" stroke="#b9c4d6" stroke-width="1.4"'),
+  zap: p('M1.5 -7.5L-4.5 1H.8L-1.5 7.5L4.8 -1.2H-.4Z', `fill="${GOLD}" stroke="${GOLD_D}" stroke-width="1.2"`),
+  crumb: '<circle cx="-3.6" cy="2.4" r="2.5" fill="#e2b06c" stroke="none"/><circle cx="3.4" cy="-2.6" r="2.1" fill="#e2b06c" stroke="none"/><circle cx="2.6" cy="5" r="1.6" fill="#d39a52" stroke="none"/>'
 };
 
 // ---------- props: held in front of the belly (paws over the sides) or worn ----------
@@ -209,22 +212,22 @@ const resolve = (o) => {
 function draw(o) {
   const P = POSES[o.pose] || POSES.sit, [fx, fy, fw] = P.face, [hl, hr, ht] = P.head;
   const eye = EYES[o.eyes] || EYES.dots, mouth = MOUTHS[o.mouth] || MOUTHS.w;
-  const whisk = `M${hl - 14} ${fy - 4}L${hl - 3} ${fy - 1}M${hl - 14} ${fy + 6}L${hl - 3} ${fy + 5}`
-    + (P.oneWhisker ? '' : `M${hr + 14} ${fy - 4}L${hr + 3} ${fy - 1}M${hr + 14} ${fy + 6}L${hr + 3} ${fy + 5}`);
-  const [sx, sy] = P.stripes;
-  const face = '<g class="cat-face">'
-    + (o.cheeks ? `<ellipse cx="${fx - fw - 9}" cy="${fy + 7}" rx="5.2" ry="3.2" fill="${PINK}" stroke="none"/><ellipse cx="${fx + fw + 9}" cy="${fy + 7}" rx="5.2" ry="3.2" fill="${PINK}" stroke="none"/>` : '')
+  const whisk = `M${hl - 12} ${fy - 2}L${hl - 4} ${fy}M${hl - 12} ${fy + 6}L${hl - 4} ${fy + 5}`
+    + (P.oneWhisker ? '' : `M${hr + 12} ${fy - 2}L${hr + 4} ${fy}M${hr + 12} ${fy + 6}L${hr + 4} ${fy + 5}`);
+  const [sx, sy] = P.stripes, [elx, ely, erx, ery] = P.ears;
+  const face = `<g class="cat-face" stroke="${INK}">`
+    + (o.cheeks ? `<ellipse cx="${fx - fw - 8}" cy="${fy + 7}" rx="5.4" ry="3.4" fill="${PINK}" opacity=".8" stroke="none"/><ellipse cx="${fx + fw + 8}" cy="${fy + 7}" rx="5.4" ry="3.4" fill="${PINK}" opacity=".8" stroke="none"/>` : '')
     + at(fx - fw, fy, eye(1)) + at(fx + fw, fy, eye(-1)) + at(fx, fy + 6, mouth()) + '</g>';
-  const prop = o.prop && (WORN[o.prop] ? WORN[o.prop](P)
-    : PROPS[o.prop] && P.hold ? at(P.hold[0], P.hold[1] - 1, `<g transform="scale(1.12)">${PROPS[o.prop]}</g>`) + oval(P.hold[0] - 13, P.hold[1] + 2, 5.6, 4.6) + oval(P.hold[0] + 13, P.hold[1] + 2, 5.6, 4.6) : '');
+  const prop = o.prop && thin(WORN[o.prop] ? WORN[o.prop](P)
+    : PROPS[o.prop] && P.hold ? at(P.hold[0], P.hold[1] - 1, `<g transform="scale(1.12)">${PROPS[o.prop]}</g>`) + oval(P.hold[0] - 13, P.hold[1] + 2, 5.6, 4.6, CREAM, 3.4) + oval(P.hold[0] + 13, P.hold[1] + 2, 5.6, 4.6, CREAM, 3.4) : '');
   const spots = { tr: [hr - 4, ht - 4], tl: [hl + 4, ht - 4], r: [hr + 8, fy - 22], l: [hl - 8, fy - 22] };
   const marks = o.marks.map((m, i) => { const [x, y] = spots[['tr', 'tl', 'r', 'l'][i % 4]]; return MARKS[m] ? at(x, y, MARKS[m]) : ''; }).join('');
-  const body = (P.behind || '') + p(P.d, 'fill="#fff" stroke-width="4.2"')
-    + p(P.d, 'transform="translate(.9 .7)" stroke="#6b6b73" stroke-width="1.1" opacity=".45"') // a second, lighter pencil pass
-    + (P.shade || '') + p(`M${sx - 5} ${sy}l1 7M${sx} ${sy - 1}v8M${sx + 5} ${sy}l-1 7`, `stroke="${GREY}" stroke-width="3"`)
-    + p(whisk, 'stroke-width="3"') + (P.front || '') + face + (P.arms || '')
-    + (P.poms ? pom(15, 54, '#ffd95a', '#d99a00') + pom(105, 54, '#ffaecb', '#d9668a') : '') + prop;
-  return (P.under || '') + (P.feet || '') + (P.dy ? `<g transform="translate(0 ${P.dy})">${body}</g>` : body) + marks;
+  const body = (P.behind || '') + p(P.d, `fill="${CREAM}"`)
+    + (P.shade || '') + ear(elx, ely, 1) + ear(erx, ery, -1)
+    + p(`M${sx - 5} ${sy}l1 6M${sx} ${sy - 1}v7M${sx + 5} ${sy}l-1 6`, `stroke="${GINGER}" stroke-width="3.6"`)
+    + p(P.d, `fill="none"`) + p(whisk, 'stroke-width="1.8"') + (P.front || '') + face + (P.arms || '')
+    + (P.poms ? pom(15, 54, '#ffd95a', '#e3a93a') + pom(105, 54, '#ffb3cc', '#e588a6') : '') + prop;
+  return (P.under || '') + (P.feet || '') + (P.dy ? `<g transform="translate(0 ${P.dy})">${body}</g>` : body) + (marks && `<g class="cat-marks">${marks}</g>`);
 }
 
 function render(opts) {
@@ -234,7 +237,7 @@ function render(opts) {
   svg.setAttribute('focusable', 'false');
   if (o.label) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.label); } else svg.setAttribute('aria-hidden', 'true');
   svg.dataset.look = o.look;
-  svg.innerHTML = `<g filter="url(#cat-pencil)" stroke="${INK}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none">${draw(o)}</g>`;
+  svg.innerHTML = `<g stroke="${OUT}" stroke-width="${LINE}" stroke-linecap="round" stroke-linejoin="round" fill="none">${draw(o)}</g>`;
   return svg;
 }
 // swap the cat in a container with a quick 120 ms crossfade (nothing happens when the look is the same)
@@ -266,7 +269,7 @@ function fxMarks(pose, hv, n) { // n different marks for a reaction, chosen from
 function markSvg(name) {
   const svg = document.createElementNS(SVGNS, 'svg');
   svg.setAttribute('viewBox', '-10 -10 20 20'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
-  svg.innerHTML = `<g filter="url(#cat-pencil)" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" fill="none">${MARKS[name] || ''}</g>`;
+  svg.innerHTML = `<g stroke="${OUT}" stroke-linecap="round" stroke-linejoin="round" fill="none">${MARKS[name] || ''}</g>`;
   return svg;
 }
 
@@ -419,7 +422,54 @@ function fitOnEdge(host, surface) {
   return dy;
 }
 
-window.CatArt = { render, mount, forQuestion, forReaction, forBand, fxMarks, markSvg, fitPerch, placeBubble, fitOnEdge, edgeOf,
+// ---------- bonk: a cartoon bat taps the cat on the head (result screen, High / Critical), about 1.4 s, then the cat settles ----------
+// Bat drawn pointing up from its grip end at 0 0, 82 units long. Everything is transform / opacity inside the cat's own box.
+const BAT = p('M-2.6 2V-30C-2.6 -40 -7.5 -48 -7.5 -60V-76Q-7.5 -82 0 -82Q7.5 -82 7.5 -76V-60C7.5 -48 2.6 -40 2.6 -30V2Z', 'fill="#e9b97e" stroke="#b07a45" stroke-width="1.6"')
+  + p('M3.6 -48C5.6 -54 5.4 -66 5.4 -74', 'stroke="#f7d9ad" stroke-width="1.8"') + '<rect x="-3" y="-12" width="6" height="12" rx="1.4" fill="#e8636b" stroke="none"/>'
+  + '<ellipse cy="3" rx="5" ry="2.6" fill="#d9a26a" stroke="#b07a45" stroke-width="1.4"/>';
+const PIVOT = [116, 72]; // the grip end, beside the head and well above the surface it sits on
+function bonk(el, look, sound) { // sound() is called 120 ms before the hit (Sfx.cat plays after a 120 ms delay)
+  if (!el || el.hidden) return;
+  el._bonk?.(); // a newer result replaces an older swing
+  const P = POSES[resolve(look).pose] || POSES.sit, hx = P.stripes[0], hy = P.stripes[1] - 6;
+  const dx = hx - PIVOT[0], dy = hy - PIVOT[1], k = Math.hypot(dx, dy) / 82, hit = (Math.atan2(dx, -dy) * 180) / Math.PI;
+  const lay = document.createElement('div');
+  lay.className = 'cat-bat'; lay.setAttribute('aria-hidden', 'true');
+  lay.innerHTML = `<svg viewBox="0 0 120 120" focusable="false"><g class="bat" stroke-linecap="round" stroke-linejoin="round">${BAT}</g>`
+    + [0, 1, 2].map(() => `<g class="bat-star">${MARKS.star}</g>`).join('') + '</svg>';
+  el.append(lay);
+  const bat = lay.querySelector('.bat'), stars = [...lay.querySelectorAll('.bat-star')], anims = [], timers = [];
+  const orbit = (i, f) => { const a = f * Math.PI * 2 + (i * Math.PI * 2) / 3, z = Math.sin(a); return `translate(${(hx + 17 * Math.cos(a)).toFixed(1)}px, ${(hy - 3 + 5 * z).toFixed(1)}px) scale(${(0.62 + 0.2 * z).toFixed(2)})`; };
+  const finish = () => { el._bonk = null; anims.forEach((a) => a.cancel()); timers.forEach(clearTimeout); lay.remove(); };
+  el._bonk = finish;
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const dazed = { look, eyes: 'spiral', mouth: 'wavy' };
+  if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) { // still: no swing, just the dazed face and stars, then settle
+    bat.remove(); stars.forEach((s, i) => { s.style.transform = orbit(i, 0.08); });
+    mount(el, dazed); sound?.();
+    later(1400, () => { finish(); mount(el, look); });
+    return;
+  }
+  const T = 1400, swing = (a, o = 1) => ({ transform: `translate(${PIVOT[0]}px, ${PIVOT[1]}px) rotate(${a}deg) scale(${k.toFixed(3)})`, opacity: o });
+  anims.push(bat.animate([
+    { offset: 0, ...swing(hit + 70, 0) }, { offset: 0.2, ...swing(hit + 62) }, { offset: 0.36, ...swing(hit + 78), easing: 'cubic-bezier(.6, 0, 1, .7)' },
+    { offset: 0.43, ...swing(hit) }, { offset: 0.5, ...swing(hit + 9) }, { offset: 0.62, ...swing(hit + 4) },
+    { offset: 0.82, ...swing(hit + 70, 0.9) }, { offset: 1, ...swing(hit + 80, 0) }], { duration: T, fill: 'both' }));
+  stars.forEach((s, i) => anims.push(s.animate(Array.from({ length: 13 }, (_, j) => ({ transform: orbit(i, j / 12),
+    opacity: j === 0 ? 0 : j > 9 ? 1 - (j - 9) / 3 : 1 })), { duration: T * 0.55, delay: T * 0.44, fill: 'both' })));
+  later(T * 0.43, () => { // impact: squash, a little shake, then the dazed face
+    const cat = el.querySelector(':scope > svg:not(.cat-old)');
+    if (cat) cat.style.transformOrigin = '50% 96%';
+    cat && anims.push(cat.animate([{ transform: 'none' }, { transform: 'translateY(2%) scale(1.14, .76)', offset: 0.18 }, { transform: 'translateX(-4%) scale(.95, 1.06)', offset: 0.36 },
+      { transform: 'translateX(3.5%)', offset: 0.52 }, { transform: 'translateX(-2%)', offset: 0.68 }, { transform: 'translateX(1%)', offset: 0.84 }, { transform: 'none' }],
+    { duration: 380, easing: 'ease-out' }));
+  });
+  later(T * 0.43 - 120, () => sound?.());
+  later(T * 0.43 + 300, () => mount(el, dazed));
+  later(T, () => { finish(); mount(el, look); });
+}
+
+window.CatArt = { render, mount, bonk, forQuestion, forReaction, forBand, fxMarks, markSvg, fitPerch, placeBubble, fitOnEdge, edgeOf,
   LOOKS, SLOTS, FOOT, OVERLAP, looks: () => Object.keys(LOOKS) };
 window.mountCat = mount;
 })();

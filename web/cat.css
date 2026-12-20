@@ -14,7 +14,7 @@
 .cloud-bob > .perch { left: var(--cat-l, 62%); top: var(--cat-t, 0px); right: auto; transform: none; }
 .cloud-bob > .perch:not(.front) { width: var(--cat-s, var(--cat-size)); }
 .cloud-bob > .perch.front { width: var(--cat-s, var(--cat-size)); height: var(--cat-s, var(--cat-size)); z-index: 3; }
-.cat { width: 100%; height: auto; aspect-ratio: 1; transform-origin: 50% 96.75%; }
+.cat { width: 100%; height: auto; aspect-ratio: 1; transform-origin: 50% 96.2%; }
 
 /* the bubble sits beside the head, on the side away from the marks; it grows upward and never covers the face */
 .cloud-bob > .perch.front .bubble {
@@ -54,4 +54,12 @@
 .r-cat-img { height: auto; aspect-ratio: 1; flex: none; }
 .r-cat-img[hidden] { display: none; }
 
-@media print { .lobby-cat, .r-cat-img, .cat-shadow { display: none; } }
+/* the bonk bat and its circling stars (cat.js bonk): drawn in the cat's own box, never clickable */
+.cat-bat { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.cat-bat svg { display: block; width: 100%; height: 100%; overflow: visible; forced-color-adjust: none; }
+.cat-bat g { transform-box: view-box; transform-origin: 0 0; }
+
+@media print { .lobby-cat, .r-cat-img, .cat-shadow, .cat-bat { display: none; } }
+
+/* marks drawn on the cat itself (zzz, sweat, ...) get the same pale halo as the reaction marks, so they read on any sky */
+.cat-svg .cat-marks { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .95)) drop-shadow(0 0 2px rgba(255, 255, 255, .7)); }
