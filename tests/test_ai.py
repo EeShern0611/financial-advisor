@@ -500,3 +500,13 @@ def test_saturated_slots_fall_back_to_template_at_once(monkeypatch):
     sem.release()
     explain(p, result, actions, client=FakeClient(error=Boom("x")))  # uses and releases the slot
     assert sem.acquire(blocking=False)  # slot was released even though the call failed
+
+
+def test_uncovered_interest_is_explained_in_plain_words():
+    from tests.test_scoring import make, uncovered_debt
+    from app.scoring import score
+    from app.rules import load_rules
+    result = score(make(income=6000, spend=1500, debts=[uncovered_debt(12)], liquid=20000, saving=1500), load_rules())
+    out = template_explanation(result, [])
+    debt = next(x for x in out.problems if x.code == "debt")
+    assert "do not even cover the monthly interest" in debt.text

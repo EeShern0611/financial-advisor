@@ -363,3 +363,30 @@ def test_low_rate_debt_below_threshold_is_not_listed():
 def test_stretched_persona_lists_the_card_debt():
     p = Profile.model_validate(next(x for x in PERSONAS if x["name"] == "stretched")["profile"])
     assert "debt" in [x.code for x in score(p, RULES).problems]
+
+
+def uncovered_debt(payment, balance=5000, rate=0.11):
+    return {"kind": "personal_loan", "balance": balance, "monthly_payment": payment,
+            "annual_rate": rate, "missed_payments": 0}
+
+
+def test_payment_below_monthly_interest_is_penalised_and_listed():
+    # RM5000 at 11% adds about RM45.83 a month; paying RM12 means the debt grows
+    p = make(income=6000, spend=1500, debts=[uncovered_debt(12)], liquid=20000, saving=1500)
+    r = score(p, RULES)
+    assert r.subscores["debt"] == pytest.approx(30)  # the ratio is ~0, so it is the penalty alone
+    assert [x.code for x in r.problems] == ["debt"]
+    assert r.problems[0].metrics["uncovered_debts"] == 1
+
+
+def test_payment_equal_to_interest_is_not_penalised():
+    interest = 5000 * 0.11 / 12
+    p = make(income=6000, spend=1500, debts=[uncovered_debt(interest)], liquid=20000, saving=1500)
+    r = score(p, RULES)
+    assert r.problems == [] and r.subscores["debt"] < 1
+
+
+def test_paid_off_or_zero_rate_debt_is_never_uncovered():
+    p = make(income=6000, spend=1500, debts=[uncovered_debt(0, balance=0), uncovered_debt(0, rate=0.0)],
+             liquid=20000, saving=1500)
+    assert score(p, RULES).problems == []

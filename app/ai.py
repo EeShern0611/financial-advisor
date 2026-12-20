@@ -141,7 +141,7 @@ def _fields(values: dict) -> dict[str, str]:
             out[k] = f"{v * 100:.0f}%"
         elif k == "months_covered":
             out[k] = f"{round(v, 1):g}"
-        elif k in ("missed_payments", "count"):
+        elif k in ("missed_payments", "count", "uncovered_debts"):
             out[k] = f"{v:.0f}"
         else:
             out[k] = _money(v)
@@ -163,16 +163,19 @@ def _problem_text(code: str, m: dict[str, float]) -> str:
         return t["savings_rate_noincome"].format_map(f)
     if code == "debt":
         missed, high_rate = bool(m["missed_payments"]), m["max_rate"] >= HIGH_INTEREST_RATE
+        uncovered = bool(m.get("uncovered_debts"))  # a payment below the month's interest
         ratio_ok = not no_income and m["ratio"] <= _rules().thresholds["debt_to_income"].safe
-        if ratio_ok and high_rate and not missed:
+        if ratio_ok and high_rate and not missed and not uncovered:
             return t["debt_rate_only"].format_map(f)  # only the rate: say which debt to repay first
-        if ratio_ok and missed:
-            # the ratio is fine: the problem comes from missed payments (and maybe a high interest rate)
+        if ratio_ok and (missed or uncovered):
+            # the ratio is fine: the problem comes from missed payments, unpaid interest or a high rate
             drivers = [t[k].format_map(f) for k, on in (("debt_driver_missed", missed),
+                                                       ("debt_driver_uncovered", uncovered),
                                                        ("debt_driver_rate", high_rate)) if on]
             return t["debt_drivers"].format_map(f | {"drivers": t["drv_join"].join(drivers)})
         return (t["debt_noincome" if no_income else "debt"].format_map(f)
                 + (t["debt_missed"].format_map(f) if missed else "")
+                + (t["debt_uncovered"].format_map(f) if uncovered else "")
                 + (t["debt_rate"].format_map(f) if high_rate else ""))
     if code == "protection":  # which cover is missing; generic wording if the metrics are absent or both present
         med, acc = m.get("has_medical"), m.get("has_accident")

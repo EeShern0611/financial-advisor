@@ -30,8 +30,10 @@ TEXT = {
                       "saving more.",
     "debt_driver_missed": "you have missed payments ({missed_payments} so far)",
     "debt_driver_rate": "one of your debts charges {max_rate} interest",
+    "debt_driver_uncovered": "some of your repayments do not even cover the monthly interest, so those debts keep growing",
     "drv_join": " and ",
     "debt_missed": " You have missed payments ({missed_payments} so far), so catch up on those first.",
+    "debt_uncovered": " Some of your repayments do not even cover the monthly interest, so those debts keep growing; pay more than the interest first.",
     "debt_rate": " Your highest interest rate is {max_rate}, so clear that debt first.",
     "emergency": "Your {liquid} in cash covers only about {months_covered} months of your {spending} monthly "
                  "spending. Aim for around 6 months.",

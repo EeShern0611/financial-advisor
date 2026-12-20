@@ -57,7 +57,7 @@ Each area gets a danger sub-score from 0 (safe) to 100 (danger). The total is th
 | Sub-score | Weight | What it measures |
 |---|---|---|
 | Cash flow | 25 | Monthly spending (expenses plus debt payments) as a share of take-home income |
-| Debt | 25 | Debt payments as a share of income; +10 if the highest interest rate is 15% or more; +30 if any payment was missed (capped at 100) |
+| Debt | 25 | Debt payments as a share of income; +10 if the highest interest rate is 15% or more; +30 if any payment was missed; +30 if any payment is below that debt's monthly interest, so the balance grows (capped at 100) |
 | Emergency fund | 20 | Months of spending covered by liquid savings |
 | Savings rate | 10 | Monthly saving as a share of income |
 | Protection | 15 | Medical and accident cover (both 0, medical only 40, accident only 70, neither 100) |

@@ -9,6 +9,7 @@ from app.rules import Rules
 HIGH_INTEREST_RATE = 0.15
 HIGH_INTEREST_PENALTY = 10
 MISSED_PAYMENT_PENALTY = 30
+INTEREST_NOT_COVERED_PENALTY = 30  # a payment below the month's interest: the debt grows every month
 PROTECTION_DANGER = {(True, True): 0, (True, False): 40, (False, True): 70, (False, False): 100}
 NO_EPF_PENALTY = 50
 TAX_NOT_FILED_PENALTY = 30
@@ -62,12 +63,18 @@ def _ratio_danger(numerator: float, income: float, th) -> float:
     return linear_danger(numerator / income, th.safe, th.critical)
 
 
+def interest_not_covered(d) -> bool:
+    """True when a debt with a balance is paid less than the interest it adds each month."""
+    return d.balance > 0 and d.monthly_payment < d.balance * d.annual_rate / 12
+
+
 def score(p: Profile, rules: Rules) -> ScoreResult:
     th = rules.thresholds
     income, spending = net_income(p), monthly_spending(p)
     payments = sum(d.monthly_payment for d in p.debts)
     missed = sum(d.missed_payments for d in p.debts)
     max_rate = max((d.annual_rate for d in p.debts), default=0.0)
+    uncovered = sum(1 for d in p.debts if interest_not_covered(d))
     liquid, saving = p.savings.liquid, p.savings.monthly_saving
 
     debt = 0.0
@@ -75,6 +82,7 @@ def score(p: Profile, rules: Rules) -> ScoreResult:
         debt = _ratio_danger(payments, income, th["debt_to_income"])
         debt += HIGH_INTEREST_PENALTY if max_rate >= HIGH_INTEREST_RATE else 0
         debt += MISSED_PAYMENT_PENALTY if missed else 0
+        debt += INTEREST_NOT_COVERED_PENALTY if uncovered else 0
         debt = min(100.0, debt)
 
     months = liquid / spending if spending > 0 else 0.0
@@ -108,7 +116,7 @@ def score(p: Profile, rules: Rules) -> ScoreResult:
                      "ratio": spending / income if income > 0 else 0.0},
         "debt": {"payments": payments, "income": income, "ratio": payments / income if income > 0 else 0.0,
                  "balance": sum(d.balance for d in p.debts), "max_rate": max_rate,
-                 "missed_payments": float(missed)},
+                 "missed_payments": float(missed), "uncovered_debts": float(uncovered)},
         "emergency": {"liquid": liquid, "spending": spending, "months_covered": months},
         "savings_rate": {"monthly_saving": saving, "income": income,
                          "rate": saving / income if income > 0 else 0.0},
@@ -122,6 +130,6 @@ def score(p: Profile, rules: Rules) -> ScoreResult:
                  metrics={m: float(x) for m, x in metrics[k].items()})
          for k, v in sub.items()
          # an expensive debt is always worth naming, even when its share of the sub-score is small
-         if v > PROBLEM_MIN_SUBSCORE or (k == "debt" and p.debts and max_rate >= HIGH_INTEREST_RATE)),
+         if v > PROBLEM_MIN_SUBSCORE or (k == "debt" and p.debts and (max_rate >= HIGH_INTEREST_RATE or uncovered))),
         key=lambda pr: -pr.severity)
     return ScoreResult(total=total, band=_band(total), subscores=sub, problems=problems)
