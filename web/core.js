@@ -80,8 +80,9 @@ const STRINGS = {
   askHint: 'Ask about your score, your plan or a "what if". Answers use only your numbers and official sources. Please do not type personal details.',
   askPh: 'e.g. What if I cut my food spending?', askBtn: 'Ask', askBusy: 'Thinking...',
   askEmpty: 'Type a question first.', askLong: 'Please keep your question under 500 characters.',
-  askErr: 'Could not get an answer. Check your connection and try again.',
-  askLimit: 'Too many questions, wait a minute and try again.',
+  askStep1: 'Personalising your information', askStep2: 'Checking your numbers', askWorking: 'Working...',
+  askOffline: 'Built-in answer written from your numbers. Live AI is off in this version.',
+  askTry: 'Try asking', askUsed: 'From your result',
   'inc.deducts': 'My employer deducts EPF, SOCSO and EIS from my pay',
   'inc.row.gross': 'Salary before deductions', 'inc.row.epf': 'EPF (your share)', 'inc.row.socso': 'SOCSO', 'inc.row.eis': 'EIS',
   'inc.row.pcb': 'Monthly tax (PCB, estimate)', 'inc.row.net': 'Take-home pay',
@@ -148,7 +149,7 @@ let askBusy = false;
 let askSeq = 0; // bumped on every new ask and every new result, so a late reply for an old one is dropped
 let submitSeq = 0; // same idea for evaluate and explain: only the latest request may update the screen
 let explainSeq = 0;
-let askAvailable = true; // false when the server has no AI key
+let askAvailable = true; // false when the server has no AI key: built-in answers are used
 
 // where people live: every state and federal territory, grouped (the city is only shown back to the person, it never changes the score)
 const CITIES = [
@@ -234,8 +235,8 @@ $('personas').addEventListener('click', (e) => {
   step = 0;
   submitProfile();
 });
-// No AI key on the server: the Ask card could only ever say "unavailable", so hide it for good.
-api('/api/health').then((d) => { if (d?.ai_enabled === false) { askAvailable = false; $('ask-card').hidden = true; } })
+// No AI key on the server: the Ask card answers with the built-in answers (answers.js) instead.
+api('/api/health').then((d) => { if (d?.ai_enabled === false) { askAvailable = false; showStarters(); } })
   .catch(() => { /* unknown: leave the card visible */ });
 api('/api/personas').then((d) => { personas = Array.isArray(d) ? d : []; renderPersonas(); }).catch(() => { /* demo buttons simply stay hidden */ });
 

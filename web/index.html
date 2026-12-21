@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="panels.css">
 <link rel="stylesheet" href="cat.css">
 <link rel="stylesheet" href="sound.css">
+<link rel="stylesheet" href="ask.css">
 </head>
 <body>
 <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -175,10 +176,14 @@
           <button type="submit" id="ask-btn" class="btn" data-i18n="askBtn">Ask</button>
         </div>
       </form>
+      <div id="ask-sugg" class="ask-sugg" hidden></div>
       <p id="ask-error" class="error" role="alert" hidden></p>
+      <p id="ask-status" class="ask-status" aria-live="polite" hidden><span></span><span class="ask-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
       <div id="ask-answer" class="ask-answer" aria-live="polite">
         <p id="ask-text"></p>
+        <div id="ask-more" class="ask-sugg"></div>
         <ul class="cites" id="ask-cites"></ul>
+        <p id="ask-note" class="r-note ask-note" hidden></p>
       </div>
     </section>
 
@@ -209,6 +214,7 @@
 <script src="sound.js"></script>
 <script src="cat.js"></script>
 <script src="flow.js"></script>
+<script src="answers.js"></script>
 <script src="result.js"></script>
 <script src="sky.js"></script>
 </body>

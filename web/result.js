@@ -30,7 +30,6 @@ addEventListener('resize', fitResultCat);
 
 function renderResult(fresh = false) {
   $('dial-card').classList.remove('loading');
-  $('ask-card').hidden = !askAvailable;
   if (fresh) { $('more-wrap').open = false; openActs.clear(); }
   $('wi-reset').hidden = !Object.keys(wi).length;
   const sc = current.score;
@@ -265,6 +264,7 @@ function clearAnswer() {
   $('ask-answer').removeAttribute('aria-busy');
   $('ask-text').textContent = '';
   $('ask-cites').replaceChildren();
+  clearOffline();
 }
 
 function resetAsk() {
@@ -272,6 +272,7 @@ function resetAsk() {
   $('ask-q').value = '';
   $('ask-count').textContent = '0/500'; $('ask-count').classList.remove('near');
   setAskError(null);
+  showStarters();
 }
 
 $('ask-q').addEventListener('input', () => {
@@ -279,7 +280,46 @@ $('ask-q').addEventListener('input', () => {
   $('ask-count').textContent = q.length + '/500';
   $('ask-count').classList.toggle('near', q.length >= 450);
   if ((askErrKey === 'askEmpty' || askErrKey === 'askLong') && q.trim() && q.trim().length <= 500) setAskError(null);
+  showStarters();
 });
+
+// ---------- built-in answers (no AI key, or /api/ask failed): pre-written, filled with this person's numbers ----------
+const chip = (q) => h('button', { type: 'button', class: 'ask-chip', 'data-q': q, text: q });
+function showStarters() {
+  const box = $('ask-sugg'), on = !askAvailable && !!base && !$('ask-q').value;
+  box.hidden = !on;
+  if (on) box.replaceChildren(h('span', { class: 'ask-try', text: t('askTry') }), ...Answers.suggestions(profile, base).map(chip));
+}
+function clearOffline() {
+  $('ask-status').hidden = true; $('ask-status').firstChild.textContent = '';
+  $('ask-note').hidden = true; $('ask-more').replaceChildren();
+  $('ask-answer').classList.remove('offline');
+}
+// a chip fills the box and asks it (ignored while an answer is on its way)
+$('ask-card').addEventListener('click', (e) => {
+  const b = e.target.closest('.ask-chip');
+  if (!b || askBusy) return;
+  $('ask-q').value = b.dataset.q;
+  $('ask-q').dispatchEvent(new Event('input'));
+  $('ask-form').requestSubmit();
+});
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+async function answerOffline(question, seq) {
+  const st = $('ask-status');
+  for (const k of ['askStep1', 'askStep2']) { // a short "working" state, about 1.8-2.8 s in all
+    st.hidden = false; st.firstChild.textContent = t(k);
+    await pause(900 + Math.random() * 500);
+    if (seq !== askSeq) return;
+  }
+  st.hidden = true; st.firstChild.textContent = '';
+  const a = Answers.reply(question, profile, base, current !== base); // the real answers, never the what-if state
+  $('ask-answer').classList.add('offline');
+  $('ask-text').textContent = a.text;
+  $('ask-cites').replaceChildren(...a.used.map((u) => h('li', { text: u })));
+  $('ask-cites').setAttribute('aria-label', t('askUsed'));
+  $('ask-more').replaceChildren(...(a.chips || []).map(chip));
+  $('ask-note').textContent = t('askOffline'); $('ask-note').hidden = false;
+}
 
 $('ask-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -291,10 +331,12 @@ $('ask-form').addEventListener('submit', async (e) => {
   askBusy = true;
   const seq = ++askSeq;
   const btn = $('ask-btn');
-  btn.disabled = true; btn.textContent = t('askBusy'); btn.setAttribute('aria-busy', 'true');
-  $('ask-text').textContent = ''; $('ask-cites').replaceChildren();
+  const refocus = document.activeElement === btn || !!document.activeElement?.closest('#ask-more, #ask-sugg');
+  btn.disabled = true; btn.textContent = t(askAvailable ? 'askBusy' : 'askWorking'); btn.setAttribute('aria-busy', 'true');
+  $('ask-text').textContent = ''; $('ask-cites').replaceChildren(); $('ask-cites').removeAttribute('aria-label'); clearOffline();
   $('ask-answer').setAttribute('aria-busy', 'true');
   try {
+    if (!askAvailable) { await answerOffline(question, seq); return; }
     // the real profile, never the what-if state
     const d = await api('/api/ask', { profile, question });
     if (seq !== askSeq) return;
@@ -304,13 +346,15 @@ $('ask-form').addEventListener('submit', async (e) => {
       h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: u.replace(/^https?:\/\/(www\.)?/, '') }))));
   } catch (err) {
     if (seq !== askSeq) return;
-    if (err.status === 404 || err.status === 405) { askAvailable = false; $('ask-card').hidden = true; }  // older server without /api/ask
-    else setAskError(err.status === 429 ? 'askLimit' : 'askErr');
+    if (err.status === 404 || err.status === 405) askAvailable = false; // older server without /api/ask: built-in answers from now on
+    $('ask-answer').setAttribute('aria-busy', 'true');
+    await answerOffline(question, seq); // any failure: a built-in answer, clearly labelled
   } finally {
     if (seq === askSeq) {  // a stale request must not touch the state of a newer one
       askBusy = false;
       btn.disabled = false; btn.textContent = t('askBtn'); btn.removeAttribute('aria-busy');
       $('ask-answer').removeAttribute('aria-busy');
+      if (refocus && (document.activeElement === document.body || !document.activeElement)) btn.focus(); // the pressed control was disabled or replaced
     }
   }
 });
