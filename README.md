@@ -239,7 +239,7 @@ docker build -t grad-money-check .
 docker run -p 8000:8000 -e ANTHROPIC_API_KEY=... grad-money-check
 ```
 
-On a host such as Render, create a Docker web service from this repo, set `ANTHROPIC_API_KEY` as a **secret** environment variable (optional), and let the host provide `PORT`. Behind the host's proxy, also set `TRUST_PROXY=1` (see Limitations). The container starts uvicorn with `--no-access-log`, so client IPs are not written to the log.
+On a host such as Render, create a Docker web service from this repo, set `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`) as a **secret** environment variable (optional), and let the host provide `PORT`. Behind the host's proxy, also set `TRUST_PROXY=1` (see Limitations). The container starts uvicorn with `--no-access-log`, so client IPs are not written to the log.
 
 ## What was built during the hackathon
 
