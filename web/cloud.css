@@ -1,6 +1,26 @@
 /* Question stage: the portal (progress), one glass cloud per question, the cat on the cloud. Tokens from tokens.css. */
 
-.stage { position: relative; overflow-x: clip; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 128px 14px 56px; }
+.stage { position: relative; overflow-x: clip; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; align-content: center; gap: 18px; padding: 96px 14px 56px; }
+.stage:has(#sec-jump:not([hidden])) { padding-top: 28px; gap: 64px; }
+
+/* quick section jump bar shown when editing answers from the result screen */
+.sec-jump {
+  position: relative; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  max-width: 760px; padding: 8px 12px; border-radius: 26px;
+  background: rgb(var(--st-r) var(--st-g) var(--st-b) / calc(var(--frost-a) + .14));
+  -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: 0 8px 24px rgba(20, 45, 95, .14), var(--lens);
+}
+.sec-jump[hidden] { display: none; }
+.sec-pill {
+  appearance: none; cursor: pointer; min-height: 36px; padding: 0 13px; border: 0; border-radius: var(--r-pill);
+  font: 600 14px/1 var(--font); color: var(--ink-2); background: rgba(255, 255, 255, .36);
+  transition: background .2s, color .2s, transform .25s var(--spring);
+}
+.sec-pill:hover { background: rgba(255, 255, 255, .72); color: var(--ink); }
+.sec-pill[aria-current="step"] { background: var(--blue); color: #fff; box-shadow: 0 3px 10px rgba(0, 70, 170, .25); }
+.sec-pill.done-btn { background: rgba(0, 102, 214, .12); color: var(--blue-press); margin-left: 4px; }
+.sec-pill.done-btn:hover { background: rgba(0, 102, 214, .22); }
 
 /* ---------- portal: a glowing glass circle half off the left edge; its ring is the progress ---------- */
 .portal {
@@ -39,8 +59,8 @@
   @keyframes bob { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-6px); } }
 }
 .cloud {
-  position: relative; z-index: 1; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; aspect-ratio: 1000 / 600; /* grows taller when the content needs it */ align-content: center; gap: 14px;
-  padding: 15% 13% 7.5%; text-align: center;
+  position: relative; z-index: 1; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; aspect-ratio: 1000 / 600; min-height: 430px; /* grows taller when the content needs it */ align-content: center; gap: 14px;
+  padding: 15% 13% 8.5%; text-align: center;
   clip-path: url(#clip-wide);
   /* see-through frost (adapts to the sky: thin by day, thicker at night), a soft sheen top-left */
   /* feathered: the sky-tinted frost is full strength under the text and thins towards the puffs, so the edge melts into the sky */

@@ -221,3 +221,8 @@ def test_stretched_top_action_is_accident_cover_with_revised_weights():
     # file_tax, is now 30 * 5/100 = 1.5 points at effort 1 = 1.5/effort; trim_rent 4.4/2 = 2.2; boost_income 6.3/3 = 2.1.
     top = rank_actions(persona("stretched"), RULES)[0]
     assert (top.code, top.delta, top.effort) == ("start_accident_cover", 6.0, 2)
+
+
+def test_claim_reliefs_skips_when_already_at_max_length():
+    p = make(income=3000, spend=2000, reliefs=tuple(f"r{i}" for i in range(20)))
+    assert "claim_reliefs" not in {a.code for a in rank_actions(p, RULES, limit=99)}

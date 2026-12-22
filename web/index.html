@@ -51,7 +51,7 @@
       <p id="lobby-error" class="error" role="alert" hidden></p>
       </div>
     </div>
-    <div id="demo-pop" class="popout glass strong" popover="auto" role="dialog" aria-label="Try an example">
+    <div id="demo-pop" class="popout glass strong" popover="auto" role="dialog" aria-label="Try an example" data-i18n-aria="tryEx">
       <div id="personas" class="persona-list"></div>
     </div>
     <div id="how-pop" class="popout glass strong how" popover="auto" role="dialog" aria-labelledby="how-title">
@@ -70,6 +70,7 @@
     <div class="portal" id="portal" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="1">
       <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="pt" cx="50" cy="50" r="44"/><circle class="pf" cx="50" cy="50" r="44" pathLength="100"/></svg>
     </div>
+    <nav id="sec-jump" class="sec-jump" aria-label="Jump to section" hidden></nav>
     <div class="cloud-stage">
       <div class="cloud-wrap" id="cloud-wrap">
         <div class="cloud-bob">
@@ -98,7 +99,10 @@
 
   <section id="result-view" class="r" hidden aria-labelledby="result-title">
     <div class="r-bar">
-      <button type="button" id="edit" class="r-text-btn"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg><span data-i18n="r.edit">Edit answers</span></button>
+      <div class="r-bar-actions">
+        <button type="button" id="edit" class="r-text-btn"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg><span data-i18n="r.edit">Edit answers</span></button>
+        <button type="button" id="print-btn" class="r-text-btn print-btn"><svg class="p-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg><span data-i18n="r.savePdf">Save PDF</span></button>
+      </div>
       <div class="r-cat">
         <p class="r-say" id="r-say"></p>
         <div class="r-cat-img" id="r-cat-img" aria-hidden="true" hidden></div>
@@ -146,20 +150,32 @@
       <ol class="r-group r-acts" id="actions"></ol>
     </section>
 
+    <section class="glass strong r-sec r-snap" id="snapshot-card" aria-labelledby="snap-title">
+      <h3 class="r-sec-title" id="snap-title" data-i18n="r.snapTitle">Your money snapshot</h3>
+      <p class="r-sec-sub" id="snap-sub"></p>
+      <div class="snap-grid" id="snap-grid"></div>
+      <p class="snap-dep" id="snap-dep" hidden></p>
+      <ul class="snap-goals" id="snap-goals" hidden></ul>
+    </section>
+
     <section class="glass strong r-sec" id="whatif-card" aria-labelledby="wi-title">
       <h3 class="r-sec-title" id="wi-title" data-i18n="r.wiTitle">Try it yourself</h3>
-      <p class="r-sec-sub" data-i18n="whatifHint">Move a slider to see how the score would change. Nothing is saved.</p>
+      <p class="r-sec-sub" data-i18n="whatifHint">Move a slider or flip a switch to see how the score would change. Nothing is saved.</p>
       <div class="wi-bar">
         <p class="wi-mini" id="wi-mini"></p>
         <button type="button" id="wi-reset" class="r-text-btn" data-i18n="reset" hidden>Reset</button>
       </div>
       <p id="wi-error" class="error" role="alert" hidden></p>
       <div id="wi-list" class="wi-list"></div>
+      <div id="wi-toggles" class="wi-toggles" hidden></div>
       <p class="r-note" data-i18n="whatifNote">Changing income also changes how much you save, in the same share, so your savings rate stays the same.</p>
     </section>
 
     <article class="glass strong r-sec r-explain" id="explain" aria-labelledby="explain-title" hidden>
-      <h3 class="r-sec-title" id="explain-title" data-i18n="summary">In plain words</h3>
+      <div class="r-explain-head">
+        <h3 class="r-sec-title" id="explain-title" data-i18n="summary">In plain words</h3>
+        <span class="r-badge" id="explain-badge" data-i18n="r.origAnswers" hidden>Based on original answers</span>
+      </div>
       <p id="explain-summary"></p>
       <p class="r-note" id="explain-source"></p>
       <ul class="cites" id="explain-cites"></ul>

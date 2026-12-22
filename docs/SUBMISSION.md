@@ -26,13 +26,13 @@ Our target users are **Malaysian fresh graduates in their first 1 to 2 years of 
 
 The score is deterministic Python (FastAPI). Plain ratios (cash flow, debt payments to income, emergency fund in months, savings rate, cover, EPF and tax) become six sub-scores, weighted 25/25/20/10/15/5 into one 0 to 100 score. Bands are Low, Moderate, High and Critical, and negative cash flow or a missed payment forces at least High. Every threshold lives in one data file with a source URL, a date and a `verified` flag. Two thresholds are unverified rules of thumb and the README says so. An action engine tries each candidate fix on a copy of the profile, re-runs the score engine and ranks fixes by points saved per unit of effort. The same code powers the what-if sliders.
 
-AI is optional and never computes numbers. When an Anthropic API key is set, Claude:
+AI is optional and never computes numbers. When `ANTHROPIC_API_KEY` (Claude) or `GEMINI_API_KEY` (Gemini) is set, the model:
 
 - reasons over the numeric profile to write the plain-language summary, the problem explanations and the plan wording in English;
 - uses tools: a search over cited official Malaysian sources (PIDM, LHDN, PTPTN, MIDA, Ministry of Finance), and, for the Ask feature, the score engine and the what-if engine;
-- is checked by a number validator: every figure in its text must match a value the engine, the user's answers, the rules or the tool results produced, and unknown codes are rejected. It gets one retry, then the app falls back to built-in template text.
+- is checked by a number validator: every figure in its text must match a value the engine, the user's answers, the rules or the tool results produced, and unknown codes are rejected. It gets one retry, then the app falls back to built-in template text (and, in Ask, to a browser-local Q&A engine filled with the user's own numbers).
 
-Honest note: a real Claude API key was not available during development, so the live Claude path was tested only with fake clients. The template path is what we demoed.
+Honest note: live API keys were not exercised during automated development, so both the Claude and Gemini paths were verified with mocked clients in `pytest`. The template and built-in Ask paths work completely offline without any key.
 
 ### 3. How it creates real-world impact
 
@@ -53,9 +53,9 @@ Use the lobby, a few real questions, then the "Grad in crisis" demo persona for 
 | 0:30 to 1:05 | A cloud flows out of the circle with the first question; type an answer and press Enter; the **cat on top of the cloud** sometimes hops and says a line, with a few drawn marks; the next cloud flows in. Do three or four questions: city, living situation, then the salary question with its take-home pop-out | "One question per cloud. The cat reacts to what you type. If you only know your salary before deductions, the app works out your take-home." Keep Enter-only, it is fast. |
 | 1:05 to 1:15 | Back to the lobby (reload), **Try an example**, pick **Grad in crisis** | "To save time, here is a demo person." |
 | 1:15 to 1:40 | Result: the ring fills to 85, band "Critical danger", the puddle cat, the top three problems | "A danger score from 0 to 100, higher is worse. Plain code, not AI, so the same answers always give the same score. It says what is wrong in plain words, worst first." |
-| 1:40 to 2:00 | Click **See what's driving it** (six sub-scores, with the PIDM source) then **What to do first** (points badges such as "-9 points") | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
-| 2:00 to 2:30 | **Try what-ifs**; drag take-home pay up, cut spending, raise saving; the capsule shows the score dropping from 85 to the mid 60s | "Move a slider and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
-| 2:30 to 2:50 | **Ask a question**: type "What if I cut my food spending?" and submit | Say how it works: Claude uses the score and what-if tools and cited sources, and a number checker rejects any invented figure. The Ask pill is hidden when no API key is set, so record this part with `ANTHROPIC_API_KEY` set (or cut this beat and extend the what-if beat). |
+| 1:40 to 2:00 | Scroll down through **What's driving your score** (band-coloured danger bars), **What to do first** (points badges such as "-9 points"), and **Your money snapshot** (monthly surplus/shortfall, dependant context, and goal milestones) | "Every problem comes with an action, and the points each one would save are computed by the engine, not guessed by AI." |
+| 2:00 to 2:30 | **Try it yourself**: drag take-home pay up (watching the saving slider auto-scale), cut spending, and flip quick switches like **Medical cover** or **Catch up missed payments**; watch the score drop live | "Move a slider or flip a switch and watch the score fall. Nothing is saved." Mention the savings-rate scaling note. |
+| 2:30 to 2:50 | **Ask about your result**: tap a starter chip or type "What if I cut my food spending?" and submit | Say how it works: with a Claude or Gemini API key, live AI calls the score/what-if tools and cited sources with a strict number checker; without a key, the built-in browser answers still work offline from your own numbers. |
 | 2:50 to 3:00 | Back to the score card, then the closing card with the repo and live URL | "Built this week. It will not fix your finances, but it tells you where to start. Estimate only, not financial advice." |
 
 Tips: record at 1280 wide, keep the browser zoomed so text is readable, and do a dry run first so the cloud animations, the what-if drag and the Ask answer fit the timing. If your PC has Windows *Transparency effects* or *Animation effects* turned off the app shows its solid, static fallback; turn both on (Settings > Personalization > Colors, and Accessibility > Visual effects) before recording to get the glass and the cloud motion.

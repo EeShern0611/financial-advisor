@@ -42,8 +42,14 @@ Object.assign(STRINGS, {
   'hint.pick': 'Pick any that apply, or none.',
   'x.helpPill': 'Not sure? Help me work it out',
   'inc.takeHome': 'Take-home {n} a month', 'inc.details': 'See the breakdown',
-  'inc.onlyNet': 'I only know my take-home', 'inc.fromGross': 'Work it out from my salary'
+  'inc.onlyNet': 'I only know my take-home', 'inc.fromGross': 'Work it out from my salary',
+  'jump.about': 'About', 'jump.income': 'Income', 'jump.expenses': 'Expenses', 'jump.debts': 'Debts',
+  'jump.savings': 'Savings', 'jump.tax': 'Tax & EPF', 'jump.protection': 'Protection', 'jump.goals': 'Goals',
+  'jump.update': 'Update result'
 });
+
+let editingFromResult = false;
+let epfTouched = false;
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const newDebt = () => ({ kind: 'ptptn', balance: 0, monthly_payment: 0, annual_rate: 0, missed_payments: 0 });
@@ -131,6 +137,7 @@ function readNumber(el) { // same clamping as the plain fields: never negative, 
 const inc = { mode: 'gross', gross: 0, deducts: true, res: null, failed: false, seq: 0, timer: 0 };
 function incFromProfile() { // a demo persona brings a known take-home figure
   inc.mode = 'direct'; inc.res = null; inc.failed = false; inc.gross = 0; inc.deducts = true; inc.seq++;
+  epfTouched = false;
 }
 const sen = (n) => 'RM ' + n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // payslip amounts keep their sen
 function payrollRows(res) {
@@ -173,7 +180,7 @@ async function runPayroll() {
     if (mine !== inc.seq) return; // a newer answer is already on its way
     inc.res = res; inc.failed = false;
     profile.income.net_monthly = res.take_home;
-    set(profile, 'tax_epf.epf_contributing', inc.deducts); // a salary worked out with EPF means they contribute
+    if (!epfTouched) set(profile, 'tax_epf.epf_contributing', inc.deducts); // auto-sync until user explicitly answers the EPF step
   } catch { if (mine !== inc.seq) return; inc.failed = true; inc.res = null; }
   renderPayroll();
 }
@@ -266,6 +273,38 @@ function renderControl(q) {
   return [];
 }
 
+// ---------- section quick-jump bar (shown when editing from result) ----------
+const JUMP_SECS = ['about', 'income', 'expenses', 'debts', 'savings', 'tax', 'protection', 'goals'];
+function renderSecJump() {
+  const nav = $('sec-jump');
+  if (!nav) return;
+  nav.hidden = !editingFromResult;
+  if (!editingFromResult) return;
+  const curSec = qs[step]?.sec;
+  const pills = JUMP_SECS.map((sec) => {
+    const idx = qs.findIndex((q) => q.sec === sec);
+    if (idx < 0) return null;
+    return h('button', {
+      type: 'button', class: 'sec-pill', 'data-jump': String(idx),
+      'aria-current': sec === curSec ? 'step' : null,
+      text: t('jump.' + sec)
+    });
+  }).filter(Boolean);
+  pills.push(h('button', { type: 'button', class: 'sec-pill done-btn', 'data-jump': 'submit', text: t('jump.update') }));
+  nav.replaceChildren(...pills);
+}
+$('sec-jump')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-jump]');
+  if (!b || busy) return;
+  if (b.dataset.jump === 'submit') { submitProfile(); return; }
+  const target = Number(b.dataset.jump);
+  if (!Number.isFinite(target) || target === step) return;
+  clearTimeout(beat); beat = 0;
+  const dir = target > step ? 1 : -1;
+  stopMotion(); driftOff(dir); catRest();
+  step = target; renderStep(); flowIn(dir, 220); focusQ(); idle();
+});
+
 // ---------- render one cloud (no motion; transitions call this) ----------
 function renderStep() {
   qs = buildQs();
@@ -289,6 +328,7 @@ function renderStep() {
   portal.setAttribute('aria-valuemax', m); portal.setAttribute('aria-valuenow', n);
   portal.setAttribute('aria-label', t('progress', { n, m }));
   portal.style.setProperty('--p', step / m);
+  renderSecJump();
   setCat(CatArt.forQuestion(q)); fitCat();
 }
 function focusQ() {
@@ -536,7 +576,7 @@ function next() {
   if (document.activeElement?.tagName === 'SELECT') document.activeElement.blur(); // never carry an open list into the next question
   const q = qs[step];
   const reacted = react(q);
-  beat = setTimeout(() => { beat = 0; advance(); }, reacted ? 1600 : 450); // the cat's moment; no reaction, no wait
+  beat = setTimeout(() => { beat = 0; advance(); }, reacted ? 1500 : 280); // the cat's moment; no reaction, quick advance
 }
 function advance() {
   qs = buildQs();
@@ -555,7 +595,7 @@ form.addEventListener('input', (e) => {
   if (el.dataset.t === 'city') { // the city drop-down
     const other = el.value === '__other';
     $('city-other').hidden = !other;
-    if (other) { $('city-in').focus(); set(profile, 'about.city', $('city-in').value.trim() || 'Other'); }
+    if (other) { $('city-in').focus(); const cur = $('city-in').value.trim(); if (cur) set(profile, 'about.city', cur); }
     else set(profile, 'about.city', el.value);
     return;
   }
@@ -615,7 +655,10 @@ form.addEventListener('click', (e) => {
     const v = b.dataset.choice;
     if (beat && b.getAttribute('aria-pressed') === 'true') { clearTimeout(beat); beat = 0; advance(); return; } // same choice again: skip the cat's moment
     if (q.kind === 'choice') set(profile, q.p, v);
-    else if (q.kind === 'bool') set(profile, q.p, v === 'yes');
+    else if (q.kind === 'bool') {
+      set(profile, q.p, v === 'yes');
+      if (q.p === 'tax_epf.epf_contributing') epfTouched = true;
+    }
     else if (q.kind === 'gate') { if (v === 'no') profile.debts = []; else if (!profile.debts.length) profile.debts.push(newDebt()); }
     else if (q.kind === 'more') { if (v === 'no') profile.debts.splice(q.n + 1); else if (q.n === profile.debts.length - 1) profile.debts.push(newDebt()); }
     b.parentElement.querySelectorAll('[aria-pressed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -628,24 +671,38 @@ form.addEventListener('submit', (e) => { e.preventDefault(); next(); });
 
 // ---------- pop-outs (native popover: Escape and outside click close them) ----------
 function closePops() { document.querySelectorAll(':popover-open').forEach((p) => p.hidePopover()); }
+function placePop(p) {
+  const btn = document.querySelector(`[popovertarget="${p.id}"]:not([popovertargetaction="hide"])`);
+  if (!btn) return;
+  const b = btn.getBoundingClientRect(), m = 12;
+  const w = p.offsetWidth, h0 = p.offsetHeight;
+  const left = Math.min(Math.max(m, b.left + b.width / 2 - w / 2), innerWidth - w - m);
+  const spaceBelow = innerHeight - b.bottom - 10 - m;
+  const spaceAbove = b.top - 10 - m;
+  // Prefer placing below the pill so lobby popouts never cover the card headline ("Grad Money Check").
+  const goBelow = spaceBelow >= h0 || spaceBelow >= 170 || spaceBelow >= spaceAbove;
+  const top = goBelow
+    ? Math.min(b.bottom + 10, Math.max(m, innerHeight - Math.min(h0, Math.max(120, spaceBelow)) - m))
+    : Math.max(m, b.top - 10 - h0);
+  const availH = goBelow ? Math.max(120, innerHeight - top - m) : Math.max(120, b.top - 10 - m);
+  p.style.left = left + 'px';
+  p.style.top = top + 'px';
+  p.style.maxHeight = Math.min(innerHeight - m * 2, availH) + 'px';
+  p.style.transformOrigin = `${b.left + b.width / 2 - left}px ${goBelow ? 0 : h0}px`;
+}
 document.addEventListener('toggle', (e) => {
   const p = e.target;
   if (!p.matches?.('[popover]')) return;
   const btn = document.querySelector(`[popovertarget="${p.id}"]:not([popovertargetaction="hide"])`);
   btn?.setAttribute('aria-expanded', String(e.newState === 'open'));
-  if (e.newState !== 'open' || !btn) return;
-  // place it under the pill that opened it, kept on screen; it grows out of the pill
-  const b = btn.getBoundingClientRect(), r = { width: p.offsetWidth, height: p.offsetHeight }, m = 12; // offset sizes ignore the opening scale
-  const left = Math.min(Math.max(m, b.left + b.width / 2 - r.width / 2), innerWidth - r.width - m);
-  const below = b.bottom + 10, above = b.top - 10 - r.height;
-  const top = below + r.height <= innerHeight - m || above < m ? Math.min(below, Math.max(m, innerHeight - r.height - m)) : above;
-  p.style.left = left + 'px'; p.style.top = top + 'px';
-  p.style.transformOrigin = `${b.left + b.width / 2 - left}px ${top > b.top ? 0 : r.height}px`;
+  if (e.newState === 'open') placePop(p);
 }, true);
+addEventListener('resize', () => document.querySelectorAll(':popover-open').forEach(placePop));
 
 // ---------- lobby -> questions -> result ----------
 function showOnly(id) { for (const v of ['lobby', 'form-view', 'result-view']) $(v).hidden = v !== id; }
 function startFlow() {
+  editingFromResult = false;
   resetCat();
   stopMotion(); catRest();
   const go2 = () => { unrun($('lobby-card')); showOnly('form-view'); step = 0; renderStep(); flowIn(1, reduced() ? 0 : 380); focusQ(); idle(); };
@@ -663,13 +720,15 @@ function syncUi() { // answers may have changed in the result view or come from 
   if (!(profile.income.net_monthly > 0)) { Object.assign(inc, { mode: 'gross', gross: 0, res: null, failed: false }); inc.seq++; } // fresh start
   else if (inc.mode === 'gross' && (inc.res?.take_home ?? 0) !== profile.income.net_monthly) incFromProfile();
 }
-function editAnswers() { // from the result back to the first cloud
+function editAnswers() { // from the result back to the cloud with section quick-jump
+  editingFromResult = true;
   syncUi();
   stopMotion(); catRest();
   showOnly('form-view');
   step = 0; renderStep(); flowIn(1, 200); focusQ(); idle(); window.scrollTo(0, 0);
 }
 function startOver() { // a clean profile and the lobby
+  editingFromResult = false; epfTouched = false;
   profile = blankProfile(); ui.exp = {}; Object.assign(inc, { mode: 'gross', gross: 0, deducts: true, res: null, failed: false }); inc.seq++;
   submitSeq++; explainSeq++; base = current = explain = null; // drop anything still in flight
   resetCat(); stopMotion(); catRest(); clearTimeout(idleTimer); unrun($('lobby-card'), $('cloud-wrap'));
@@ -698,6 +757,9 @@ function setBusy(on) {
   $('next-label').textContent = on ? t('busy') : step === qs.length - 1 ? t('calc') : '';
 }
 async function submitProfile() {
+  // Drop untouched zero-value placeholder debts before scoring so no RM0 dummy debt slider appears.
+  profile.debts = profile.debts.filter((d) => d.balance > 0 || d.monthly_payment > 0 || d.missed_payments > 0);
+  if (!profile.about.city || !profile.about.city.trim()) profile.about.city = 'Other';
   const fromLobby = $('form-view').hidden;
   const seq = ++submitSeq;
   explainSeq++; // anything still in flight belongs to the previous answers

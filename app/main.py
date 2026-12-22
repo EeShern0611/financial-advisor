@@ -1,4 +1,4 @@
-# Run:  uvicorn app.main:app --reload   (from the project root; then open http://127.0.0.1:8000)
+# Run:  uvicorn app.main:app --reload --no-access-log   (from the project root; then open http://127.0.0.1:8000)
 # Privacy: this module never logs request bodies or field values, and adds no request-logging middleware.
 import json
 import os
@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictBool, StrictFloat, StrictInt, StringConstraints
 
+from app import ai
 from app.actions import Action, rank_actions
 from app.ai import Explanation, explain
 from app.ask import Answer, ask
@@ -73,7 +74,7 @@ def evaluate(p: Profile) -> Evaluation:
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "ai_enabled": bool(os.environ.get("ANTHROPIC_API_KEY"))}  # never the key
+    return {"status": "ok", "ai_enabled": ai.is_enabled()}  # never the key
 
 
 @app.get("/api/personas")

@@ -5,7 +5,7 @@
   display: grid; place-items: center; width: var(--tap, 48px); height: var(--tap, 48px); padding: 0; margin: 0;
   border: 1px solid var(--glass-edge, rgba(255, 255, 255, .85)); border-radius: 50%;
   color: var(--ink-2, #333f52); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  background: radial-gradient(120% 70% at 25% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%), var(--clear, rgba(255, 255, 255, .2));
+  background: radial-gradient(120% 70% at 25% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%), rgb(var(--st-r, 232) var(--st-g, 240) var(--st-b, 250) / calc(var(--frost-a, .4) + .14));
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: 0 6px 18px rgba(20, 50, 110, .12), 0 1px 2px rgba(20, 50, 110, .1), var(--glass-glow, inset 0 1px 0 rgba(255, 255, 255, .55));
   transition: background .2s var(--ease, ease), transform .2s var(--spring, ease);

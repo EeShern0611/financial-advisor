@@ -23,6 +23,7 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def no_real_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
 
 
 def engine(name="crisis"):
@@ -510,3 +511,60 @@ def test_uncovered_interest_is_explained_in_plain_words():
     out = template_explanation(result, [])
     debt = next(x for x in out.problems if x.code == "debt")
     assert "do not even cover the monthly interest" in debt.text
+
+
+def test_default_model_is_valid_claude_4():
+    assert ai.DEFAULT_MODEL == "claude-sonnet-4-6"
+
+
+def test_explain_allows_numbers_from_search_sources(monkeypatch):
+    from app.retrieval import SourceChunk
+    chunk = SourceChunk(text="Official benchmark mentions RM2,500 lifestyle relief.",
+                        url="https://hasil.gov.my/test", title="LHDN", as_of="2026-12-17")
+    monkeypatch.setattr(ai, "search_sources", lambda q, k=3: [chunk])
+    p, result, actions = engine()
+    reply_json = good_json(result, actions, summary=f"Score is {result.total:g}; LHDN lists RM2,500 lifestyle relief.")
+    fake = FakeClient(tool_reply("lifestyle relief"), text_reply(reply_json))
+    out = explain(p, result, actions, client=fake)
+    assert out.source == "ai" and "RM2,500" in out.summary
+
+
+def test_health_reports_gemini_key_flag_never_the_key(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "AIza-fake-gemini-key")
+    r = client.get("/api/health")
+    assert r.json() == {"status": "ok", "ai_enabled": True} and "AIza" not in r.text
+
+
+def test_gemini_adapter_text_and_tool_roundtrip(monkeypatch):
+    p, result, actions = engine()
+    seen_calls = []
+
+    class FakeResp:
+        def __init__(self, payload):
+            self._payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._payload
+
+    replies = [
+        {"candidates": [{"content": {"parts": [{"functionCall": {"name": "search_sources", "args": {"query": "dsr"}}, "thoughtSignature": "sig1"}]}}]},
+        {"candidates": [{"content": {"parts": [{"text": good_json(result, actions)}]}}]},
+    ]
+
+    def fake_post(url, *, headers=None, json=None, timeout=None, **kw):
+        seen_calls.append({"url": url, "headers": headers, "json": json, "timeout": timeout})
+        return FakeResp(replies.pop(0))
+
+    monkeypatch.setattr(ai.httpx, "post", fake_post)
+    monkeypatch.setenv("GEMINI_API_KEY", "AIza-test-secret")
+    ai._gemini_client_for.cache_clear()
+    out = explain(p, result, actions)
+    ai._gemini_client_for.cache_clear()
+    assert out.source == "ai" and len(seen_calls) == 2
+    assert seen_calls[0]["headers"]["x-goog-api-key"] == "AIza-test-secret"
+    assert "AIza-test-secret" not in seen_calls[0]["url"]
+    assert seen_calls[1]["json"]["contents"][-1]["parts"][0]["functionResponse"]["name"] == "search_sources"
+    assert seen_calls[1]["json"]["contents"][-2]["parts"][0]["thoughtSignature"] == "sig1"

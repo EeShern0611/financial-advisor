@@ -2,13 +2,21 @@
 // ---------- result ----------
 // Result-screen text kept next to the code that uses it (core.js holds the shared strings).
 Object.assign(STRINGS, {
-  'r.edit': 'Edit answers', 'r.driversTitle': "What's driving your score", 'r.planTitle': 'What to do first',
+  'r.edit': 'Edit answers', 'r.savePdf': 'Save PDF', 'r.driversTitle': "What's driving your score", 'r.planTitle': 'What to do first',
   'r.planSub': 'Best value first. Open a step to see what it changes.', 'r.wiTitle': 'Try it yourself',
+  'r.snapTitle': 'Your money snapshot', 'r.origAnswers': 'Based on original answers',
   'r.showMore': 'Show {n} more', 'r.showLess': 'Show fewer', 'r.calm': 'No danger found in: {list}.',
   'r.moreSliders': 'More to adjust', 'r.startOver': 'Start over', 'r.from': 'Your score would go from {a} to {b}.',
   'r.catLow': 'Looking steady. Keep it up!', 'r.catMod': 'A few things need care.',
   'r.catHigh': "Under pressure. Let's fix it.", 'r.catCrit': 'Serious, but fixable. Start small.',
-  'r.catBetter': 'That cuts {n} points of danger.', 'r.catWorse': 'That adds {n} points of danger.'
+  'r.catBetter': 'That cuts {n} points of danger.', 'r.catWorse': 'That adds {n} points of danger.',
+  'wi.switches': 'Quick switches', 'wi.scaled': 'auto-scaled',
+  'wi.sw.medical': 'Medical cover', 'wi.sw.accident': 'Accident cover',
+  'wi.sw.epf': 'EPF contributing', 'wi.sw.tax': 'Income tax filed',
+  'wi.sw.missed': 'Catch up missed payments',
+  'snap.income': 'Take-home / mo', 'snap.spend': 'Spending / mo',
+  'snap.surplus': 'Left each month', 'snap.shortfall': 'Monthly shortfall',
+  'snap.buffer': 'Emergency buffer', 'snap.months': '{n} mo'
 });
 
 // the drawn cat that sits on the score card (cat.js): cheer = Low, cookie = Moderate, angry = High, puddle = Critical
@@ -115,6 +123,97 @@ function renderResult(fresh = false) {
   $('wi-mini').replaceChildren(
     h('strong', { class: 'b-' + sc.band, text: t('miniWi', { n: shown(sc.total), b: t('bandShort.' + sc.band) }) }),
     h('span', { text: t('miniReal', { n: shown(base.score.total) }) }));
+  $('explain-badge').hidden = current === base;
+  renderSnapshot();
+}
+
+// ---------- money snapshot, dependants & goals ----------
+function effectiveProfile() {
+  const p = structuredClone(profile);
+  const oldInc = p.income.net_monthly + p.income.side_monthly;
+  for (const [path, val] of Object.entries(wi)) set(p, path, val);
+  const newInc = p.income.net_monthly + p.income.side_monthly;
+  if (!('savings.monthly_saving' in wi) && oldInc > 0) {
+    p.savings.monthly_saving = Math.min(MAX_MONEY, p.savings.monthly_saving * (newInc / oldInc));
+  }
+  return p;
+}
+
+function goalInsight(rawGoal, p, spending, left, saving, months) {
+  const key = rawGoal in STRINGS ? rawGoal : ('o.' + rawGoal in STRINGS ? 'o.' + rawGoal : null);
+  const label = key ? t(key) : rawGoal;
+  const g = rawGoal.toLowerCase();
+  const target6 = spending * 6;
+  const gap6 = Math.max(0, target6 - p.savings.liquid);
+
+  if (g === 'emergency_fund' || g.includes('emergency')) {
+    if (gap6 <= 0) return { label, pill: 'On track', note: `Your ${fmt(p.savings.liquid)} cash already covers at least 6 months of spending.` };
+    const eta = saving > 0 ? `About ${Math.ceil(gap6 / saving)} months at ${fmt(saving)}/mo.` : 'Start saving a fixed amount each month to build this buffer.';
+    return { label, pill: `${fmt(gap6)} to go`, note: `Target is ${fmt(target6)} (6 months of spending). ${eta}` };
+  }
+  if (g === 'clear_debt' || g.includes('debt') || g.includes('credit card') || g.includes('missed') || g.includes('loan')) {
+    const totalBal = p.debts.reduce((a, d) => a + d.balance, 0);
+    const missed = p.debts.reduce((a, d) => a + d.missed_payments, 0);
+    if (!p.debts.length || totalBal <= 0) return { label, pill: 'Debt-free', note: 'You currently have no reported debt balances.' };
+    if (missed > 0) return { label, pill: `${missed} missed`, note: `Catch up on ${missed} missed payment${missed === 1 ? '' : 's'} first, then focus extra cash on your highest-rate debt.` };
+    const top = [...p.debts].sort((a, b) => b.annual_rate - a.annual_rate)[0];
+    const r = top.annual_rate / 12, interest = top.balance * r;
+    const pace = top.monthly_payment <= interest
+      ? `Current ${fmt(top.monthly_payment)}/mo does not cover the ${fmt(interest)} monthly interest.`
+      : `At ${fmt(top.monthly_payment)}/mo, ${t('o.' + top.kind)} clears in about ${Math.ceil(r > 0 ? -Math.log(1 - r * top.balance / top.monthly_payment) / Math.log(1 + r) : top.balance / top.monthly_payment)} months.`;
+    return { label, pill: fmt(totalBal) + ' owed', note: `Highest rate: ${t('o.' + top.kind)} at ${Math.round(top.annual_rate * 100)}%/yr. ${pace}` };
+  }
+  if (left < 0) {
+    return { label, pill: 'Fix shortfall first', note: `Close your ${fmt(-left)}/mo cash shortfall before setting aside money for this goal.` };
+  }
+  if (saving > 0) {
+    return { label, pill: `${fmt(saving)}/mo saved`, note: `At ${fmt(saving)}/mo you accumulate ${fmt(saving * 12)} a year${gap6 > 0 ? ' — build a starter emergency cushion alongside it.' : '.'}` };
+  }
+  return { label, pill: left > 0 ? `${fmt(left)}/mo room` : 'Tight budget', note: left > 0 ? `You have ${fmt(left)}/mo left after spending; automating even part of it starts this goal.` : 'Free up monthly cash flow first so you can fund this goal consistently.' };
+}
+
+function renderSnapshot() {
+  const p = effectiveProfile();
+  const incTotal = p.income.net_monthly + p.income.side_monthly;
+  const expTotal = EXPENSES.reduce((a, k) => a + (p.expenses[k] || 0), 0);
+  const debtPay = p.debts.reduce((a, d) => a + (d.monthly_payment || 0), 0);
+  const spending = expTotal + debtPay;
+  const left = incTotal - spending;
+  const months = spending > 0 ? Math.round((p.savings.liquid / spending) * 10) / 10 : 0;
+
+  const city = p.about.city && p.about.city !== 'Other' ? p.about.city : null;
+  const living = t('o.' + p.about.living);
+  const subParts = [city, living, `${p.about.months_since_graduation} mo after grad`].filter(Boolean);
+  $('snap-sub').textContent = (current !== base ? 'What-if preview · ' : '') + subParts.join(' · ');
+
+  const stat = (k, v, cls) => h('div', { class: 'snap-stat' },
+    h('span', { class: 'snap-k', text: k }),
+    h('span', { class: 'snap-v' + (cls ? ' ' + cls : ''), text: v }));
+  $('snap-grid').replaceChildren(
+    stat(t('snap.income'), fmt(incTotal)),
+    stat(t('snap.spend'), fmt(spending)),
+    stat(left >= 0 ? t('snap.surplus') : t('snap.shortfall'), fmt(Math.abs(left)), left < 0 ? 'neg' : left > 0 ? 'pos' : ''),
+    stat(t('snap.buffer'), spending > 0 ? t('snap.months', { n: months }) : fmt(p.savings.liquid)));
+
+  const depEl = $('snap-dep');
+  const deps = p.about.dependants || 0;
+  depEl.hidden = deps <= 0;
+  if (deps > 0) {
+    const coverGap = !p.protection.has_medical || !p.protection.has_accident;
+    depEl.textContent = `Supporting ${deps} ${deps === 1 ? 'person' : 'people'} makes your emergency buffer (${months} mo) ${coverGap ? 'and medical/accident cover ' : ''}especially important — one unexpected shock affects more than just you.`;
+  }
+
+  const goalsEl = $('snap-goals');
+  const goals = (p.goals || []).filter(Boolean);
+  goalsEl.hidden = !goals.length;
+  goalsEl.replaceChildren(...goals.map((g) => {
+    const info = goalInsight(g, p, spending, left, p.savings.monthly_saving, months);
+    return h('li', { class: 'goal-row' },
+      h('div', { class: 'goal-head' },
+        h('span', { class: 'goal-name', text: info.label }),
+        h('span', { class: 'goal-pill', text: info.pill })),
+      h('p', { class: 'goal-note', text: info.note }));
+  }));
 }
 
 function problemText(p) {
@@ -146,6 +245,7 @@ $('more-wrap').addEventListener('toggle', () => {
 });
 
 $('start-over').addEventListener('click', startOver); // blank answers, back to the lobby
+$('print-btn')?.addEventListener('click', () => window.print());
 
 let wiErrKey = null;
 function setWiError(key) {
@@ -157,6 +257,7 @@ function setWiError(key) {
 function renderExplain() {
   const box = $('explain');
   box.hidden = !explain;
+  $('explain-badge').hidden = current === base;
   if (!explain) { $('explain-summary').textContent = ''; $('explain-source').textContent = ''; $('explain-cites').replaceChildren(); return; }
   $('explain-summary').textContent = explain.summary || '';
   $('explain-source').textContent = explain.source === 'ai' ? t('ai') : t('tpl');
@@ -185,17 +286,30 @@ function wiDefs() {
 
 // only the two big levers show at first; "More to adjust" pops the rest open
 let wiMore = false;
+function scaledSavingValue() {
+  const oldInc = profile.income.net_monthly + profile.income.side_monthly;
+  if ('savings.monthly_saving' in wi || !('income.net_monthly' in wi) || oldInc <= 0) return null;
+  const newInc = wi['income.net_monthly'] + profile.income.side_monthly;
+  return Math.min(MAX_MONEY, Math.round(profile.savings.monthly_saving * (newInc / oldInc)));
+}
+
 function renderWhatIf() {
+  const scaledSav = scaledSavingValue();
   const rows = wiDefs().map((d) => {
     const orig = get(profile, d.p) || 0;
-    const val = wi[d.p] ?? orig;
-    const max = Math.ceil(Math.max(orig * 2, d.min) / 100) * 100;
+    const isAutoScaled = d.p === 'savings.monthly_saving' && scaledSav !== null;
+    const val = isAutoScaled ? scaledSav : (wi[d.p] ?? orig);
+    const max = Math.ceil(Math.max(orig * 2, val, d.min) / 100) * 100;
     const id = 'wi-' + d.p.replace(/\./g, '-');
     // output is a live region by default; the slider already speaks its aria-valuetext, so keep the readout quiet
     const out = h('output', { for: id, text: fmt(val), 'aria-live': 'off' });
+    const tag = d.p === 'savings.monthly_saving'
+      ? h('span', { class: 'wi-tag', id: 'wi-saving-tag', text: t('wi.scaled'), hidden: !isAutoScaled })
+      : null;
     const input = h('input', { id, type: 'range', min: 0, max, step: 10, value: val, 'data-p': d.p, 'aria-valuetext': fmt(val),
-      style: `--f:${val / max}` });
-    return [d.p, h('div', { class: 'wi' + (d.p in wi ? ' changed' : '') }, h('div', { class: 'wi-row' }, h('label', { for: id, text: d.label }), out), input)];
+      style: `--f:${max > 0 ? val / max : 0}` });
+    return [d.p, h('div', { class: 'wi' + (d.p in wi || isAutoScaled ? ' changed' : '') },
+      h('div', { class: 'wi-row' }, h('label', { for: id, text: d.label }), h('span', { class: 'wi-val' }, tag, out)), input)];
   });
   const main = rows.filter(([p]) => p === 'income.net_monthly' || p === 'savings.monthly_saving').map((r) => r[1]);
   const rest = rows.filter(([p]) => p !== 'income.net_monthly' && p !== 'savings.monthly_saving').map((r) => r[1]);
@@ -203,6 +317,87 @@ function renderWhatIf() {
   const btn = h('button', { type: 'button', class: 'r-disclose wi-more', 'aria-expanded': String(wiMore), 'aria-controls': 'wi-rest' },
     h('span', { text: t('r.moreSliders') }), chev());
   $('wi-list').replaceChildren(...main, btn, restBox);
+  renderWhatIfToggles();
+}
+
+function renderWhatIfToggles() {
+  const box = $('wi-toggles');
+  if (!box) return;
+  const hasMissed = profile.debts.some((d) => d.missed_payments > 0);
+  const switches = [
+    { id: 'medical', p: 'protection.has_medical', label: t('wi.sw.medical') },
+    { id: 'accident', p: 'protection.has_accident', label: t('wi.sw.accident') },
+    { id: 'epf', p: 'tax_epf.epf_contributing', label: t('wi.sw.epf') },
+    { id: 'tax', p: 'tax_epf.tax_filed', label: t('wi.sw.tax') }
+  ];
+  const btns = switches.map((sw) => {
+    const orig = !!get(profile, sw.p);
+    const cur = sw.p in wi ? !!wi[sw.p] : orig;
+    return h('button', {
+      type: 'button', class: 'wi-toggle' + (cur !== orig ? ' changed' : ''),
+      'data-sw': sw.p, 'aria-pressed': String(cur)
+    }, h('span', { class: 'sw-dot', 'aria-hidden': 'true' }), sw.label);
+  });
+  if (hasMissed) {
+    const caughtUp = profile.debts.every((d, i) => !d.missed_payments || wi[`debts.${i}.missed_payments`] === 0);
+    btns.push(h('button', {
+      type: 'button', class: 'wi-toggle' + (caughtUp ? ' changed' : ''),
+      'data-sw': '__missed', 'aria-pressed': String(caughtUp)
+    }, h('span', { class: 'sw-dot', 'aria-hidden': 'true' }), t('wi.sw.missed')));
+  }
+  box.hidden = false;
+  box.replaceChildren(
+    h('span', { class: 'wi-toggles-title', text: t('wi.switches') }),
+    h('div', { class: 'wi-toggles-grid' }, ...btns));
+}
+
+$('wi-toggles')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-sw]');
+  if (!b) return;
+  const p = b.dataset.sw;
+  if (p === '__missed') {
+    const turnOn = b.getAttribute('aria-pressed') !== 'true';
+    profile.debts.forEach((d, i) => {
+      if (!d.missed_payments) return;
+      const k = `debts.${i}.missed_payments`;
+      if (turnOn) wi[k] = 0; else delete wi[k];
+    });
+  } else {
+    const orig = !!get(profile, p);
+    const nextVal = b.getAttribute('aria-pressed') !== 'true';
+    if (nextVal === orig) delete wi[p]; else wi[p] = nextVal;
+  }
+  renderWhatIfToggles();
+  clearTimeout(wiTimer);
+  $('dial-card').classList.add('loading');
+  runWhatIf();
+});
+
+function syncScaledSavingSlider() {
+  const el = $('wi-savings-monthly_saving');
+  const tag = $('wi-saving-tag');
+  if (!el) return;
+  const scaled = scaledSavingValue();
+  const row = el.closest('.wi');
+  if (scaled !== null) {
+    if (scaled > Number(el.max)) el.max = String(Math.ceil(scaled / 100) * 100);
+    el.value = String(scaled);
+    el.setAttribute('aria-valuetext', fmt(scaled));
+    el.style.setProperty('--f', scaled / Number(el.max));
+    row.querySelector('output').textContent = fmt(scaled);
+    row.classList.add('changed');
+    if (tag) tag.hidden = false;
+  } else if (!('savings.monthly_saving' in wi)) {
+    const orig = profile.savings.monthly_saving || 0;
+    el.value = String(orig);
+    el.setAttribute('aria-valuetext', fmt(orig));
+    el.style.setProperty('--f', orig / Number(el.max));
+    row.querySelector('output').textContent = fmt(orig);
+    row.classList.remove('changed');
+    if (tag) tag.hidden = true;
+  } else if (tag) {
+    tag.hidden = true;
+  }
 }
 
 $('wi-list').addEventListener('click', (e) => {
@@ -222,6 +417,7 @@ $('wi-list').addEventListener('input', (e) => {
   el.style.setProperty('--f', v / Number(el.max)); // drives the filled part of the track
   if (v === (get(profile, p) || 0)) delete wi[p]; else wi[p] = v;
   el.closest('.wi').classList.toggle('changed', p in wi);
+  if (p === 'income.net_monthly' || p === 'savings.monthly_saving') syncScaledSavingSlider();
   clearTimeout(wiTimer);
   $('dial-card').classList.add('loading');
   wiTimer = setTimeout(runWhatIf, 250);
@@ -286,7 +482,7 @@ $('ask-q').addEventListener('input', () => {
 // ---------- built-in answers (no AI key, or /api/ask failed): pre-written, filled with this person's numbers ----------
 const chip = (q) => h('button', { type: 'button', class: 'ask-chip', 'data-q': q, text: q });
 function showStarters() {
-  const box = $('ask-sugg'), on = !askAvailable && !!base && !$('ask-q').value;
+  const box = $('ask-sugg'), on = !!base && !$('ask-q').value;
   box.hidden = !on;
   if (on) box.replaceChildren(h('span', { class: 'ask-try', text: t('askTry') }), ...Answers.suggestions(profile, base).map(chip));
 }
@@ -306,9 +502,9 @@ $('ask-card').addEventListener('click', (e) => {
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 async function answerOffline(question, seq) {
   const st = $('ask-status');
-  for (const k of ['askStep1', 'askStep2']) { // a short "working" state, about 1.8-2.8 s in all
+  for (const k of ['askStep1', 'askStep2']) { // a crisp "working" state, about 0.8-1.1 s in all
     st.hidden = false; st.firstChild.textContent = t(k);
-    await pause(900 + Math.random() * 500);
+    await pause(350 + Math.random() * 200);
     if (seq !== askSeq) return;
   }
   st.hidden = true; st.firstChild.textContent = '';
@@ -340,7 +536,11 @@ $('ask-form').addEventListener('submit', async (e) => {
     // the real profile, never the what-if state
     const d = await api('/api/ask', { profile, question });
     if (seq !== askSeq) return;
-    $('ask-text').textContent = d.text || '';
+    if (!d?.text || d.text.startsWith("I can't answer that right now.")) {
+      await answerOffline(question, seq);
+      return;
+    }
+    $('ask-text').textContent = d.text;
     const urls = [...new Set(d.citations || [])].filter((u) => /^https?:\/\//i.test(u));
     $('ask-cites').replaceChildren(...urls.map((u) => h('li', null,
       h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: u.replace(/^https?:\/\/(www\.)?/, '') }))));

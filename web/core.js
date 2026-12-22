@@ -48,7 +48,7 @@ const STRINGS = {
   'bandMean.Critical': 'Your money is under serious strain. Start with the first steps in your plan below.',
   outOf: 'out of 100', noProblems: 'Nothing is hurting your score right now.',
   subsHint: 'Each bar shows how much danger comes from that area, out of 100. A longer bar means more danger.',
-  whatif: 'What if...?', whatifHint: 'Move a slider to see how the score would change. Nothing is saved.', reset: 'Reset',
+  whatif: 'What if...?', whatifHint: 'Move a slider or flip a switch to see how the score would change. Nothing is saved.', reset: 'Reset',
   sources: 'Official sources:', cites: 'Sources',
   'band.Low': 'Low danger', 'band.Moderate': 'Moderate danger', 'band.High': 'High danger', 'band.Critical': 'Critical danger',
   scoreOf: 'Danger score {n} out of 100, {b}', was: 'What-if score. Your real score is {n}.',
@@ -205,6 +205,7 @@ async function api(path, body) {
 // ---------- static text ----------
 function applyStatic() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
   document.title = t('title');
   $('foot-disclaimer').textContent = t('disclaimer');
   $('disclaimer').textContent = t('disclaimer');

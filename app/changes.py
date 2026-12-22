@@ -26,7 +26,7 @@ def apply_changes(profile: Profile, changes: dict[str, float | bool]) -> Profile
         old, new = net_income(profile), data["income"]["net_monthly"] + data["income"]["side_monthly"]
         # hold the savings RATE constant when income moves, unless the caller set the saving itself
         if "savings.monthly_saving" not in changes and old > 0:
-            data["savings"]["monthly_saving"] *= new / old
+            data["savings"]["monthly_saving"] = min(10_000_000.0, data["savings"]["monthly_saving"] * (new / old))
         return Profile.model_validate(data)
     except ValidationError as e:
         raise ValueError(f"invalid profile: {e.errors()[0]['loc']} {e.errors()[0]['msg']}") from e

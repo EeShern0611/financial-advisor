@@ -23,6 +23,7 @@ def whatif(changes, name="stable"):
 
 def test_health(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert client.get("/api/health").json() == {"status": "ok", "ai_enabled": False}
 
 

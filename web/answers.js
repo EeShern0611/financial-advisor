@@ -365,6 +365,26 @@ window.Answers = (() => {
     used: []
   }));
 
+  add('goals', { goal: 4, goals: 4, target: 2, milestone: 4, 'house deposit': 4, 'buy home': 3, travel: 3, 'study further': 4 }, (f) => {
+    const gs = (f.p.goals || []).filter(Boolean);
+    if (!gs.length) {
+      return {
+        text: lines('You did not pick any specific goals in the check.',
+          'Your numbers right now: ' + (f.left >= 0 ? fmt(f.left) + ' left each month' : fmt(-f.left) + ' monthly shortfall') + ', saving ' + fmt(f.saving) + ' a month, with ' + monthsText(f.months) + ' of emergency cover.',
+          'You can add goals any time under "Edit answers".'),
+        used: ['sub:cashflow', 'sub:savings_rate']
+      };
+    }
+    const names = gs.map((g) => (STRINGS['o.' + g] ? t('o.' + g) : g)).join(', ');
+    return {
+      text: lines('Your listed goals: ' + names + '.',
+        f.left < 0 ? 'Right now you are ' + fmt(-f.left) + ' short each month, so closing that gap comes before funding goals.'
+          : 'You have ' + fmt(f.left) + ' left after spending and save ' + fmt(f.saving) + ' a month (' + fmt(f.saving * 12) + ' a year).',
+        'Your emergency fund covers ' + monthsText(f.months) + ' of spending (6 months is the safe target).'),
+      used: ['sub:cashflow', 'sub:savings_rate', 'sub:emergency']
+    };
+  });
+
   add('retire', { retire: 4, retirement: 4, pension: 3, 'old age': 3, 'financial freedom': 3, 'retire early': 4 }, (f) => ({
     text: lines('This score is about your first years of work, not retirement, so it cannot tell you if you are on track to retire.',
       'What it does check: you ' + yn(f.p.tax_epf.epf_contributing, 'are', 'are not') + ' contributing to EPF' + (f.p.goals.includes('retire') ? ', and you picked "' + t('o.retire') + '" as a goal' : '') + '.',

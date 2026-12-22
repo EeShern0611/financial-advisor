@@ -66,6 +66,11 @@ def test_non_numeric_value_is_value_error():
         apply_changes(make(), {"income.net_monthly": "lots"})
 
 
+def test_scaled_saving_clamped_at_money_cap():
+    p = apply_changes(make(income=1000, saving=9_000_000), {"income.net_monthly": 5000.0})
+    assert p.savings.monthly_saving == 10_000_000.0
+
+
 @pytest.mark.parametrize("path", ["income.net_monthly", "income.side_monthly"])
 def test_huge_int_in_income_is_value_error(path):
     with pytest.raises(ValueError):

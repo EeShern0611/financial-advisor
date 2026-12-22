@@ -90,6 +90,23 @@ body {
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+/* night sky (toggled by sky.js when --sky-day < 0.45): thicken frost & lift cat outline over deep navy */
+html.sky-dark {
+  --frost-a: .78;
+  --glass-shadow: 0 14px 44px rgba(4, 10, 28, .38), 0 2px 10px rgba(4, 10, 28, .22);
+}
+html.sky-dark .cat-svg,
+html.sky-dark .r-cat-img {
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, .9)) drop-shadow(0 0 6px rgba(205, 224, 255, .55));
+}
+html.sky-dark .foot p,
+html.sky-dark .disclaimer,
+html.sky-dark .sources,
+html.sky-dark .r-text-btn,
+html.sky-dark .r .btn.ghost {
+  background: rgb(236 242 252 / .86);
+}
+
 /* fallbacks come after .glass.strong so they win */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --frost-a: .93; --clear: rgba(255, 255, 255, .5); }

@@ -16,7 +16,7 @@ Live demo: _add URL after deploy_
 [![Danger score ring and the top three problems on the glass sky](docs/screenshots/2-result-en.png)](docs/screenshots/2-result-en.png)
 [![See what's driving it opened: plain-words explanation and the six sub-scores](docs/screenshots/8-result-popout.png)](docs/screenshots/8-result-popout.png)
 
-[![What-if card: income, rent and transport changed, score drops from 59 to 40](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
+[![What-if card: take-home pay raised to RM 4,500 (saving auto-scaled) and accident cover toggled on, score drops from 59 to 32](docs/screenshots/3-whatif.png)](docs/screenshots/3-whatif.png)
 
 [![Ask card with a question typed in (shown when a key is set)](docs/screenshots/5-ask.png)](docs/screenshots/5-ask.png)
 
@@ -24,9 +24,9 @@ Live demo: _add URL after deploy_
 
 [![The same question cloud with reduced transparency and motion: solid, static](docs/screenshots/9-fallback.png)](docs/screenshots/9-fallback.png)
 
-In order: the lobby, the "Try an example" pop-out, a question cloud with the cat's reaction (the answer here is a RM850 food bill), the result for the "Stretched grad" example (score 59 = 58.8, High; the other two examples score 6.0 Low and 84.9 Critical), the "See what's driving it" pop-out, the what-if sliders (income RM 3,800, rent RM 700, transport RM 300 take the same example from 58.8 to 39.9, shown as 59 and 40), the Ask card, the result on a 375 px phone, and the solid fallback you get when the device asks for reduced transparency and motion. Click an image for the full file.
+In order: the lobby, the "Try an example" pop-out, a question cloud with the cat's reaction (the answer here is a RM850 food bill), the result for the "Stretched grad" example (score 59 = 58.8, High; the other two examples score 6.0 Low and 84.9 Critical), the drivers/explanation view, the what-if sliders & quick switches (raising take-home pay to RM 4,500 with auto-scaled saving and switching on accident cover drops the score from 59 to 32), the Ask card, the result on a 375 px phone, and the solid fallback you get when the device asks for reduced transparency and motion. Click an image for the full file.
 
-The screenshots come from the real app running locally, in the full Liquid Glass look (a browser with no reduced-transparency or reduced-motion setting), except the last one. They were taken with **no** `ANTHROPIC_API_KEY`, so the explanation text is the built-in template. The Ask screenshot was taken with a placeholder key so the Ask card is visible (it is hidden when no key is set); nothing was sent to Claude and no real key was used.
+The screenshots come from the real app running locally, in the full Liquid Glass look (a browser with no reduced-transparency or reduced-motion setting), except the last one. They were taken with **no** API key set, so explanations use the built-in template and Ask uses the built-in offline answers (`web/answers.js`).
 ## The problem and who it is for
 
 Fresh graduates in Malaysia start work with PTPTN repayments, credit cards or buy-now-pay-later, thin savings, and little idea whether their numbers are normal or dangerous. EPF, tax reliefs and medical cover are easy to ignore in the first one or two years of work.
@@ -110,16 +110,16 @@ The other source notes (LHDN tax reliefs YA 2025, PTPTN repayment) are in [`sour
 
 ### How AI is used
 
-AI is **optional**. Without a key the app is fully usable. With `ANTHROPIC_API_KEY` set, Claude (default model `claude-sonnet-5-5`, change with `CLAUDE_MODEL`) is used for:
+AI is **optional**. Without a key the app is fully usable (including built-in browser answers in the Ask box). With `ANTHROPIC_API_KEY` set (Claude, default `claude-sonnet-4-6`, change with `CLAUDE_MODEL`) or `GEMINI_API_KEY` set (Gemini, default `gemini-3.5-flash-lite`, change with `GEMINI_MODEL`), live AI is used for:
 
 1. **Reasoning over the numeric profile** to write the plain-language summary, the problem explanations and the plan wording, in English.
-2. **Tool calling.** For the explanation, Claude can call a `search_sources` tool over the official-source excerpts (a small keyword index over `sources/*.md`). For the **Ask** card it has three read-only tools: `get_score` (the engine's result), `what_if` (re-scores the profile with changes) and `search_sources`. In Ask, the sources it actually searched are returned as citations. In the explanation, citations are fixed per problem type in the code (`CITE_QUERIES` in `app/ai.py`), not chosen by the model.
-3. **A number validator.** Every number in the model's text must match, within 0.5, a value the engine produced, a value from the user's own answers, or a value from the rules. In Ask only, numbers from this request's tool results are also allowed. Unknown problem or action codes are rejected too. A failed answer gets **one retry** with the reason; after that the app uses the **template** text.
-4. **Template fallback.** No key, an API error or timeout (12 seconds per call with no automatic retry, 60 seconds overall, at most 8 AI calls at once; a request that finds all 8 slots busy gets the template immediately), or invalid output twice: the app returns the built-in template text (English) (the Ask card shows a fixed "I can't answer that right now" message instead, and is hidden when the server has no key). The result screen shows whether the text came from AI or from the template.
+2. **Tool calling.** For the explanation, the model can call a `search_sources` tool over the official-source excerpts (a small keyword index over `sources/*.md`). For the **Ask** card it has three read-only tools: `get_score` (the engine's result), `what_if` (re-scores the profile with changes) and `search_sources`. In Ask, the sources it actually searched are returned as citations. In the explanation, citations are fixed per problem type in the code (`CITE_QUERIES` in `app/ai.py`), not chosen by the model.
+3. **A number validator.** Every number in the model's text must match, within 0.5, a value the engine produced, a value from the user's own answers, a value from the rules, or a figure from `search_sources` / `what_if` tool results returned during that request. Unknown problem or action codes are rejected too. A failed answer gets **one retry** with the reason; after that the app uses the **template** text.
+4. **Template and built-in Ask fallback.** No key, an API error or timeout (12 seconds per call with no automatic retry, 60 seconds overall, at most 8 AI calls at once; a request that finds all 8 slots busy gets the template immediately), or invalid output twice: `/api/explain` returns the built-in template text, and the Ask card seamlessly answers using the browser-local `web/answers.js` Q&A engine (clearly labelled as a built-in answer) with starter question chips. The result screen shows whether the text came from AI or from the template.
 
 **AI never computes the score, the sub-scores, the problems or the point changes.** Those always come from the engine. AI only words them.
 
-**Honest note:** a real Claude API key was not available during development. The live Claude path (`app/ai.py`, `app/ask.py`) was tested **only with fake clients** in the test suite, and has never been run against the real API. Run one live check before relying on it (see Run locally).
+**Honest note:** a live API key was not exercised during automated development. Both the Claude and Gemini paths (`app/ai.py`, `app/ask.py`) are verified with mocked clients in `pytest`. Run one live check before relying on live AI (see Run locally).
 
 ## Architecture
 
@@ -151,11 +151,12 @@ Backend: Python and FastAPI. Frontend: plain HTML, CSS and JavaScript in `web/` 
 - **A calm lobby and one question per cloud.** Press Start and a glass cloud flows slowly out of a circle at the edge of the sky and drifts to the middle. One short question sits inside it, with one big answer control, a round Next arrow and a small Back. About 22 questions, more if you list several debts. The circle is the progress ring. Extra help (the pay calculator, the expense helper) pops out of a pill only when you ask for it, so at most a few things are on screen at a time.
 - **A cat on every cloud.** A small pencil-drawn cat sits on top of each question cloud, with its own look for each question (holding a map pin for the city, a coin for income, a piggy bank for savings, and so on). About one answer in three, preferring surprising ones, it hops and takes a pose that fits (cheering, shouting, shocked, eating a cookie, tongue out; asleep if you wait), says a few words in a speech bubble, and a few small drawn marks pop beside it. The looks, poses and lines are fixed rules, not AI. Enter skips the little show.
 - 22 questions with validation, a danger score from 0 to 100 with band, a ring gauge, and a bar for each area. Three demo personas (stable, stretched, in crisis) are one tap away in the lobby under "Try an example".
-- Problems ranked worst first; each comes with a concrete action in the plan. The result shows the score and the top three problems first; "See what's driving it", "What to do first", "Try what-ifs" and "Ask a question" pop open the rest.
+- Problems ranked worst first with band-coloured danger bars; each comes with a concrete action in the plan. The result flows vertically: score ring, top drivers (with expandable remaining areas), ranked plan, a **Money snapshot & goals** card (monthly surplus/shortfall, emergency buffer, dependant context, and goal milestones), **Try it yourself** (sliders + quick switches), **In plain words**, and **Ask about your result**.
 - Ranked plan with the score change of every action, computed by the engine.
-- What-if sliders (income, saving, each expense, each debt payment) that re-score instantly. Nothing is saved.
-- Ask about your result: follow-up questions answered from your numbers and the official sources, with citations. Needs an API key; without one the card is hidden.
-- Liquid Glass look: a white-grey sky, frosted translucent glass and blue accents, light only. The only motion is the cloud flowing in, drifting off and the cat popping out; nothing runs when you are idle or the tab is hidden. See Visual effects below for what happens when your device asks for less transparency or motion.
+- **Try it yourself (What-If):** sliders for income, saving (auto-synced with a subtle badge when income scales your saving), every expense, and every debt payment — plus **Quick switches** for medical cover, accident cover, EPF, tax filing, and catching up missed payments. Re-scores instantly; nothing is saved.
+- **Edit answers quick-jump & Save PDF:** jumping back from the result screen shows a section jump bar (About, Income, Expenses, Debts, Savings, Tax & EPF, Protection, Goals, Update result) so you can tweak any single answer without stepping through all 22 clouds. A **Save PDF** button formats the result cleanly for print/PDF export.
+- **Ask about your result:** follow-up questions with one-tap starter chips. Uses Claude or Gemini when an API key is configured, and seamlessly falls back to built-in browser answers (`web/answers.js`) filled with your own numbers when no key is set.
+- Liquid Glass look over a live WebGL day-to-night sky (`web/sky.js`) with adaptive `.sky-dark` night contrast, frosted translucent glass and blue accents. Motion pauses when the tab is hidden; see Visual effects below for reduced-transparency and reduced-motion fallbacks.
 - Keyboard and screen-reader friendly: Enter and Back work everywhere, Esc closes pop-outs, the progress ring and every question are announced, high-contrast, forced-colors and print are handled, and it works from 320 px wide up.
 - English only. There is no Malay or Chinese version.
 - Cited sources from PIDM, LHDN, PTPTN, MIDA and the Ministry of Finance.
@@ -185,7 +186,7 @@ The glass look needs `backdrop-filter` (all current browsers). It follows your s
 - Two thresholds (cash flow ratio, savings rate) are **unverified rules of thumb**, and several official sites could not be read (see above).
 - **What-if assumption:** when you change income, the monthly saving is scaled by the same proportion so your savings *rate* stays the same, unless you move the saving slider yourself. This is a modelling choice.
 - **Rate limit:** the AI endpoints allow 20 requests per minute per client IP (`429` with `Retry-After: 60`), kept in memory per process. Behind a reverse proxy the app sees the proxy's address, so all users share one budget unless you set `TRUST_PROXY=1`, which keys on the first hop of `X-Forwarded-For` (up to 45 characters; falls back to the socket address if the header is missing). Set it **only** when a proxy you control sets that header itself, otherwise anyone can pick their own key. Several workers each keep their own count; a real deployment should use a shared store.
-- **Goals and dependants are collected but do not change the score or the plan.** The number of dependants is passed to the AI as a fact for wording only; goals, city and relief names never reach the AI.
+- **Goals and dependants do not change the numeric score or ranked plan**, but they are surfaced in the **Your money snapshot** card on the result screen (with goal milestones and dependant buffer context). The number of dependants is also passed to live AI as a numeric fact; free-text city, goals and relief names never reach the AI.
 - `/docs` and `/openapi.json` (the FastAPI API docs) are public by design.
 - The **request body size limit** is left to the hosting proxy; the app only caps field values and list lengths.
 - Sources are **YA2025 tax reliefs** and **2020 EPF rates**; check the official pages for the current year.
@@ -207,12 +208,14 @@ uvicorn app.main:app --reload --no-access-log
 
 `--no-access-log` keeps client IPs out of the server log. Open <http://127.0.0.1:8000>. Health check: `GET /api/health` returns `{"status":"ok","ai_enabled":false}` (`ai_enabled` is true when an API key is set; the key itself is never returned).
 
-Environment variables (both optional):
+Environment variables (all optional):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | unset | Turns on the Claude explanation and Ask answers. Without it the app uses templates. |
-| `CLAUDE_MODEL` | `claude-sonnet-5-5` | Model used for both AI features. |
+| `ANTHROPIC_API_KEY` | unset | Turns on Claude for explanations and Ask answers (takes priority if both keys are set). |
+| `CLAUDE_MODEL` | `claude-sonnet-4-6` | Claude model used when `ANTHROPIC_API_KEY` is set. |
+| `GEMINI_API_KEY` | unset | Turns on Gemini (via REST API, no extra dependency) for explanations and Ask answers when `ANTHROPIC_API_KEY` is unset. |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model used when `GEMINI_API_KEY` is set. |
 | `TRUST_PROXY` | unset | Set to `1` behind a reverse proxy that sets `X-Forwarded-For` itself, so the rate limit keys on the real client instead of the proxy address. Leave unset otherwise. |
 
 To check the live AI path once, set the key, open a demo persona, and confirm the result shows the explanation as AI-written, then ask a question.

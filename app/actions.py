@@ -57,7 +57,8 @@ def _candidates(p: Profile):
     # list append is not a dotted-path change, so copy the two models by hand
     t = p.tax_epf
     yield ("claim_reliefs", 1, {"relief": "individual"},
-           None if net_income(p) <= 0 else p.model_copy(update={"tax_epf": t.model_copy(update={"reliefs_claimed": [*t.reliefs_claimed, "individual"]})}))
+           None if net_income(p) <= 0 or len(t.reliefs_claimed) >= 20
+           else p.model_copy(update={"tax_epf": t.model_copy(update={"reliefs_claimed": [*t.reliefs_claimed, "individual"]})}))
 
 
 def _shortfall(p: Profile) -> float:
