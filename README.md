@@ -6,7 +6,7 @@
 
 Built for the ForgeHacks hackathon, Open Innovation track.
 
-Live demo: _add URL after deploy_
+
 
 [![The lobby: a glass card on a white-grey sky, with the cat peeking over it](docs/screenshots/1-lobby.png)](docs/screenshots/1-lobby.png)
 [![Try an example pops the three demo personas out of its pill](docs/screenshots/6-lobby-popout.png)](docs/screenshots/6-lobby-popout.png)
