@@ -318,7 +318,6 @@ function renderStep() {
   $('step').dataset.kind = q.kind;
   if (q.kind === 'income') renderPayroll();
   const last = step === m - 1;
-  $('back').hidden = step === 0;
   $('next').classList.toggle('wide', last);
   $('next-label').textContent = last ? t('calc') : '';
   $('next').setAttribute('aria-label', last ? t('calc') : t('next'));
@@ -584,9 +583,11 @@ function advance() {
   go(1);
 }
 function back() {
-  if (busy || step === 0) return;
+  if (busy) return;
   clearTimeout(beat); beat = 0;
-  go(-1);
+  if (step > 0) return go(-1);
+  closePops(); stopMotion(); catRest(); clearTimeout(idleTimer); unrun($('lobby-card'), $('cloud-wrap'));
+  showOnly('lobby'); fitLobbyCat(); $('start').focus(); // from question 1 to the lobby; answers are kept
 }
 
 const form = $('form');
